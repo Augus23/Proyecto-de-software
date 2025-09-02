@@ -1,7 +1,8 @@
 def restar(a, b):
     return a - b
 
-#función sumar
+def sumar(a, b):
+    return a + b
 
 #función multiplicar
 
