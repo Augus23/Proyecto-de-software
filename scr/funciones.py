@@ -7,7 +7,7 @@ def restar(a, b):
 
 #función dividir
 def dividir(x, y):
-    if x != 0:
-        return a / b
+    if y != 0:
+        return x / y
     else:
         return "Error, no se puede dividir por 0"
