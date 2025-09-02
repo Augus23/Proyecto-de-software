@@ -6,9 +6,13 @@ while True:
     print('3) Dividir')
     print('4) Multiplicar')
     print('5) Salir')
-    opcion=int(input('Seleccione una opción (el número): '))
+    opcion=int(input('Seleccione una opción (el número): '))  
+    if opcion == 5:
+       print('Saliendo...')
+       break
     nro1 = float(input('Ingrese el primer número: '))
     nro2 = float(input('Ingrese el segundo número: '))
+
     match opcion:
         case 1:
             print('El resultado es: ',funciones.sumar(nro1,nro2))
@@ -18,7 +22,4 @@ while True:
             print('El resultado es: ',funciones.dividir(nro1,nro2))
         case 4:
             print('El resultado es: ',funciones.multiplicar(nro1,nro2))
-        case 5:
-            print('Saliendo...') 
-            break
         case _: print('Operación inválida')
