@@ -4,7 +4,8 @@ def restar(a, b):
 def sumar(a, b):
     return a + b
 
-#función multiplicar
+def multiplicar(a, b):
+    return a * b
 
 #función dividir
 def dividir(x, y):
