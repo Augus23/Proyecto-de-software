@@ -7,8 +7,8 @@ while True:
     print('4)Multiplicar')
     print('5)Salir')
     opcion=int(input('Selecciona una opcion: '))
-    nro1 = float(input('Ingrese el primer numero'))
-    nro2 = float(input('Ingrese el segundo numero'))
+    nro1 = float(input('Ingrese el primer numero: '))
+    nro2 = float(input('Ingrese el segundo numero: '))
     match opcion:
         case 1:
             print('El resultado es: ',funciones.sumar(nro1,nro2))
