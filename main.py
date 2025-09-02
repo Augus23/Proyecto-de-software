@@ -1,4 +1,4 @@
-import funciones
+from src import funciones
 
 while True:
     print('1)Sumar')
