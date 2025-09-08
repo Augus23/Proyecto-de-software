@@ -1,0 +1,31 @@
+# Entorno virtual local
+.venv/
+
+# Archivos de Python compilados
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Archivos de logs
+*.log
+
+# Archivos de configuración de entorno
+.env
+.env.*
+
+# Archivos de bases de datos
+*.sqlite3
+
+# Archivos de pruebas y cobertura
+htmlcov/
+.coverage
+.cache/
+.pytest_cache/
+
+# Archivos de paquetes
+dist/
+build/
+*.egg-info/
+
+# Archivos de VS Code
+.vscode/
