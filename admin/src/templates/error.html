@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Error {{ error.code }} | Mi Aplicación</title>
+    <style>
+        .error-container { margin: 40px; }
+        .error-btn { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <h1>Error {{ error.code }}</h1>
+        <h2>{{ error.message }}</h2>
+        <p>{{ error.description }}</p>
+        <a href="{{ url_for('home') }}" class="error-btn">Volver al inicio</a>
+    </div>
+</body>
+</html>
