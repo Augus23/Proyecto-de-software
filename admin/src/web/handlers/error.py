@@ -7,7 +7,11 @@ class HTTPError:
     description: str
 
 def not_found(e):
-    error = HTTPError(404, "No encontrada", "Lo sentimos, la página que buscas no existe.")
+    error = HTTPError(
+        code=404,
+        message="No encontrada",
+        description= "Lo sentimos, la página que buscas no existe."
+        )
     return render_template('error.html', error=error), 404
 
 def unauthorized(e):
