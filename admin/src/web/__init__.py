@@ -14,6 +14,22 @@ def create_app(env="development" , static_folder="../../static"):
     def perfil(): 
         return render_template('perfil.html')
     
+    @app.route('/gestion_sitios')
+    def gestion_sitios(): 
+        return render_template('gestion_sitios.html')
+    
+    @app.route('/gestion_usuarios')
+    def gestion_usuarios(): 
+        return render_template('gestion_usuarios.html')
+    
+    @app.route('/moderacion_resenas')
+    def moderacion_resenas(): 
+        return render_template('moderacion_resenas.html')
+    
+    @app.route('/validacion_propuestas')
+    def validacion_propuestas(): 
+        return render_template('validacion_propuestas.html')
+    
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_error)
