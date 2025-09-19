@@ -1,10 +1,14 @@
 from flask import Flask, render_template
+from src.core import database
 from web.handlers import error
 from web.config import config
 
 def create_app(env="development" , static_folder="../../static"):
     app = Flask(__name__,static_folder=static_folder)
     app.config.from_object(config[env])
+
+    # Initialize database
+    database.init_db(app)  
 
     @app.route('/')
     def home(): 
