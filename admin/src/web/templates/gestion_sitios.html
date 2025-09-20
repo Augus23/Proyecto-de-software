@@ -1,9 +1,28 @@
+
 {% extends "layout.html" %}
 
-{% block title %}Gestión de sitios{% endblock %}
+{% block title %}Listado de Sitios{% endblock %}
 
 {% block content %}
-     
-    <h2>Esta es la página de gestión de sitios</h2>
-    
+<h2>Listado de Sitios Históricos</h2>
+<table border="1">
+<tr>
+    <th>Nombre</th>
+    <th>Ciudad</th>
+    <th>Estado</th>
+    <th>Acciones</th>
+</tr>
+{% for sitio in sitios %}
+<tr>
+    <td>{{ sitio.nombre }}</td>
+    <td>{{ sitio.ciudad }}</td>
+    <td>{{ sitio.estado_conservacion }}</td>
+    <td>
+        <a href="{{ url_for('ver_sitio', id=sitio.id) }}">Ver</a> |
+        <a href="{{ url_for('editar_sitio', id=sitio.id) }}">Editar</a> |
+        <a href="{{ url_for('eliminar_sitio', id=sitio.id) }}">Eliminar</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
 {% endblock %}
