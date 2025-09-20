@@ -1,7 +1,7 @@
 from flask import Flask, render_template
 from src.core import database
 from web.handlers import error
-from web.config import config
+from web.config import DevelopmentConfig, config
 
 def create_app(env="development" , static_folder="../../static"):
     app = Flask(__name__,static_folder=static_folder)

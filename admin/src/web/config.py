@@ -13,7 +13,7 @@ class DevelopmentConfig(Config):
     SECRET_KEY = 'your_development_secret_key'
 
     
-    DB_USER = environ.get('DB_USER') or 'admin'
+    DB_USER = environ.get('DB_USER') or 'postgres'
     DB_PASSWORD = environ.get('DB_PASSWORD') or 'admin'
     DB_HOST = environ.get('DB_HOST') or 'localhost'
     DB_PORT = environ.get('DB_PORT') or '5432'
