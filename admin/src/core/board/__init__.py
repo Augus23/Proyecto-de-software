@@ -9,5 +9,3 @@ def create_user(**kwargs):
     db.session.add(user)
     db.session.commit()
     return user
-
- 

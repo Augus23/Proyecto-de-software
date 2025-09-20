@@ -12,11 +12,12 @@ class ProductionConfig(Config):
 class DevelopmentConfig(Config):
     SECRET_KEY = 'your_development_secret_key'
 
-    DB_USER = 'postgres'
-    DB_PASSWORD = 'admin'
-    DB_HOST = 'localhost'
-    DB_PORT = '5432'
-    DB_NAME = 'grupo07'
+    
+    DB_USER = environ.get('DB_USER') or 'admin'
+    DB_PASSWORD = environ.get('DB_PASSWORD') or 'admin'
+    DB_HOST = environ.get('DB_HOST') or 'localhost'
+    DB_PORT = environ.get('DB_PORT') or '5432'
+    DB_NAME = environ.get('DB_NAME') or 'grupo07'
     DB_SCHEME = 'postgresql+psycopg2'
     SQLALCHEMY_ENGINES = { 
         "default": f"{DB_SCHEME}://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}" 

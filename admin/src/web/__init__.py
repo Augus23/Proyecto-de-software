@@ -8,9 +8,8 @@ def create_app(env="development" , static_folder="../../static"):
     app.config.from_object(config[env])
 
     # Initialize database
-    database.init_db(app)  
+    database.init_app(app)  
     
-
     @app.route('/')
     def home(): 
         return render_template('home.html')
@@ -43,6 +42,6 @@ def create_app(env="development" , static_folder="../../static"):
     #Register commands
     @app.cli.command("reset-db")
     def reset_db():
-        database.reset_db(app)
+        database.reset_db()
     
     return app

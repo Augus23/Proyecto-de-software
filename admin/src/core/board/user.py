@@ -13,4 +13,4 @@ class User(Base):
     role: Mapped[str] = mapped_column(nullable=False, default="public")  # "public", "moderator", "admin"
     
     def __repr__(self) -> str:
-        return f"User(id={self.id}, surname={self.surname}, name={self.name}, email={self.email}, is_admin={self.is_admin}, active={self.active})"
+        return f"User(id={self.id},name={self.name}, email={self.email}, role={self.role})"
