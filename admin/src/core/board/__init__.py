@@ -1,11 +1,11 @@
 from src.core.database import db
-from src.core.board import Issue
+from src.core.board.user import User
 
-def list_issues():
-    return db.session.query(Issue).all()
+def list_users():
+    return db.session.query(User).all()
 
-def create_issue(**kwargs):
-    issue = Issue(**kwargs)
-    db.session.add(issue)
+def create_user(**kwargs):
+    user= User(**kwargs)
+    db.session.add(user)
     db.session.commit()
-    return issue
+    return user

@@ -1,7 +1,7 @@
 from flask import Flask, render_template
 from src.core import database
 from web.handlers import error
-from web.config import config
+from web.config import DevelopmentConfig, config
 
 from web.controllers import sitio_controller
 
@@ -10,8 +10,8 @@ def create_app(env="development" , static_folder="../../static"):
     app.config.from_object(config[env])
 
     # Initialize database
-    database.init_db(app)  
-
+    database.init_app(app)  
+    
     @app.route('/')
     def home(): 
         return render_template('home.html')
@@ -35,8 +35,14 @@ def create_app(env="development" , static_folder="../../static"):
     def validacion_propuestas(): 
         return render_template('validacion_propuestas.html')
     
+    # Register error handlers
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_error)
+
+    #Register commands
+    @app.cli.command("reset-db")
+    def reset_db():
+        database.reset_db()
     
     return app
