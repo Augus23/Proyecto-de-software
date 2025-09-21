@@ -3,6 +3,8 @@ from src.core import database
 from web.handlers import error
 from web.config import config
 
+from web.controllers import sitio_controller
+
 def create_app(env="development" , static_folder="../../static"):
     app = Flask(__name__,static_folder=static_folder)
     app.config.from_object(config[env])
@@ -18,9 +20,8 @@ def create_app(env="development" , static_folder="../../static"):
     def perfil(): 
         return render_template('perfil.html')
     
-    @app.route('/gestion_sitios')
-    def gestion_sitios(): 
-        return render_template('gestion_sitios.html')
+    # importar el blueprint
+    app.register_blueprint(sitio_controller.bp, url_prefix="/gestion_sitios")
     
     @app.route('/gestion_usuarios')
     def gestion_usuarios(): 
