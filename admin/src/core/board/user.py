@@ -13,6 +13,7 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(default=False)
     active: Mapped[bool] = mapped_column(default=True)
     role: Mapped[str] = mapped_column(nullable=False, default="public")  # "public", "moderator", "admin"
+    is_blocked: Mapped[bool] = mapped_column(default=False)
     inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     def __repr__(self) -> str:
