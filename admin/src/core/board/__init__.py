@@ -15,3 +15,7 @@ def iniciar_sesion(email, password):
 
 def get_user_by_id(user_id):
     return db.session.query(User).filter_by(id=user_id).first()
+
+
+def get_all_sitios():
+    return []

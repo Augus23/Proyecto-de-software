@@ -1,5 +1,5 @@
 from flask import Flask, render_template, Blueprint
-from core.sitios import get_all_sitios
+from src.core.board import get_all_sitios
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
