@@ -1,15 +1,6 @@
-document.addEventListener("DOMContentLoaded", () => {
-            const btn = document.getElementById("dropdownBtn");
-            const menu = document.getElementById("dropdownMenu");
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
 
-            btn.addEventListener("click", () => {
-                menu.classList.toggle("show");
-            });
-
-            // cerrar si se hace click afuera
-            window.addEventListener("click", (e) => {
-                if (!btn.contains(e.target) && !menu.contains(e.target)) {
-                    menu.classList.remove("show");
-                }
-            });
-        });
+menuToggle.addEventListener("click", () => {
+    navLinks.classList.toggle("show");
+});

@@ -9,3 +9,9 @@ def create_user(**kwargs):
     db.session.add(user)
     db.session.commit()
     return user
+
+def iniciar_sesion(email, password):
+    return db.session.query(User).filter_by(email=email, password=password).first()
+
+def get_user_by_id(user_id):
+    return db.session.query(User).filter_by(id=user_id).first()
