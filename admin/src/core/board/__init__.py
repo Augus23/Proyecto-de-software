@@ -8,4 +8,8 @@ def create_issue(**kwargs):
     issue = Issue(**kwargs)
     db.session.add(issue)
     db.session.commit()
-    return issue
+    return user
+
+def iniciar_sesion(email, password):
+    user = User.query.filter_by(email=email, password=password).first()
+    return user
