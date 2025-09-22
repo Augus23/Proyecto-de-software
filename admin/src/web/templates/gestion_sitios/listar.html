@@ -11,15 +11,35 @@
 <h2 class="sitios-titulo">Listado de Sitios Históricos</h2>
 <table class="sitios-tabla">
 <tr>
-    <th>id</th>
-    <th>nombre</th>
-    <th>ubicacion</th>
+    <th>ID</th>
+    <th>Nombre</th>
+    <th>Descripción breve</th>
+    <th>Descripción completa</th>
+    <th>Ciudad</th>
+    <th>Provincia</th>
+    <th>Latitud</th>
+    <th>Longitud</th>
+    <th>Estado de conservación</th>
+    <th>Año de inauguración</th>
+    <th>Categoría</th>
+    <th>Fecha de registro</th>
+    <th>Visible</th>
 </tr>
 {% for sitio in sitios %}
 <tr>
     <td>{{ sitio.id }}</td>
     <td>{{ sitio.nombre }}</td>
-    <td>{{ sitio.ubicacion }}</td>
+    <td>{{ sitio.descripcion_breve }}</td>
+    <td>{{ sitio.descripcion_completa }}</td>
+    <td>{{ sitio.ciudad }}</td>
+    <td>{{ sitio.provincia }}</td>
+    <td>{{ sitio.latitud }}</td>
+    <td>{{ sitio.longitud }}</td>
+    <td>{{ sitio.estado_conservacion }}</td>
+    <td>{{ sitio.anio_inauguracion }}</td>
+    <td>{{ sitio.categoria }}</td>
+    <td>{{ sitio.fecha_registro }}</td>
+    <td>{{ 'Sí' if sitio.visible else 'No' }}</td>
 </tr>
 {% endfor %}
 </table>
