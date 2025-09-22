@@ -17,10 +17,4 @@ def reset_db():
 class Base(DeclarativeBase):
     pass
 
-def seed_db():
-    from src.core.seeds import run
-    print("Seeding database...")
-    run()
-    print("Database seeding complete.")
-
 

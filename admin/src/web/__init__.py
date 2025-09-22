@@ -2,11 +2,8 @@ from flask import Flask, render_template
 from src.core import database
 from web.handlers import error
 from web.config import DevelopmentConfig, config
-
-<<<<<<< HEAD
-=======
 from web.controllers import sitio_controller
->>>>>>> development
+from src.core import seeds
 
 def create_app(env="development" , static_folder="../../static"):
     app = Flask(__name__,static_folder=static_folder)
@@ -49,7 +46,7 @@ def create_app(env="development" , static_folder="../../static"):
         database.reset_db()
 
     @app.cli.command("seed-db")
-    def seed_db():
-        database.seed_db()
+    def seed_db():  
+        seeds.run()
 
     return app

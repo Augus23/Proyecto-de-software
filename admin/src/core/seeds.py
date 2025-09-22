@@ -6,6 +6,6 @@ def run():
     user3 = auth.create_user(surname="Moe", name="Jim", email="example3@a.com", password="123", role="admin")
     user4 = auth.create_user(surname="Smith", name="Will", email="example4@a.com", password="123",is_admin=True)
 
-    print("Issues creados :\n {user1}\n {user2}\n {user3}")
+    print(f"Issues creados :\n {user1}\n {user2}\n {user3}\n{user4}")
 
 
