@@ -18,12 +18,12 @@
                 <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
 
                 <nav class="nav-links" id="navLinks">
-                    {% if logged_in %}
+                    {% if is_authenticated(session) %}
                     <div class="user-menu">
                         <button id="dropdownBtn">Mi cuenta</button>
                         <div id="dropdownMenu" class="dropdown-content">
-                            <a href="{{ url_for('perfil') }}">Ver perfil</a>
-                            <a >Cerrar sesión</a>
+                            <a href="{{ url_for('perfil.mostrar_perfil') }}">Ver perfil</a>
+                            <a href="{{ url_for('login.logout') }}">Cerrar sesión</a>
                         </div>
                     </div>
                     {% else %}

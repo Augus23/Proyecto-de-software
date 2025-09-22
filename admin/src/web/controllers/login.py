@@ -1,19 +1,25 @@
-from flask import Blueprint,render_template, session, request
-from src.core.login import existo as db_existo
+from flask import Blueprint,render_template, session, request, redirect, url_for, flash
+from src.core import board
 
 bp = Blueprint('login', __name__, url_prefix='/login')
 
-@bp.route('/')
+@bp.get('/')
 def formulario():
     return render_template('login.html')
 
-@bp.route('/verificar', methods=['POST'])
+@bp.post('/verificar')
 def verificar():
     email = request.form['email']
     password = request.form['password']
-    existo = db_existo(email, password)
-    if existo is not None:
-        session['logged_in'] = True
-        return render_template('home.html', logged_in=True)
-    else:
-        return render_template('login.html', error="Credenciales inválidas", logged_in=False)
+    user = board.iniciar_sesion(email, password)
+    if not user:
+        flash('Credenciales inválidas. Inténtalo de nuevo.')
+        return redirect(url_for('login.formulario'))
+    session['user_id'] = user.id
+    return redirect(url_for('home'))
+
+@bp.get("/logout")
+def logout():
+    session.clear()
+    flash("La sesión se cerró correctamente.")
+    return redirect(url_for("login.formulario"))
