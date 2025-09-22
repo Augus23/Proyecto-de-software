@@ -1,0 +1,26 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Listado de Sitios{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='sitios_css/listar.css') }}">
+{% endblock %}
+
+{% block content %}
+<h2 class="sitios-titulo">Listado de Sitios Históricos</h2>
+<table class="sitios-tabla">
+<tr>
+    <th>id</th>
+    <th>nombre</th>
+    <th>ubicacion</th>
+</tr>
+{% for sitio in sitios %}
+<tr>
+    <td>{{ sitio.id }}</td>
+    <td>{{ sitio.nombre }}</td>
+    <td>{{ sitio.ubicacion }}</td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}
