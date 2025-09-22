@@ -8,7 +8,7 @@ def init_app(app):
     return db
 
 def reset_db():
-    from src.core.board.user import User  # noqa: F401
+    from src.core.auth.user import User  # noqa: F401
     print("Resetting database...")
     Base.metadata.drop_all(bind=db.engine)
     Base.metadata.create_all(bind=db.engine)
@@ -16,4 +16,11 @@ def reset_db():
 
 class Base(DeclarativeBase):
     pass
+
+def seed_db():
+    from src.core.seeds import run
+    print("Seeding database...")
+    run()
+    print("Database seeding complete.")
+
 
