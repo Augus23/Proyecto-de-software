@@ -3,7 +3,8 @@
 {% block title %}Perfil{% endblock %}
 
 {% block content %}
-     
-    <h2>Esta es la página de perfil</h2>
-    
+    <h1>Mi perfil</h1>
+    <p><strong>Nombre:</strong> {{ user.name }}</p>
+    <p><strong>Apellido:</strong> {{ user.surname }}</p>
+    <p><strong>Email:</strong> {{ user.email }}</p>
 {% endblock %}

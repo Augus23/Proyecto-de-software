@@ -1,28 +1,34 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, session
+from flask_session import Session
 from src.core import database
 from web.handlers import error
-from web.config import config
-
+from web.config import DevelopmentConfig, config
 from web.controllers import sitio_controller
+from web.controllers.login import bp as login_bp 
+from web.controllers.perfil import bp as perfil_bp
+from web.handlers import auth
 
 def create_app(env="development" , static_folder="../../static"):
     app = Flask(__name__,static_folder=static_folder)
     app.config.from_object(config[env])
 
-    # Initialize database
-    database.init_db(app)  
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Strict'
+    app.config['SESSION_COOKIE_SECURE'] = False
+    app.config['SESSION_TYPE'] = 'filesystem'
+    Session(app)
 
+    # Initialize database
+    database.init_app(app)  
+    
     @app.route('/')
     def home(): 
         return render_template('home.html')
 
-    @app.route('/perfil')
-    def perfil(): 
-        return render_template('perfil.html')
-    
     # importar el blueprint
     app.register_blueprint(sitio_controller.bp, url_prefix="/gestion_sitios")
-    
+    app.register_blueprint(login_bp)
+    app.register_blueprint(perfil_bp)
+
     @app.route('/gestion_usuarios')
     def gestion_usuarios(): 
         return render_template('gestion_usuarios.html')
@@ -35,8 +41,17 @@ def create_app(env="development" , static_folder="../../static"):
     def validacion_propuestas(): 
         return render_template('validacion_propuestas.html')
     
+    # Register error handlers
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_error)
+
+    #Register commands
+    @app.cli.command("reset-db")
+    def reset_db():
+        database.reset_db()
+
+    # Add to jinja
+    app.jinja_env.globals.update(is_authenticated=auth.is_authenticated)
     
     return app

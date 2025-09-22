@@ -1,33 +1,56 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}Mi App Flask{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     {% block head_extra %}{% endblock %}
 </head>
+
 <body>
-    <header class="top-bar">
-        <div class="logo">
-            <a href="{{ url_for('home') }}">
-                <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo de la App">
-            </a>
-        </div>
-        
-        <div class="user-menu">
-            <button id="dropdownBtn">Mi cuenta </button>
-            <div id="dropdownMenu" class="dropdown-content">
-                <a href="{{ url_for('perfil') }}">Ver perfil</a>
-                <a href="{{ url_for('perfil') }}">Cerrar sesión</a>
+
+    <body>
+        <header class="navbar">
+            <div class="navbar-container">
+                <a href="/" class="logo">MiProyecto</a>
+
+                <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+
+                <nav class="nav-links" id="navLinks">
+                    {% if is_authenticated(session) %}
+                    <div class="user-menu">
+                        <button id="dropdownBtn">Mi cuenta</button>
+                        <div id="dropdownMenu" class="dropdown-content">
+                            <a href="{{ url_for('perfil.mostrar_perfil') }}">Ver perfil</a>
+                            <a href="{{ url_for('login.logout') }}">Cerrar sesión</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="{{ url_for('login.formulario') }}" class="btn-login">Iniciar sesión</a>
+                    {% endif %}
+                </nav>
             </div>
-        </div>
-    </header>
-    
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+        </header>
+
+        <main class="main-layout">
+            <aside class="sidebar">
+                <ul>
+                    <li><a href="{{ url_for('gestion_sitios.listar_sitios') }}">Gestión de sitios históricos</a></li>
+                    <li><a href="{{ url_for('validacion_propuestas') }}">Validación de propuestas</a></li>
+                    <li><a href="{{ url_for('moderacion_resenas') }}">Moderación de reseñas</a></li>
+                    <li><a href="{{ url_for('gestion_usuarios') }}">Gestión de usuarios</a></li>
+                </ul>
+            </aside>
+
+            <section class="content">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </body>
 
     <script src="{{ url_for('static', filename='dropdown.js') }}"></script>
 
 </body>
+
 </html>
