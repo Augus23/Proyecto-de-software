@@ -56,6 +56,6 @@ def create_app(env="development" , static_folder="../../static"):
 
     # Add to jinja
     app.jinja_env.globals.update(is_authenticated=auth.is_authenticated)
-    app.jinja_env.globals.update(is_admin=auth.is_admin)
     
+    app.jinja_env.globals.update(is_admin=auth.is_admin)
     return app
