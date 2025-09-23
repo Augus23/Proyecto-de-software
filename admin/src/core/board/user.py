@@ -12,7 +12,6 @@ class User(Base):
     password: Mapped[str] = mapped_column(nullable=False)
     is_admin: Mapped[bool] = mapped_column(default=False)
     active: Mapped[bool] = mapped_column(default=True)
-    is_blocked: Mapped[bool] = mapped_column(default=False)
     #fk a rol:
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
     role: Mapped[Role] = relationship("Role", lazy="joined")
