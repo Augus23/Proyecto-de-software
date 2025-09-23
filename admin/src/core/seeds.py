@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from core.security_models import Role, Permission, RolePermission
+from core.database import db
 
 def seed_security(session: Session):
     """
@@ -47,3 +48,9 @@ def seed_security(session: Session):
 
     # - 'editor' con permisos de lectura/alta/edición
     ensure_role_has("editor", ["user_index", "user_show", "user_new", "user_update"])
+
+def run():
+    session = db.session
+    seed_security(session)
+
+
