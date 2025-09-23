@@ -1,5 +1,5 @@
 from flask import Flask, render_template
-from src.core import database
+from core import database
 from web.handlers import error
 from web.config import DevelopmentConfig, config
 

@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from sqlalchemy import DateTime, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from src.core.database import Base
+from core.database import Base
 
 # IMPORTANTE: Hay que setear el rol_id automaticamente al crear un usuario. No lo hice
 # porque estaba esperando a que pedrito termine

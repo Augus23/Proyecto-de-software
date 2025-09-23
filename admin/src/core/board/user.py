@@ -1,8 +1,8 @@
-from src.core.database import Base
-from sqlalchemy import DateTime
-from sqlalchemy.orm import Mapped, mapped_column
+from core.database import Base
+from sqlalchemy import DateTime, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
-from src.core.security_models import Role
+from core.security_models import Role
 class User(Base):
     __tablename__ = 'users'
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

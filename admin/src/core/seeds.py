@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from src.core.security_models import Role, Permission, RolePermission
+from core.security_models import Role, Permission, RolePermission
 
 def seed_security(session: Session):
     """

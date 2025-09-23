@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from src.core.security_models import Permission, RolePermission
-from src.core.board.user import User
+from core.security_models import Permission, RolePermission
+from core.board.user import User
 
 def user_has_permission(session: Session, user: User, code: str) -> bool:
     # Admin booleano: bypass total
@@ -14,7 +14,6 @@ def user_has_permission(session: Session, user: User, code: str) -> bool:
     # Chequear permisos por roles
     q = (session.query(Permission.code)
             .join(RolePermission, Permission.id == RolePermission.permission_id)
-            .join(RolePermission, RolePermission.permission_id == Permission.id)
             .filter(RolePermission.role_id == user.role_id))
     
     return code in {c for (c,) in q.all()}
