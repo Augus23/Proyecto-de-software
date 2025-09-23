@@ -7,7 +7,7 @@ from web.controllers import sitio_controller
 from src.core import seeds
 from web.controllers.login import bp as login_bp 
 from web.controllers.perfil import bp as perfil_bp
-from web.controllers.gestion_usuarios import bp as gestion_usuarios_bp
+from web.controllers.usuarios import bp as usuarios_bp
 from web.handlers import auth
 
 def create_app(env="development" , static_folder="../../static"):
@@ -30,7 +30,7 @@ def create_app(env="development" , static_folder="../../static"):
     app.register_blueprint(sitio_controller.bp, url_prefix="/gestion_sitios")
     app.register_blueprint(login_bp)
     app.register_blueprint(perfil_bp)
-    app.register_blueprint(gestion_usuarios_bp)
+    app.register_blueprint(usuarios_bp)
     
     @app.route('/moderacion_resenas')
     def moderacion_resenas(): 
@@ -56,6 +56,7 @@ def create_app(env="development" , static_folder="../../static"):
 
     # Add to jinja
     app.jinja_env.globals.update(is_authenticated=auth.is_authenticated)
-    
-    app.jinja_env.globals.update(is_admin=auth.is_admin)
+
     return app
+
+

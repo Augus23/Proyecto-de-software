@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+
+{% block title %}Listado de Usuarios{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='sitios_css/listar.css') }}">
+{% endblock %}
+
+{% block content %}
+<h2 class="sitios-titulo">Listado de Usuarios</h2>
+
+<table class="sitios-tabla">
+    <tr>
+        <th>Nombre</th>
+        <th>Apellido</th>
+        <th>Email</th>
+        <th>Rol</th>
+        <th>Activo</th>
+        <th>Acciones</th>
+    </tr>
+    {% for user in usuarios %}
+    <tr>
+        <td>{{ user.name }}</td>
+        <td>{{ user.surname }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.role }}</td>
+        <td>{{ user.active }}</td>
+        <td>
+            <!-- Botón Editar -->
+            <a href="{{ url_for('usuarios.editar', user_id=user.id) }}" class="btn-editar">Editar</a>
+
+            <!-- Botón Eliminar -->
+            <form action="{{ url_for('usuarios.eliminar', user_id=user.id) }}" method="post" style="display:inline;">
+                <button type="submit" class="btn-eliminar"
+                    onclick="return confirm('¿Seguro que quieres eliminar este usuario?')">Eliminar</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<!-- Formulario para Crear Usuario -->
+<h3>Crear Nuevo Usuario</h3>
+<form action="{{ url_for('usuarios.crear') }}" method="post" class="form-crear">
+    <label for="name">Nombre:</label>
+    <input type="text" name="name" required>
+
+    <label for="surname">Apellido:</label>
+    <input type="text" name="surname" required>
+
+    <label for="email">Email:</label>
+    <input type="email" name="email" required>
+
+    <label for="password">Contraseña:</label>
+    <input type="password" name="password" required>
+
+    <label for="role">Rol:</label>
+    <select name="role" required>
+        <option value="admin">Admin</option>
+        <option value="editor">Editor</option>
+        <option value="user">Usuario</option>
+    </select>
+
+    <button type="submit" class="btn-crear">Crear</button>
+</form>
+{% endblock %}

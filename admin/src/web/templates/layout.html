@@ -39,9 +39,7 @@
                     <li><a href="{{ url_for('gestion_sitios.listar_sitios') }}">Gestión de sitios históricos</a></li>
                     <li><a href="{{ url_for('validacion_propuestas') }}">Validación de propuestas</a></li>
                     <li><a href="{{ url_for('moderacion_resenas') }}">Moderación de reseñas</a></li>
-                    {% if is_admin(session) %}
-                    <li><a href="{{ url_for('gestion_usuarios.listar_usuarios') }}">Gestión de usuarios</a></li>
-                    {% endif %}
+                    <li><a href="{{ url_for('usuarios.listar_usuarios') }}">Gestión de usuarios</a></li>
                 </ul>
             </aside>
 

@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+
+{% block title %}Editar Usuarios{% endblock %}
+
+{% block head_extra %}{% endblock %}
+
+{% block content %}
+<h1>Editar Usuario</h1>
+<form method="POST" action="{{ url_for('usuarios.actualizar', user_id=user.id) }}">
+    <label for="email">Email:</label>
+    <input type="email" id="email" name="email" value="{{ user.email }}" required>
+
+    <label for="nombre">Nombre:</label>
+    <input type="text" id="nombre" name="nombre" value="{{ user.name }}" required>
+
+    <button type="submit">Actualizar</button>
+</form>
+{% endblock %}

@@ -2,8 +2,8 @@ from src.core.database import db
 from src.core.auth.user import User
 
 
-def list_users():
-    return db.session.query(User).all()
+def list_users(**kwargs):
+    return db.session.query(User).filter_by(**kwargs).all()
 
 def create_user(**kwargs):
     user= User(**kwargs)
@@ -11,8 +11,19 @@ def create_user(**kwargs):
     db.session.commit()
     return user
 
+def delete_user(user):
+    db.session.delete(user)
+    db.session.commit()
+
 def iniciar_sesion(email, password):
     return db.session.query(User).filter_by(email=email, password=password).first()
 
 def get_user_by_id(user_id):
     return db.session.query(User).filter_by(id=user_id).first()
+
+def editar_usuario(user_id, **kwargs):
+    user = get_user_by_id(user_id)
+    for key, value in kwargs.items():
+        setattr(user, key, value)
+    db.session.commit()
+    return user
