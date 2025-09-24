@@ -98,3 +98,34 @@ button[type="submit"]:active {
     font-size: 0.95rem;
   }
 }
+/* Botón Volver */
+.btn-volver {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  text-decoration: none;
+  color: #ffffff;
+  background: #7f8c8d; /* gris elegante, contraste con azul de filtros */
+  cursor: pointer;
+  transition: background 0.3s, transform 0.1s;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.btn-volver:hover {
+  background: #636e72; /* gris más oscuro al pasar el mouse */
+}
+
+.btn-volver:active {
+  transform: scale(0.97);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .btn-volver {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+}

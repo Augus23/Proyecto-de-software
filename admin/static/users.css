@@ -154,3 +154,90 @@
     color: #34495e;
   }
 }
+
+/* Contenedor del formulario de filtros */
+.filtros-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem auto 2rem auto;
+  padding: 1rem;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  max-width: 1000px;
+}
+
+/* Inputs de texto */
+.filtros-form input[type="text"] {
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 6px;
+  outline: none;
+  transition: all 0.3s ease;
+  min-width: 200px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.filtros-form input[type="text"]:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+}
+
+/* Selects */
+.filtros-form select {
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 6px;
+  background: #ffffff;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 150px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.filtros-form select:hover,
+.filtros-form select:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+}
+
+/* Botón de filtrar */
+.filtros-form button[type="submit"] {
+  background: #3498db;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.1s;
+}
+
+.filtros-form button[type="submit"]:hover {
+  background: #2980b9;
+}
+
+.filtros-form button[type="submit"]:active {
+  transform: scale(0.97);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .filtros-form {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .filtros-form input[type="text"],
+  .filtros-form select,
+  .filtros-form button[type="submit"] {
+    min-width: 90%;
+  }
+}

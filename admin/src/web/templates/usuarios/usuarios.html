@@ -12,21 +12,23 @@
 <!-- Filtros -->
 <form method="get" class="filtros-form">
     <input type="text" name="email" placeholder="Buscar por email" value="{{ request.args.get('email','') }}">
-    <select name="activo">
+    <select name="active">
         <option value="">-- Estado --</option>
-        <option value="true"  {% if request.args.get('activo')=='true' %}selected{% endif %}>Activo</option>
-        <option value="false" {% if request.args.get('activo')=='false' %}selected{% endif %}>Bloqueado</option>
+        <option value="true" {% if request.args.get('active')=='true' %}selected{% endif %}>Activo</option>
+        <option value="false" {% if request.args.get('active')=='false' %}selected{% endif %}>Bloqueado</option>
     </select>
-    <select name="rol">
+    <select name="role">
         <option value="">-- Rol --</option>
-        <option value="admin" {% if request.args.get('rol')=='admin' %}selected{% endif %}>Admin</option>
-        <option value="public"  {% if request.args.get('rol')=='user' %}selected{% endif %}>User</option>
-        <option value="editor" {% if request.args.get('rol')=='editor' %}selected{% endif %}>Editor</option>
+        <option value="admin" {% if request.args.get('role')=='admin' %}selected{% endif %}>Admin</option>
+        <option value="public" {% if request.args.get('role')=='public' %}selected{% endif %}>User</option>
+        <option value="editor" {% if request.args.get('role')=='editor' %}selected{% endif %}>Editor</option>
+    </select>
+    <select name="order">
+        <option value="asc" {% if request.args.get('order','asc')=='asc' %}selected{% endif %}>Ascendente</option>
+        <option value="desc" {% if request.args.get('order')=='desc' %}selected{% endif %}>Descendente</option>
     </select>
     <button type="submit">Filtrar</button>
 </form>
-
-<!-- Botones de orden -->
 
 
 <!-- Tabla -->
@@ -42,7 +44,7 @@
         </tr>
     </thead>
     <tbody>
-    {% for user in usuarios %}
+        {% for user in usuarios %}
         <tr>
             <td>{{ user.name }}</td>
             <td>{{ user.surname }}</td>
@@ -51,15 +53,16 @@
             <td>{{ 'Sí' if user.active else 'No' }}</td>
             <td>
                 <a href="{{ url_for('usuarios.editar', user_id=user.id) }}" class="btn-editar">Editar</a>
-                <form action="{{ url_for('usuarios.eliminar', user_id=user.id) }}" method="post" style="display:inline;">
+                <form action="{{ url_for('usuarios.eliminar', user_id=user.id) }}" method="post"
+                    style="display:inline;">
                     <button type="submit" class="btn-eliminar"
                         onclick="return confirm('¿Seguro que quieres eliminar este usuario?')">Eliminar</button>
                 </form>
             </td>
         </tr>
-    {% endfor %}
+        {% endfor %}
     </tbody>
 </table>
 
-<a href="{{ url_for('usuarios.crear') }}" class="btn-crear">Crear Nuevo Usuario</a>
+<a href="{{ url_for('usuarios.crear_usuario_form') }}" class="btn-crear">Crear Nuevo Usuario</a>
 {% endblock %}

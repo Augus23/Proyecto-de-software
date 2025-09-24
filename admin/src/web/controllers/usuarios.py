@@ -5,22 +5,10 @@ bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
     
 @bp.get('/')
 def listar_usuarios(): 
-    order = request.args.get('sort', 'asc')
-    filtros = {}
-
-    email = request.args.get('email')
-    if email:
-        filtros['email'] = email
-
-    activo = request.args.get('activo')
-    if activo:
-        filtros['active'] = (activo.lower() == "true")
-
-    rol = request.args.get('rol')
-    if rol:
-        filtros['role'] = rol
-
-    usuarios = auth.list_users(order=order, **filtros)
+    filtros = request.args.to_dict()
+    order = filtros.pop('order', 'asc')
+    filtros = {k: v for k, v in filtros.items() if v != ''}
+    usuarios = auth.list_users(order, **filtros)
     return render_template('/usuarios/usuarios.html', usuarios=usuarios)
     
 @bp.get('/crear')
@@ -32,7 +20,7 @@ def crear():
     data = request.form
     if auth.list_users(email=data.get('email')):
         flash('El email ya está en uso', 'error')
-        return redirect(url_for('usuarios.crear'))
+        return redirect(url_for('usuarios.crear_usuario_form'))
     else:
         auth.create_user(**data)
         flash('Usuario creado exitosamente', 'success')

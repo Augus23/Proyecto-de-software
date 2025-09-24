@@ -1,7 +1,7 @@
 from src.core.database import db
 from src.core.auth.user import User
 
-def list_users(order="asc", **kwargs):
+def list_users(order='asc', **kwargs):
     order_fn = User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
     return db.session.query(User).filter_by(**kwargs).order_by(order_fn).all()
     
@@ -16,7 +16,10 @@ def delete_user(user):
     db.session.commit()
 
 def iniciar_sesion(email, password):
-    return db.session.query(User).filter_by(email=email, password=password).first()
+    user = db.session.query(User).filter_by(email=email).first()
+    if user and user.check_password(password):
+        return user
+    return None
 
 def get_user_by_id(user_id):
     return db.session.query(User).filter_by(id=user_id).first()
