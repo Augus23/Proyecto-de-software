@@ -5,9 +5,24 @@ bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
     
 @bp.get('/')
 def listar_usuarios(): 
-    usuarios = auth.list_users()
-    return render_template('/usuarios/usuarios.html',usuarios=usuarios)
+    order = request.args.get('sort', 'asc')
+    filtros = {}
 
+    email = request.args.get('email')
+    if email:
+        filtros['email'] = email
+
+    activo = request.args.get('activo')
+    if activo:
+        filtros['active'] = (activo.lower() == "true")
+
+    rol = request.args.get('rol')
+    if rol:
+        filtros['role'] = rol
+
+    usuarios = auth.list_users(order=order, **filtros)
+    return render_template('/usuarios/usuarios.html', usuarios=usuarios)
+    
 @bp.get('/crear')
 def crear_usuario_form():
     return render_template('/usuarios/crear_usuario.html')

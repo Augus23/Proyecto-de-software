@@ -1,10 +1,10 @@
 from src.core.database import db
 from src.core.auth.user import User
 
-
-def list_users(**kwargs):
-    return db.session.query(User).filter_by(**kwargs).all()
-
+def list_users(order="asc", **kwargs):
+    order_fn = User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
+    return db.session.query(User).filter_by(**kwargs).order_by(order_fn).all()
+    
 def create_user(**kwargs):
     user= User(**kwargs)
     db.session.add(user)

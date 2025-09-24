@@ -56,7 +56,7 @@
             <div class="flash flash-{{ category }}">
                 <p>{{ message }}</p>
                 <button class="flash-close"
-                    onclick="this.parentElement.parentElement.style.display='none'">Aceptar</button>
+                    onclick="document.querySelector('.flash-overlay').style.display='none'">Aceptar</button>
             </div>
             {% endfor %}
         </div>
