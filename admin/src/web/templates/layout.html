@@ -48,7 +48,21 @@
             </section>
         </main>
     </body>
-
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-overlay">
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                <p>{{ message }}</p>
+                <button class="flash-close"
+                    onclick="this.parentElement.parentElement.style.display='none'">Aceptar</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endwith %}
     <script src="{{ url_for('static', filename='dropdown.js') }}"></script>
 
 </body>

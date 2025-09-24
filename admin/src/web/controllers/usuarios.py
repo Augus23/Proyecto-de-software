@@ -6,17 +6,22 @@ bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 @bp.get('/')
 def listar_usuarios(): 
     usuarios = auth.list_users()
-    return render_template('usuarios.html',usuarios=usuarios)
+    return render_template('/usuarios/usuarios.html',usuarios=usuarios)
+
+@bp.get('/crear')
+def crear_usuario_form():
+    return render_template('/usuarios/crear_usuario.html')
 
 @bp.post('/crear')
 def crear():
     data = request.form
     if auth.list_users(email=data.get('email')):
         flash('El email ya está en uso', 'error')
+        return redirect(url_for('usuarios.crear'))
     else:
         auth.create_user(**data)
         flash('Usuario creado exitosamente', 'success')
-    return redirect(url_for('usuarios.listar_usuarios'))
+        return redirect(url_for('usuarios.listar_usuarios'))
 
 @bp.post('/eliminar/<int:user_id>')
 def eliminar(user_id):
@@ -31,14 +36,14 @@ def eliminar(user_id):
 @bp.get('/editar/<int:user_id>')
 def editar(user_id):
     user = auth.get_user_by_id(user_id)
-    if not user:
-        flash('Usuario no encontrado', 'error')
-        return redirect(url_for('usuarios.listar_usuarios'))
-    return render_template('editar_usuario.html', user=user)
+    return render_template('/usuarios/editar_usuario.html', user=user)
 
 @bp.post('/editar/usuario/<int:user_id>')
 def actualizar(user_id):
-    data = request.form
+    data = request.form.to_dict()
+    if "active" in data:
+        active_str = data["active"]
+        data["active"] = True if active_str == "True" else False
     auth.editar_usuario(user_id, **data)
     flash('Usuario actualizado exitosamente', 'success')
     return redirect(url_for('usuarios.listar_usuarios'))
