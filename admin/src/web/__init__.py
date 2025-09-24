@@ -4,8 +4,10 @@ from src.core import database
 from web.handlers import error
 from web.config import DevelopmentConfig, config
 from web.controllers import sitio_controller
+from src.core import seeds
 from web.controllers.login import bp as login_bp 
 from web.controllers.perfil import bp as perfil_bp
+from web.controllers.usuarios import bp as usuarios_bp
 from web.handlers import auth
 
 def create_app(env="development" , static_folder="../../static"):
@@ -28,10 +30,7 @@ def create_app(env="development" , static_folder="../../static"):
     app.register_blueprint(sitio_controller.bp, url_prefix="/gestion_sitios")
     app.register_blueprint(login_bp)
     app.register_blueprint(perfil_bp)
-
-    @app.route('/gestion_usuarios')
-    def gestion_usuarios(): 
-        return render_template('gestion_usuarios.html')
+    app.register_blueprint(usuarios_bp)
     
     @app.route('/moderacion_resenas')
     def moderacion_resenas(): 
@@ -51,7 +50,13 @@ def create_app(env="development" , static_folder="../../static"):
     def reset_db():
         database.reset_db()
 
+    @app.cli.command("seed-db")
+    def seed_db():  
+        seeds.run()
+
     # Add to jinja
     app.jinja_env.globals.update(is_authenticated=auth.is_authenticated)
-    
+
     return app
+
+

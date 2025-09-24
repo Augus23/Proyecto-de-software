@@ -39,7 +39,7 @@
                     <li><a href="{{ url_for('gestion_sitios.listar_sitios') }}">Gestión de sitios históricos</a></li>
                     <li><a href="{{ url_for('validacion_propuestas') }}">Validación de propuestas</a></li>
                     <li><a href="{{ url_for('moderacion_resenas') }}">Moderación de reseñas</a></li>
-                    <li><a href="{{ url_for('gestion_usuarios') }}">Gestión de usuarios</a></li>
+                    <li><a href="{{ url_for('usuarios.listar_usuarios') }}">Gestión de usuarios</a></li>
                 </ul>
             </aside>
 
@@ -48,7 +48,21 @@
             </section>
         </main>
     </body>
-
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-overlay">
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                <p>{{ message }}</p>
+                <button class="flash-close"
+                    onclick="document.querySelector('.flash-overlay').style.display='none'">Aceptar</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endwith %}
     <script src="{{ url_for('static', filename='dropdown.js') }}"></script>
 
 </body>

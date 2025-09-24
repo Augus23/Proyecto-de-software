@@ -1,5 +1,5 @@
 from flask import Blueprint,render_template, session, request, redirect, url_for, flash
-from src.core import board
+from src.core import auth
 
 bp = Blueprint('login', __name__, url_prefix='/login')
 
@@ -11,7 +11,7 @@ def formulario():
 def verificar():
     email = request.form['email']
     password = request.form['password']
-    user = board.iniciar_sesion(email, password)
+    user = auth.iniciar_sesion(email, password)
     if not user:
         flash('Credenciales inválidas. Inténtalo de nuevo.')
         return redirect(url_for('login.formulario'))
