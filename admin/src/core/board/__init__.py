@@ -20,3 +20,9 @@ def get_user_by_id(user_id):
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
+
+def create_sitio(**kwargs):
+    sitio= Sitio(**kwargs)
+    db.session.add(sitio)
+    db.session.commit()
+    return sitio
