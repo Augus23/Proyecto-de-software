@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+
+{% block title %}Crear Sitio{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Registrar nuevo Sitio Histórico</h2>
+
+    <form action="{{ url_for('gestion_sitios.store') }}" method="POST">
+        <!-- Nombre -->
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input type="text" id="nombre" name="nombre" class="form-control" required>
+        </div>
+
+        <!-- Descripción breve -->
+        <div class="mb-3">
+            <label for="descripcion_breve" class="form-label">Descripción breve</label>
+            <input type="text" id="descripcion_breve" name="descripcion_breve" class="form-control" required>
+        </div>
+
+        <!-- Descripción completa -->
+        <div class="mb-3">
+            <label for="descripcion_completa" class="form-label">Descripción completa</label>
+            <textarea id="descripcion_completa" name="descripcion_completa" class="form-control" rows="4" required></textarea>
+        </div>
+
+        <!-- Ciudad -->
+        <div class="mb-3">
+            <label for="ciudad" class="form-label">Ciudad</label>
+            <input type="text" id="ciudad" name="ciudad" class="form-control" required>
+        </div>
+
+        <!-- Provincia -->
+        <div class="mb-3">
+            <label for="provincia" class="form-label">Provincia</label>
+            <input type="text" id="provincia" name="provincia" class="form-control" required>
+        </div>
+
+        <!-- Latitud -->
+        <div class="mb-3">
+            <label for="latitud" class="form-label">Latitud</label>
+            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required>
+        </div>
+
+        <!-- Longitud -->
+        <div class="mb-3">
+            <label for="longitud" class="form-label">Longitud</label>
+            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required>
+        </div>
+
+        <!-- Estado de conservación -->
+        <div class="mb-3">
+            <label for="estado_conservacion" class="form-label">Estado de conservación</label>
+            <select id="estado_conservacion" name="estado_conservacion" class="form-select" required>
+                <option value="Bueno">Bueno</option>
+                <option value="Regular">Regular</option>
+                <option value="Malo">Malo</option>
+            </select>
+        </div>
+
+        <!-- Año de inauguración -->
+        <div class="mb-3">
+            <label for="anio_inauguracion" class="form-label">Año de inauguración</label>
+            <input type="number" id="anio_inauguracion" name="anio_inauguracion" class="form-control" required>
+        </div>
+
+        <!-- Categoría -->
+        <div class="mb-3">
+            <label for="categoria" class="form-label">Categoría</label>
+            <input type="text" id="categoria" name="categoria" class="form-control" required>
+        </div>
+
+        <!-- Visible -->
+        <div class="mb-3 form-check">
+            <input type="checkbox" id="visible" name="visible" class="form-check-input">
+            <label for="visible" class="form-check-label">¿Visible públicamente?</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Crear sitio</button>
+    </form>
+</div>
+{% endblock %}
