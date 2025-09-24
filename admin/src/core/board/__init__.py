@@ -1,5 +1,6 @@
 from src.core.database import db
 from src.core.board.user import User
+from src.core.board.sitios import Sitio
 
 def list_users():
     return db.session.query(User).all()
@@ -18,4 +19,4 @@ def get_user_by_id(user_id):
 
 
 def get_all_sitios():
-    return []
+    return db.session.query(Sitio).all()
