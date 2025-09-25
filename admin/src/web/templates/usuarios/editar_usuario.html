@@ -21,13 +21,13 @@
 
     <label for="rol">Rol:</label>
     <input type="text" id="rol" name="role" value="{{ user.role }}">
-
+    {% if user.role != 'admin' %}
     <label for="estado">Estado:</label>
     <select id="estado" name="active">
         <option value="True" {% if user.active==True %}selected{% endif %}>Activo</option>
         <option value="False" {% if user.active==False %}selected{% endif %}>Bloquear</option>
     </select>
-
+    {% endif %}
     <button type="submit">Actualizar</button>
 </form>
 {% endblock %}

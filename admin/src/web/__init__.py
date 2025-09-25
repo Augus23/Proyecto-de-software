@@ -8,6 +8,7 @@ from src.core import seeds
 from web.controllers.login import bp as login_bp 
 from web.controllers.perfil import bp as perfil_bp
 from web.controllers.usuarios import bp as usuarios_bp
+from web.controllers.register import bp as register_bp 
 from web.handlers import auth
 
 def create_app(env="development" , static_folder="../../static"):
@@ -31,7 +32,8 @@ def create_app(env="development" , static_folder="../../static"):
     app.register_blueprint(login_bp)
     app.register_blueprint(perfil_bp)
     app.register_blueprint(usuarios_bp)
-    
+    app.register_blueprint(register_bp)
+
     @app.route('/moderacion_resenas')
     def moderacion_resenas(): 
         return render_template('moderacion_resenas.html')

@@ -1,10 +1,12 @@
 from os import environ
+from datetime import timedelta
 
 class Config:
     
     TESTING = False
     SECRET_KEY = 'your_secret_key_here'
     SESSION_TYPE = 'filesystem'
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
 
 class ProductionConfig(Config):
     SQLALCHEMY_ENGINES = { "default": environ.get("DATABASE_URL") }
