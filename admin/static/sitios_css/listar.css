@@ -1,74 +1,165 @@
-/* Título de la sección */
+/* General styles */
+body {
+    background: #f7f9fa;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #222;
+}
+
 .sitios-titulo {
-    font-size: 2rem;
+    margin-top: 30px;
+    margin-bottom: 25px;
+    font-size: 2.2rem;
+    font-weight: 700;
     color: #2c3e50;
     text-align: center;
-    margin-bottom: 20px;
-    font-family: 'Segoe UI', sans-serif;
+    letter-spacing: 1px;
 }
 
-/* Tabla principal */
-.sitios-tabla {
-    width: 90%;
-    margin: 0 auto;
-    border-collapse: collapse;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    font-family: 'Arial', sans-serif;
+/* Centrar el botón de crear sitio */
+.sitios-crear-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
 }
 
-/* Cabecera de la tabla */
-.sitios-tabla th {
-    background-color: #3498db;
+a.btn.btn-primary {
+    background: #1976d2;
     color: #fff;
-    padding: 10px;
+    font-weight: 600;
+    border-radius: 5px;
+    padding: 10px 22px;
+    text-decoration: none;
+    transition: background 0.2s;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.07);
+}
+
+a.btn.btn-primary:hover {
+    background: #125ea2;
+    color: #fff;
+}
+
+.sitios-tabla {
+    width: 98%;
+    margin: 0 auto 40px auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(44, 62, 80, 0.07);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sitios-tabla th, .sitios-tabla td {
+    padding: 13px 10px;
     text-align: left;
-    border-bottom: 2px solid #2980b9;
+    border-right: 2px solid #e0e6ed;
 }
 
-/* Celdas */
+.sitios-tabla th:last-child,
+.sitios-tabla td:last-child {
+    border-right: none;
+}
+
+.sitios-tabla th {
+    background: #1976d2;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #145a96;
+}
+
+.sitios-tabla tr {
+    border-bottom: 1.5px solid #b3c3d1;
+    transition: background 0.15s;
+}
+
+.sitios-tabla tr:hover {
+    background: #f0f6fa;
+}
+
 .sitios-tabla td {
-    padding: 10px;
-    border-bottom: 1px solid #ddd;
+    font-size: 0.98rem;
+    color: #333;
+    vertical-align: middle;
 }
 
-/* Filas alternadas */
-.sitios-tabla tbody tr:nth-child(even) {
-    background-color: #f2f2f2;
+.sitios-tabla td:last-child {
+    white-space: nowrap;
 }
 
-/* Efecto hover en filas */
-.sitios-tabla tbody tr:hover {
-    background-color: #dce6f1;
+.btn-edit, .btn-delete {
+    display: inline-block;
+    padding: 6px 14px;
+    margin-right: 4px;
+    font-size: 0.97rem;
+    border: none;
+    border-radius: 4px;
     cursor: pointer;
+    font-weight: 500;
+    transition: background 0.18s, color 0.18s;
+    text-decoration: none;
 }
 
-/* Responsive para pantallas pequeñas */
-@media (max-width: 768px) {
+.btn-edit {
+    background: #43a047;
+    color: #fff;
+}
+
+.btn-edit:hover {
+    background: #2e7031;
+    color: #fff;
+}
+
+.btn-delete {
+    background: #e53935;
+    color: #fff;
+}
+
+.btn-delete:hover {
+    background: #ab2321;
+    color: #fff;
+}
+
+@media (max-width: 1100px) {
+    .sitios-tabla th, .sitios-tabla td {
+        padding: 9px 5px;
+        font-size: 0.93rem;
+    }
+    .sitios-titulo {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 800px) {
     .sitios-tabla, .sitios-tabla thead, .sitios-tabla tbody, .sitios-tabla th, .sitios-tabla td, .sitios-tabla tr {
         display: block;
     }
-
     .sitios-tabla tr {
-        margin-bottom: 15px;
+        margin-bottom: 18px;
+        border: 1px solid #e0e6ed;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 6px rgba(44, 62, 80, 0.06);
     }
-
-    .sitios-tabla td {
-        text-align: right;
-        padding-left: 50%;
-        position: relative;
-    }
-
-    .sitios-tabla td::before {
-        content: attr(data-label);
-        position: absolute;
-        left: 0;
-        width: 50%;
-        padding-left: 10px;
-        font-weight: bold;
-        text-align: left;
-    }
-
     .sitios-tabla th {
         display: none;
+    }
+    .sitios-tabla td {
+        position: relative;
+        padding-left: 48%;
+        border: none;
+        border-bottom: 1px solid #f0f0f0;
+        border-right: none;
+    }
+    .sitios-tabla td:before {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        width: 45%;
+        white-space: nowrap;
+        font-weight: 600;
+        color: #1976d2;
+        content: attr(data-label);
     }
 }

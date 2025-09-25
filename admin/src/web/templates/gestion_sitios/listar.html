@@ -9,9 +9,11 @@
 
 {% block content %}
 <h2 class="sitios-titulo">Listado de Sitios Históricos</h2>
+<div class="sitios-crear-container">
+    <a href="{{ url_for('gestion_sitios.create') }}" class="btn btn-primary mt-3">Crear sitio histórico</a>
+</div>
 <table class="sitios-tabla">
 <tr>
-    <th>ID</th>
     <th>Nombre</th>
     <th>Descripción breve</th>
     <th>Descripción completa</th>
@@ -27,7 +29,6 @@
 </tr>
 {% for sitio in sitios %}
 <tr>
-    <td>{{ sitio.id }}</td>
     <td>{{ sitio.nombre }}</td>
     <td>{{ sitio.descripcion_breve }}</td>
     <td>{{ sitio.descripcion_completa }}</td>
@@ -40,8 +41,18 @@
     <td>{{ sitio.categoria }}</td>
     <td>{{ sitio.fecha_registro }}</td>
     <td>{{ 'Sí' if sitio.visible else 'No' }}</td>
+    <td>
+        <!-- Botón Editar -->
+        <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn btn-edit">Editar</a>
+
+        <!-- Botón Eliminar -->
+        <form action="{{ url_for('gestion_sitios.delete', id=sitio.id) }}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-delete" onclick="return confirm('¿Seguro que deseas eliminar este sitio?');">
+                Eliminar
+            </button>
+        </form>
+    </td>
 </tr>
 {% endfor %}
 </table>
-<a href="{{ url_for('gestion_sitios.create') }}" class="btn btn-primary mt-3">Crear sitio histórico</a>
 {% endblock %}

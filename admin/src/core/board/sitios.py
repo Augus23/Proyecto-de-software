@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 class Sitio(Base):
     __tablename__ = 'sitios'
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    nombre: Mapped[str] = mapped_column(unique=True, nullable=False)
+    nombre: Mapped[str] = mapped_column(nullable=False)
     descripcion_breve: Mapped[str] = mapped_column(nullable=False)
     descripcion_completa: Mapped[str] = mapped_column(nullable=False)
     ciudad: Mapped[str] = mapped_column(nullable=False)
