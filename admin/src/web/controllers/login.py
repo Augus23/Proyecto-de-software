@@ -15,7 +15,11 @@ def verificar():
     if not user:
         flash('Credenciales inválidas. Inténtalo de nuevo.')
         return redirect(url_for('login.formulario'))
+    elif not user.active:
+        flash('Tu cuenta está bloqueada. Contacta al administrador.')
+        return redirect(url_for('login.formulario'))
     session['user_id'] = user.id
+    session.permanent = True
     return redirect(url_for('home'))
 
 @bp.get("/logout")

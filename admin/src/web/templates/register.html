@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+
+{% block title %}Registro{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='styles_register.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="register-container">
+    <h1>Crear Cuenta</h1>
+    <form action="{{ url_for('register.registrar') }}" method="POST" novalidate>
+        <div class="form-group">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="name" required autocomplete="given-name">
+        </div>
+
+        <div class="form-group">
+            <label for="apellido">Apellido</label>
+            <input type="text" id="apellido" name="surname" required autocomplete="family-name">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" name="password" required autocomplete="new-password">
+        </div>
+
+        <button type="submit" class="btn primary-btn">Registrarse</button>
+    </form>
+
+    <div class="login-redirect">
+        <p>¿Ya tienes cuenta?</p>
+        <a href="{{ url_for('login.formulario') }}" class="btn secondary-btn">Iniciar Sesión</a>
+    </div>
+</section>
+{% endblock %}
