@@ -4,6 +4,16 @@
 
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='sitios_css/form.css') }}">
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+    #map {
+        height: 400px;
+        margin-bottom: 20px;
+        border: 2px solid #ccc;
+        border-radius: 8px;
+    }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -39,6 +49,12 @@
         <div class="mb-3">
             <label for="provincia" class="form-label">Provincia</label>
             <input type="text" id="provincia" name="provincia" class="form-control" required>
+        </div>
+
+        <!-- Mapa para seleccionar coordenadas -->
+        <div class="mb-3">
+            <label class="form-label">Selecciona la ubicación en el mapa</label>
+            <div id="map"></div>
         </div>
 
         <!-- Latitud -->
@@ -84,4 +100,35 @@
         <button type="submit" class="btn btn-primary">Crear sitio</button>
     </form>
 </div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // Inicializar mapa
+    var map = L.map('map').setView([-34.6037, -58.3816], 13); // Centrado en Buenos Aires
+
+    // Capa base (OpenStreetMap)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    var marker;
+
+    // Evento click para seleccionar coordenadas
+    map.on('click', function(e) {
+        var lat = e.latlng.lat.toFixed(6);
+        var lng = e.latlng.lng.toFixed(6);
+
+        // Poner o mover marcador
+        if (marker) {
+            marker.setLatLng(e.latlng);
+        } else {
+            marker = L.marker(e.latlng).addTo(map);
+        }
+
+        // Actualizar inputs
+        document.getElementById('latitud').value = lat;
+        document.getElementById('longitud').value = lng;
+    });
+</script>
 {% endblock %}
