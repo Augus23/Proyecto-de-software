@@ -5,38 +5,6 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='sitios_css/form.css') }}">
 <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-<style>
-    #map {
-        height: 400px;
-        margin-bottom: 20px;
-        border: 2px solid #ccc;
-        border-radius: 8px;
-    }
-    .error-msg {
-        color: red;
-        font-size: 0.9em;
-        margin-top: 2px;
-        display: none; /* Oculto por defecto */
-        align-items: center;
-    }
-    .error-msg .error-icon {
-        margin-right: 5px;
-    }
-    .alert-central {
-        display: none;
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background-color: #f8d7da;
-        color: #721c24;
-        padding: 20px 30px;
-        border: 1px solid #f5c6cb;
-        border-radius: 8px;
-        z-index: 1000;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-    }
-</style>
 {% endblock %}
 
 {% block content %}
