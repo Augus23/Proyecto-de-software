@@ -1,6 +1,7 @@
 from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
 from src.core import board
 import math
+from src.core.board import validaciones
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
@@ -32,8 +33,15 @@ def create():
 @bp.post("/")
 def store():
     data = request.form.to_dict()
-     # Convertir el valor del checkbox a booleano
     data["visible"] = "visible" in request.form
+
+    errores = validaciones.validar_sitio(data)
+
+    if errores:
+        for e in errores:
+            flash(e, "error")
+        return render_template("gestion_sitios/create.html", sitio=data)
+
     board.create_sitio(**data)
     flash('El sitio ha sido creado exitosamente', 'success')
     return redirect(url_for("gestion_sitios.listar_sitios"))
@@ -45,9 +53,16 @@ def edit(id):
 
 @bp.post("/actualizar_sitio/<int:id>")
 def edit_confirm(id):
-    # Convertir el valor del checkbox a booleano
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
+
+    errores = validaciones.validar_sitio(data)
+
+    if errores:
+        for e in errores:
+            flash(e, "error")
+        return render_template("gestion_sitios/edit.html", sitio={**data, "id": id})
+
     board.update_sitio(id, **data)
     flash('El sitio ha sido actualizado exitosamente', 'success')
     return redirect(url_for("gestion_sitios.listar_sitios"))
