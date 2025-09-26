@@ -4,6 +4,16 @@
 
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='sitios_css/form.css') }}">
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+    #map {
+        height: 400px;
+        margin-bottom: 20px;
+        border: 2px solid #ccc;
+        border-radius: 8px;
+    }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -39,6 +49,12 @@
         <div class="mb-3">
             <label for="provincia" class="form-label">Provincia</label>
             <input type="text" id="provincia" name="provincia" class="form-control" required value="{{ sitio.provincia }}">
+        </div>
+
+        <!-- Mapa para seleccionar coordenadas -->
+        <div class="mb-3">
+            <label class="form-label">Ubicación en el mapa</label>
+            <div id="map"></div>
         </div>
 
         <!-- Latitud -->
@@ -84,4 +100,33 @@
         <button type="submit" class="btn btn-primary">Guardar cambios</button>
     </form>
 </div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // Coordenadas iniciales desde el sitio (o valores por defecto)
+    var lat = {{ sitio.latitud or -34.6037 }};
+    var lng = {{ sitio.longitud or -58.3816 }};
+    var map = L.map('map').setView([lat, lng], 13);
+
+    // Capa base (OpenStreetMap)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Colocar marcador inicial
+    var marker = L.marker([lat, lng]).addTo(map);
+
+    // Evento click para mover el marcador
+    map.on('click', function(e) {
+        var newLat = e.latlng.lat.toFixed(6);
+        var newLng = e.latlng.lng.toFixed(6);
+
+        marker.setLatLng(e.latlng);
+
+        // Actualizar inputs
+        document.getElementById('latitud').value = newLat;
+        document.getElementById('longitud').value = newLng;
+    });
+</script>
 {% endblock %}
