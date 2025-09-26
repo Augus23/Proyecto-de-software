@@ -4,7 +4,6 @@
 
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='sitios_css/form.css') }}">
-<!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 <style>
     #map {
@@ -13,6 +12,30 @@
         border: 2px solid #ccc;
         border-radius: 8px;
     }
+    .error-msg {
+        color: red;
+        font-size: 0.9em;
+        margin-top: 2px;
+        display: none; /* Oculto por defecto */
+        align-items: center;
+    }
+    .error-msg .error-icon {
+        margin-right: 5px;
+    }
+    .alert-central {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: #f8d7da;
+        color: #721c24;
+        padding: 20px 30px;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        z-index: 1000;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
 </style>
 {% endblock %}
 
@@ -20,35 +43,50 @@
 <div class="container mt-4">
     <h2>Editar Sitio Histórico</h2>
 
-    <form action="{{ url_for('gestion_sitios.edit_confirm', id=sitio.id)}}" method="POST">
+    <form id="form-sitio" action="{{ url_for('gestion_sitios.edit_confirm', id=sitio.id) }}" method="POST" novalidate>
         <!-- Nombre -->
         <div class="mb-3">
             <label for="nombre" class="form-label">Nombre</label>
-            <input type="text" id="nombre" name="nombre" class="form-control" required value="{{ sitio.nombre }}">
+            <input type="text" id="nombre" name="nombre" class="form-control" required minlength="3" maxlength="100" value="{{ sitio.nombre }}">
+            <div class="error-msg" id="error-nombre">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Descripción breve -->
         <div class="mb-3">
             <label for="descripcion_breve" class="form-label">Descripción breve</label>
-            <input type="text" id="descripcion_breve" name="descripcion_breve" class="form-control" required value="{{ sitio.descripcion_breve }}">
+            <input type="text" id="descripcion_breve" name="descripcion_breve" class="form-control" required minlength="5" maxlength="255" value="{{ sitio.descripcion_breve }}">
+            <div class="error-msg" id="error-descripcion_breve">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Descripción completa -->
         <div class="mb-3">
             <label for="descripcion_completa" class="form-label">Descripción completa</label>
-            <textarea id="descripcion_completa" name="descripcion_completa" class="form-control" rows="4" required>{{ sitio.descripcion_completa }}</textarea>
+            <textarea id="descripcion_completa" name="descripcion_completa" class="form-control" rows="4" required minlength="10">{{ sitio.descripcion_completa }}</textarea>
+            <div class="error-msg" id="error-descripcion_completa">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Ciudad -->
         <div class="mb-3">
             <label for="ciudad" class="form-label">Ciudad</label>
-            <input type="text" id="ciudad" name="ciudad" class="form-control" required value="{{ sitio.ciudad }}">
+            <input type="text" id="ciudad" name="ciudad" class="form-control" required maxlength="100" value="{{ sitio.ciudad }}">
+            <div class="error-msg" id="error-ciudad">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Provincia -->
         <div class="mb-3">
             <label for="provincia" class="form-label">Provincia</label>
-            <input type="text" id="provincia" name="provincia" class="form-control" required value="{{ sitio.provincia }}">
+            <input type="text" id="provincia" name="provincia" class="form-control" required maxlength="100" value="{{ sitio.provincia }}">
+            <div class="error-msg" id="error-provincia">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Mapa para seleccionar coordenadas -->
@@ -60,35 +98,51 @@
         <!-- Latitud -->
         <div class="mb-3">
             <label for="latitud" class="form-label">Latitud</label>
-            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required value="{{ sitio.latitud }}">
+            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required min="-90" max="90" value="{{ sitio.latitud }}">
+            <div class="error-msg" id="error-latitud">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Longitud -->
         <div class="mb-3">
             <label for="longitud" class="form-label">Longitud</label>
-            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required value="{{ sitio.longitud }}">
+            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required min="-180" max="180" value="{{ sitio.longitud }}">
+            <div class="error-msg" id="error-longitud">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Estado de conservación -->
         <div class="mb-3">
             <label for="estado_conservacion" class="form-label">Estado de conservación</label>
             <select id="estado_conservacion" name="estado_conservacion" class="form-select" required>
+                <option value="">Seleccionar estado</option>
                 <option value="Bueno" {% if sitio.estado_conservacion == 'Bueno' %}selected{% endif %}>Bueno</option>
                 <option value="Regular" {% if sitio.estado_conservacion == 'Regular' %}selected{% endif %}>Regular</option>
                 <option value="Malo" {% if sitio.estado_conservacion == 'Malo' %}selected{% endif %}>Malo</option>
             </select>
+            <div class="error-msg" id="error-estado_conservacion">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Año de inauguración -->
         <div class="mb-3">
             <label for="anio_inauguracion" class="form-label">Año de inauguración</label>
-            <input type="number" id="anio_inauguracion" name="anio_inauguracion" class="form-control" required value="{{ sitio.anio_inauguracion }}">
+            <input type="number" id="anio_inauguracion" name="anio_inauguracion" class="form-control" required min="1000" max="2100" value="{{ sitio.anio_inauguracion }}">
+            <div class="error-msg" id="error-anio_inauguracion">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Categoría -->
         <div class="mb-3">
             <label for="categoria" class="form-label">Categoría</label>
-            <input type="text" id="categoria" name="categoria" class="form-control" required value="{{ sitio.categoria }}">
+            <input type="text" id="categoria" name="categoria" class="form-control" required minlength="3" maxlength="100" value="{{ sitio.categoria }}">
+            <div class="error-msg" id="error-categoria">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
         <!-- Visible -->
@@ -101,32 +155,12 @@
     </form>
 </div>
 
-<!-- Leaflet JS -->
+<!-- Mensaje central -->
+<div id="alert-central" class="alert-central">
+    <span id="alert-text"></span>
+</div>
+
+<!-- Leaflet JS y el JS de validaciones -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script>
-    // Coordenadas iniciales desde el sitio (o valores por defecto)
-    var lat = {{ sitio.latitud or -34.6037 }};
-    var lng = {{ sitio.longitud or -58.3816 }};
-    var map = L.map('map').setView([lat, lng], 13);
-
-    // Capa base (OpenStreetMap)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    // Colocar marcador inicial
-    var marker = L.marker([lat, lng]).addTo(map);
-
-    // Evento click para mover el marcador
-    map.on('click', function(e) {
-        var newLat = e.latlng.lat.toFixed(6);
-        var newLng = e.latlng.lng.toFixed(6);
-
-        marker.setLatLng(e.latlng);
-
-        // Actualizar inputs
-        document.getElementById('latitud').value = newLat;
-        document.getElementById('longitud').value = newLng;
-    });
-</script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
 {% endblock %}
