@@ -1,12 +1,29 @@
 from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
 from src.core import board
+import math
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
 @bp.route("/")
 def listar_sitios():
-    sitios = board.get_all_sitios()   # <- Trae los datos del modelo
-    return render_template("gestion_sitios/listar.html", sitios=sitios)
+    page = request.args.get('page', 1, type=int)
+    PER_PAGE = 25
+    offset = (page - 1) * PER_PAGE
+
+    # Traigo solo los sitios de la página actual
+    sitios = board.get_sitios_paginados(limit=PER_PAGE, offset=offset)
+
+    # Traigo el total de registros para calcular páginas
+    total = board.count_sitios()
+    total_pages = math.ceil(total / PER_PAGE)
+
+    return render_template(
+        "gestion_sitios/listar.html",
+        sitios=sitios,
+        page=page,
+        total_pages=total_pages
+    )
+
 
 @bp.get("/crear_sitio")
 def create():
