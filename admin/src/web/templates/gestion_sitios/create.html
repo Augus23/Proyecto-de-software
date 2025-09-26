@@ -161,68 +161,7 @@
 </div>
 
 <!-- Leaflet JS -->
+<!-- Los siguientes scripts se encargan del mapa y de la validación del formulario -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script>
-    var map = L.map('map').setView([-34.6037, -58.3816], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
-
-    var marker;
-    map.on('click', function(e){
-        var lat = e.latlng.lat.toFixed(6);
-        var lng = e.latlng.lng.toFixed(6);
-        if(marker) marker.setLatLng(e.latlng);
-        else marker = L.marker(e.latlng).addTo(map);
-        document.getElementById('latitud').value = lat;
-        document.getElementById('longitud').value = lng;
-    });
-
-    const form = document.getElementById('form-sitio');
-    const alertCentral = document.getElementById('alert-central');
-    const alertText = document.getElementById('alert-text');
-
-    form.addEventListener('submit', function(e){
-        let hayErrores = false;
-        document.querySelectorAll('.error-msg').forEach(el => {
-            el.style.display = 'none';
-            el.querySelector('.error-text').innerText = '';
-        });
-
-        const nombre = document.getElementById('nombre').value.trim();
-        if(nombre.length < 3){ document.getElementById('error-nombre').querySelector('.error-text').innerText = "El nombre debe tener al menos 3 caracteres."; document.getElementById('error-nombre').style.display='flex'; hayErrores=true; }
-
-        const descBreve = document.getElementById('descripcion_breve').value.trim();
-        if(descBreve.length < 5){ document.getElementById('error-descripcion_breve').querySelector('.error-text').innerText = "La descripción breve debe tener al menos 5 caracteres."; document.getElementById('error-descripcion_breve').style.display='flex'; hayErrores=true; }
-
-        const descCompleta = document.getElementById('descripcion_completa').value.trim();
-        if(descCompleta.length < 10){ document.getElementById('error-descripcion_completa').querySelector('.error-text').innerText = "La descripción completa debe tener al menos 10 caracteres."; document.getElementById('error-descripcion_completa').style.display='flex'; hayErrores=true; }
-
-        const ciudad = document.getElementById('ciudad').value.trim();
-        if(ciudad.length === 0){ document.getElementById('error-ciudad').querySelector('.error-text').innerText = "La ciudad es obligatoria."; document.getElementById('error-ciudad').style.display='flex'; hayErrores=true; }
-
-        const provincia = document.getElementById('provincia').value.trim();
-        if(provincia.length === 0){ document.getElementById('error-provincia').querySelector('.error-text').innerText = "La provincia es obligatoria."; document.getElementById('error-provincia').style.display='flex'; hayErrores=true; }
-
-        const lat = parseFloat(document.getElementById('latitud').value);
-        if(isNaN(lat) || lat < -90 || lat > 90){ document.getElementById('error-latitud').querySelector('.error-text').innerText = "Latitud inválida."; document.getElementById('error-latitud').style.display='flex'; hayErrores=true; }
-
-        const lng = parseFloat(document.getElementById('longitud').value);
-        if(isNaN(lng) || lng < -180 || lng > 180){ document.getElementById('error-longitud').querySelector('.error-text').innerText = "Longitud inválida."; document.getElementById('error-longitud').style.display='flex'; hayErrores=true; }
-
-        const estado = document.getElementById('estado_conservacion').value;
-        if(estado === ""){ document.getElementById('error-estado_conservacion').querySelector('.error-text').innerText = "Debe seleccionar un estado."; document.getElementById('error-estado_conservacion').style.display='flex'; hayErrores=true; }
-
-        const anio = parseInt(document.getElementById('anio_inauguracion').value);
-        if(isNaN(anio) || anio < 1000 || anio > 2100){ document.getElementById('error-anio_inauguracion').querySelector('.error-text').innerText = "Año inválido."; document.getElementById('error-anio_inauguracion').style.display='flex'; hayErrores=true; }
-
-        const categoria = document.getElementById('categoria').value.trim();
-        if(categoria.length < 3){ document.getElementById('error-categoria').querySelector('.error-text').innerText = "La categoría debe tener al menos 3 caracteres."; document.getElementById('error-categoria').style.display='flex'; hayErrores=true; }
-
-        if(hayErrores){
-            alertText.innerText = "Algunos campos tienen errores. Por favor revisa los campos en rojo.";
-            alertCentral.style.display = 'block';
-            setTimeout(() => { alertCentral.style.display = 'none'; }, 2000);
-            e.preventDefault();
-        }
-    });
-</script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/create.js') }}"></script>
 {% endblock %}
