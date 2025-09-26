@@ -13,7 +13,7 @@ def listar_usuarios():
     
 @bp.get('/crear')
 def crear_usuario_form():
-    return render_template('/usuarios/crear_usuario.html')
+    return render_template('/usuarios/crear.html')
 
 @bp.post('/crear')
 def crear():
@@ -39,7 +39,7 @@ def eliminar(user_id):
 @bp.get('/editar/<int:user_id>')
 def editar(user_id):
     user = auth.get_user_by_id(user_id)
-    return render_template('/usuarios/editar_usuario.html', user=user)
+    return render_template('/usuarios/editar.html', user=user)
 
 @bp.post('/editar/usuario/<int:user_id>')
 def actualizar(user_id):
