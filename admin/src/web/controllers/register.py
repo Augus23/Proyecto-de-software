@@ -1,6 +1,5 @@
 from src.core import auth
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from werkzeug.security import generate_password_hash
+from flask import Blueprint, render_template, request, redirect, url_for, flash
 
 bp = Blueprint('register', __name__, url_prefix='/register')
 
