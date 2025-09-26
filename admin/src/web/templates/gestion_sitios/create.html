@@ -2,6 +2,10 @@
 
 {% block title %}Crear Sitio{% endblock %}
 
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='sitios_css/form.css') }}">
+{% endblock %}
+
 {% block content %}
 <div class="container mt-4">
     <h2>Registrar nuevo Sitio Histórico</h2>
