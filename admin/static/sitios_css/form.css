@@ -101,6 +101,42 @@ textarea.form-control {
     cursor: pointer;
 }
 
+/* Mensajes de error */
+.error-msg {
+    color: red;
+    font-size: 0.9em;
+    margin-top: 2px;
+    display: none; /* Oculto por defecto */
+    align-items: center;
+}
+.error-msg .error-icon {
+    margin-right: 5px;
+}
+
+/* Mapa */
+#map {
+    height: 400px;
+    margin-bottom: 20px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+}
+
+/* Alerta central */
+.alert-central {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 20px 30px;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    z-index: 1000;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
 /* Responsive */
 @media (max-width: 700px) {
     .container {

@@ -163,3 +163,60 @@ a.btn.btn-primary:hover {
         content: attr(data-label);
     }
 }
+
+/* ...existing code... */
+
+/* Paginación */
+.sitios-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 32px 0 12px 0;
+    flex-wrap: wrap;
+}
+
+.sitios-paginacion .btn-page {
+    background: #f4f7fa;
+    color: #357ab8;
+    border: 1.5px solid #e1e7ef;
+    border-radius: 5px;
+    padding: 8px 18px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background 0.18s, color 0.18s, border 0.18s;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.sitios-paginacion .btn-page:hover,
+.sitios-paginacion .btn-page:focus {
+    background: #4a90e2;
+    color: #fff;
+    border-color: #4a90e2;
+}
+
+.sitios-paginacion .pagina-actual {
+    background: #357ab8;
+    color: #fff;
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1.5px solid #357ab8;
+    min-width: 120px;
+    text-align: center;
+}
+
+@media (max-width: 500px) {
+    .sitios-paginacion .btn-page,
+    .sitios-paginacion .pagina-actual {
+        font-size: 0.98rem;
+        padding: 7px 8px;
+        min-width: unset;
+    }
+    .sitios-paginacion {
+        gap: 4px;
+    }
+}
