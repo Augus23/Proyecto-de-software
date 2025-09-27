@@ -1,0 +1,243 @@
+/* Contenedor del título */
+.sitios-titulo {
+  text-align: center;
+  font-size: 2rem;
+  margin: 2rem 0 1rem 0;
+  color: #2c3e50;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Tabla */
+.sitios-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem auto;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Cabecera de la tabla */
+.sitios-tabla th {
+  background: #3498db;
+  color: #ffffff;
+  text-align: left;
+  padding: 1rem;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+/* Filas */
+.sitios-tabla td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #ecf0f1;
+  color: #2c3e50;
+  font-size: 0.95rem;
+}
+
+/* Alternancia de colores en filas */
+.sitios-tabla tr:nth-child(even) {
+  background: #f9f9f9;
+}
+
+/* Hover en filas */
+.sitios-tabla tr:hover {
+  background: #f1f7fd;
+}
+
+/* Botones base */
+.btn-crear,
+.btn-editar,
+.btn-eliminar {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.3s, transform 0.1s;
+}
+
+/* Botón Crear */
+.btn-crear {
+  background: #27ae60;
+  color: #fff;
+  margin: 1rem auto;
+  display: block;
+  width: fit-content;
+}
+.btn-crear:hover {
+  background: #219150;
+}
+.btn-crear:active {
+  transform: scale(0.97);
+}
+
+/* Botón Editar */
+.btn-editar {
+  background: #f39c12;
+  color: #fff;
+}
+.btn-editar:hover {
+  background: #d68910;
+}
+.btn-editar:active {
+  transform: scale(0.97);
+}
+
+/* Botón Eliminar */
+.btn-eliminar {
+  background: #e74c3c;
+  color: #fff;
+}
+.btn-eliminar:hover {
+  background: #c0392b;
+}
+.btn-eliminar:active {
+  transform: scale(0.97);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sitios-tabla {
+    font-size: 0.85rem;
+  }
+  .sitios-tabla th,
+  .sitios-tabla td {
+    padding: 0.6rem;
+  }
+  .btn-crear,
+  .btn-editar,
+  .btn-eliminar {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* Responsive para móviles pequeños */
+@media (max-width: 500px) {
+  .sitios-tabla,
+  .sitios-tabla thead,
+  .sitios-tabla tbody,
+  .sitios-tabla th,
+  .sitios-tabla td,
+  .sitios-tabla tr {
+    display: block;
+    width: 100%;
+  }
+
+  .sitios-tabla tr {
+    margin-bottom: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 0.6rem;
+    background: #fff;
+  }
+
+  .sitios-tabla td {
+    border: none;
+    padding: 0.4rem 0;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .sitios-tabla th {
+    display: none;
+  }
+
+  .sitios-tabla td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    color: #34495e;
+  }
+}
+
+/* Contenedor del formulario de filtros */
+.filtros-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem auto 2rem auto;
+  padding: 1rem;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  max-width: 1000px;
+}
+
+/* Inputs de texto */
+.filtros-form input[type="text"] {
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 6px;
+  outline: none;
+  transition: all 0.3s ease;
+  min-width: 200px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.filtros-form input[type="text"]:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+}
+
+/* Selects */
+.filtros-form select {
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  border: 1px solid #bdc3c7;
+  border-radius: 6px;
+  background: #ffffff;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 150px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.filtros-form select:hover,
+.filtros-form select:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+}
+
+/* Botón de filtrar */
+.filtros-form button[type="submit"] {
+  background: #3498db;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.1s;
+}
+
+.filtros-form button[type="submit"]:hover {
+  background: #2980b9;
+}
+
+.filtros-form button[type="submit"]:active {
+  transform: scale(0.97);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .filtros-form {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .filtros-form input[type="text"],
+  .filtros-form select,
+  .filtros-form button[type="submit"] {
+    min-width: 90%;
+  }
+}

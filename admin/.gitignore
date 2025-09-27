@@ -29,3 +29,6 @@ build/
 
 # Archivos de VS Code
 .vscode/
+
+# Archivos de sesiones de Flask
+flask_session/

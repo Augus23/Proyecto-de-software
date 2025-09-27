@@ -1,0 +1,35 @@
+{% extends 'layout.html' %}
+
+{% block title %}Crear Usuario{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='form_users.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Formulario para Crear Usuario -->
+<h3>Crear Nuevo Usuario</h3>
+<form action="{{ url_for('usuarios.crear') }}" method="post" class="form-crear">
+    <label for="name">Nombre:</label>
+    <input type="text" name="name" required>
+
+    <label for="surname">Apellido:</label>
+    <input type="text" name="surname" required>
+
+    <label for="email">Email:</label>
+    <input type="email" name="email" required>
+
+    <label for="password">Contraseña:</label>
+    <input type="password" name="password" required>
+
+    <label for="role">Rol:</label>
+    <select name="role" required>
+        <option value="admin">Admin</option>
+        <option value="editor">Editor</option>
+        <option value="user">Usuario</option>
+    </select>
+
+    <button type="submit" class="btn-crear">Crear</button>
+</form>
+<a href="{{ url_for('usuarios.listar_usuarios') }}" class="btn-volver">Volver al Listado</a>
+{% endblock %}
