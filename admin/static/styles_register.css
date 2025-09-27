@@ -40,8 +40,8 @@
   box-shadow: 0 0 6px rgba(74, 144, 226, 0.3);
 }
 
-/* 🔹 Botones (mismo estilo que login) */
-.btn {
+/* Botones scoped SOLO dentro del contenedor de registro */
+.register-container .btn {
   display: inline-block;
   width: 100%;
   padding: 0.8rem;
@@ -56,37 +56,37 @@
 }
 
 /* Botón principal */
-.primary-btn {
+.register-container .primary-btn {
   background: linear-gradient(135deg, #4a90e2, #357ab8);
   color: #fff;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
 }
 
-.primary-btn:hover {
+.register-container .primary-btn:hover {
   background: linear-gradient(135deg, #357ab8, #2c6394);
   transform: translateY(-2px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
 }
 
 /* Botón secundario */
-.secondary-btn {
+.register-container .secondary-btn {
   background: #f4f4f4;
   color: #333;
   border: 1px solid #ccc;
 }
 
-.secondary-btn:hover {
+.register-container .secondary-btn:hover {
   background: #e9e9e9;
   transform: translateY(-2px);
 }
 
-/* Contenedor login */
-.login-redirect {
+/* Contenedor login/redirect */
+.register-container .login-redirect {
   margin-top: 1.5rem;
   text-align: center;
 }
 
-.login-redirect p {
+.register-container .login-redirect p {
   margin-bottom: 0.5rem;
   color: #666;
 }
