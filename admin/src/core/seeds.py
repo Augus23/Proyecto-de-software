@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from core.security_models import Role, Permission, RolePermission
-from core.database import db
+from src.core.security_models import Role, Permission, RolePermission
+from src.core.database import db
 from src.core import auth   
 from src.core import board
 from datetime import datetime, timezone
@@ -55,10 +55,16 @@ def seed_security(session: Session):
 def run():
     session = db.session
     seed_security(session)
+
+    # Busca los roles recién creados
+    editor_role = session.query(Role).filter_by(name="editor").first()
+    admin_role = session.query(Role).filter_by(name="administrador").first()
+
+    # Crea usuarios, usando role_id
     user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123")
-    user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role="editor")
-    user3 = auth.create_user(surname="Moe", name="Jim", email="example3@a.com", password="123", role="admin")
-    user4 = auth.create_user(surname="Smith", name="Will", email="example4@a.com", password="123",is_admin=True)
+    user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role_id=editor_role.id)
+    user3 = auth.create_user(surname="Moe", name="Jim", email="example3@a.com", password="123", role_id=admin_role.id)
+    user4 = auth.create_user(surname="Smith", name="Will", email="example4@a.com", password="123", is_admin=True)
 
     sitio1 = board.create_sitio(
         nombre="Casa Rosada",

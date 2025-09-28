@@ -1,8 +1,8 @@
-from core.database import Base
+from src.core.database import Base
 from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
-from core.security_models import Role
+from src.core.security_models import Role
 from werkzeug.security import generate_password_hash , check_password_hash
 
 class User(Base):
@@ -15,7 +15,7 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(default=False)
     active: Mapped[bool] = mapped_column(default=True)
     #fk a rol:
-    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
+    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=True)
     role: Mapped[Role] = relationship("Role", lazy="joined")
     inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     

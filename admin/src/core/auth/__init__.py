@@ -6,7 +6,14 @@ def list_users(order='asc', **kwargs):
     return db.session.query(User).filter_by(**kwargs).order_by(order_fn).all()
     
 def create_user(**kwargs):
-    user= User(**kwargs)
+    if "role" in kwargs:
+        # Si pasan un objeto Role, lo convierte a role_id
+        from src.core.security_models import Role
+        if isinstance(kwargs["role"], Role):
+            kwargs["role_id"] = kwargs["role"].id
+        # Si pasan cualquier otra cosa, ignora 'role'
+        kwargs.pop("role")
+    user = User(**kwargs)
     db.session.add(user)
     db.session.commit()
     return user
