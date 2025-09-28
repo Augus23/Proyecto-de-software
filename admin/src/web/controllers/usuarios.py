@@ -1,5 +1,7 @@
 from flask import Blueprint,render_template, session, request, redirect, url_for, flash
 from src.core import auth
+from src.core.auth.user import User
+from src.core.database import db
 
 bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
     
@@ -50,3 +52,29 @@ def actualizar(user_id):
     auth.editar_usuario(user_id, **data)
     flash('Usuario actualizado exitosamente', 'success')
     return redirect(url_for('usuarios.listar_usuarios'))
+
+@bp.post('/bloquear/<int:user_id>')
+def bloquear_usuario(user_id):
+    user = auth.get_user_by_id(user_id)
+    if not user:
+        flash("Usuario no encontrado", "error")
+        return redirect(url_for('usuarios.listar_usuarios'))
+    if user.role.name == "administrador":
+        flash("No puedes bloquear un administrador.", "error")
+        return redirect(url_for('usuarios.listar_usuarios'))
+    user.active = False
+    db.session.commit()
+    flash("Usuario bloqueado correctamente.", "success")
+    return redirect(url_for('usuarios.listar_usuarios'))
+
+@bp.post('/desbloquear/<int:user_id>')
+def desbloquear_usuario(user_id):
+    user = auth.get_user_by_id(user_id)
+    if not user:
+        flash("Usuario no encontrado", "error")
+        return redirect(url_for('usuarios.listar_usuarios'))
+    user.active = True
+    db.session.commit()
+    flash("Usuario desbloqueado correctamente.", "success")
+    return redirect(url_for('usuarios.listar_usuarios'))
+
