@@ -50,7 +50,7 @@ def seed_security(session: Session):
     ensure_role_has("administrador", permissions)
 
     # - 'editor' con permisos de lectura/alta/edición
-    ensure_role_has("editor", ["user_index", "user_show", "user_new", "user_update"])
+    ensure_role_has("editor", ["user_index", "user_show"])
 
 def run():
     session = db.session
