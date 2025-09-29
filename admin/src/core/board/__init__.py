@@ -5,7 +5,7 @@ def get_all_sitios():
     return db.session.query(Sitio).all()
 
 def get_sitios_paginados(limit: int, offset: int):
-    return db.session.query(Sitio).order_by(Sitio.id).limit(limit).offset(offset).all()
+    return db.session.query(Sitio).limit(limit).offset(offset).all()
 
 def count_sitios():
     return db.session.query(Sitio).count()
