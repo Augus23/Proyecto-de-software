@@ -6,6 +6,11 @@ class Config:
     TESTING = False
     SECRET_KEY = 'your_secret_key_here'
     SESSION_TYPE = 'filesystem'
+    SQLALCHEMY_ENGINE_OPTIONS = { 
+        'pool_size': 10,
+        'pool_recycle': 60,
+        'pool_pre_ping': True
+    }
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
 
 class ProductionConfig(Config):

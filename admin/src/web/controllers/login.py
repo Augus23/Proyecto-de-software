@@ -1,5 +1,6 @@
 from flask import Blueprint,render_template, session, request, redirect, url_for, flash
 from src.core import auth
+from web.handlers.auth import login_required
 
 bp = Blueprint('login', __name__, url_prefix='/login')
 
@@ -23,6 +24,7 @@ def verificar():
     return redirect(url_for('home'))
 
 @bp.get("/logout")
+@login_required
 def logout():
     session.clear()
     flash("La sesión se cerró correctamente.")
