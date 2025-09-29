@@ -4,11 +4,22 @@ from src.core.board.sitios import Sitio
 def get_all_sitios():
     return db.session.query(Sitio).all()
 
-def get_sitios_paginados(limit: int, offset: int):
-    return db.session.query(Sitio).order_by(Sitio.id).limit(limit).offset(offset).all()
+def get_sitios_paginados(limit, offset, ciudad=None):
+    query = db.session.query(Sitio)
+    if ciudad:
+        ciudad = ciudad.strip()
+        print( "ciudad:", ciudad)
+        query = query.filter(Sitio.ciudad.ilike(f"%{ciudad}%"))
+        print("query:", query)
+    return query.offset(offset).limit(limit).all()
 
-def count_sitios():
-    return db.session.query(Sitio).count()
+
+def count_sitios(ciudad=None):
+    query = db.session.query(Sitio)
+    if ciudad:
+        query = query.filter(Sitio.ciudad.ilike(f"%{ciudad}%"))
+    return query.count()
+
 
 
 def create_sitio(**kwargs):
