@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from src.core.security_models import Role, Permission, RolePermission
 from src.core.database import db
-from src.core import auth   
+from src.core import auth 
 from src.core import board
 from datetime import datetime, timezone
 

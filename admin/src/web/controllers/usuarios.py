@@ -1,18 +1,19 @@
-from flask import Blueprint,render_template, session, request, redirect, url_for, flash
+from flask import Blueprint, render_template, session, request, redirect, url_for, flash
 from src.core import auth
 from src.core.auth.user import User
 from src.core.database import db
+from src.core.auth.auth import user_has_permission  # Importa la función de permisos
 
 bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
-    
+
 @bp.get('/')
-def listar_usuarios(): 
+def listar_usuarios():
     filtros = request.args.to_dict()
     order = filtros.pop('order', 'asc')
     filtros = {k: v for k, v in filtros.items() if v != ''}
     usuarios = auth.list_users(order, **filtros)
     return render_template('/usuarios/usuarios.html', usuarios=usuarios)
-    
+
 @bp.get('/crear')
 def crear_usuario_form():
     return render_template('/usuarios/crear.html')
@@ -59,8 +60,9 @@ def bloquear_usuario(user_id):
     if not user:
         flash("Usuario no encontrado", "error")
         return redirect(url_for('usuarios.listar_usuarios'))
-    if user.role.name == "administrador":
-        flash("No puedes bloquear un administrador.", "error")
+    # Chequea el permiso adecuado
+    if not user_has_permission(db.session, session.get("user"), "user_update"):
+        flash("No tienes permiso para bloquear usuarios.", "error")
         return redirect(url_for('usuarios.listar_usuarios'))
     user.active = False
     db.session.commit()
