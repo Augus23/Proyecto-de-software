@@ -1,15 +1,9 @@
+from datetime import datetime
 from src.core.database import db
 from src.core.board.sitios import Sitio
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
-
-def get_sitios_paginados(limit: int, offset: int):
-    return db.session.query(Sitio).order_by(Sitio.id).limit(limit).offset(offset).all()
-
-def count_sitios():
-    return db.session.query(Sitio).count()
-
 
 def create_sitio(**kwargs):
     sitio= Sitio(**kwargs)
@@ -30,3 +24,31 @@ def update_sitio(sitio_id, **kwargs):
 def delete_sitio(sitio):
     db.session.delete(sitio)
     db.session.commit()
+
+def build_sitios_query(filtros):
+    query = db.session.query(Sitio)
+
+    if filtros["ciudad"]:
+        query = query.filter(Sitio.ciudad.ilike(f"%{filtros['ciudad']}%"))
+    if filtros["provincia"]:
+        query = query.filter(Sitio.provincia == filtros["provincia"])
+    if filtros["estado"]:
+        query = query.filter(Sitio.estado_conservacion == filtros["estado"])
+    if filtros["fecha_desde"]:
+        fecha_desde = datetime.strptime(filtros["fecha_desde"], "%Y-%m-%d").date()
+        query = query.filter(Sitio.fecha_registro >= fecha_desde)
+    if filtros["fecha_hasta"]:
+        fecha_hasta = datetime.strptime(filtros["fecha_hasta"], "%Y-%m-%d").date()
+        query = query.filter(Sitio.fecha_registro <= fecha_hasta)
+    if filtros["visible"] == "on":
+        query = query.filter(Sitio.visible.is_(True))
+
+    return query
+
+
+def get_sitios_filtrados(filtros, limit, offset):
+    return build_sitios_query(filtros).limit(limit).offset(offset).all()
+
+
+def count_sitios_filtrados(filtros):
+    return build_sitios_query(filtros).count()

@@ -11,18 +11,31 @@ def listar_sitios():
     PER_PAGE = 25
     offset = (page - 1) * PER_PAGE
 
-    # Traigo solo los sitios de la página actual
-    sitios = board.get_sitios_paginados(limit=PER_PAGE, offset=offset)
+    filtros = {
+        "ciudad": request.args.get("ciudad", "").strip(),
+        "provincia": request.args.get("provincia", "").strip(),
+        "estado": request.args.get("estado", "").strip(),
+        "fecha_desde": request.args.get("fecha_desde", "").strip(),
+        "fecha_hasta": request.args.get("fecha_hasta", "").strip(),
+        "visible": request.args.get("visible", "").strip()
+    }
 
-    # Traigo el total de registros para calcular páginas
-    total = board.count_sitios()
+    sitios = board.get_sitios_filtrados(
+        filtros=filtros,
+        limit=PER_PAGE,
+        offset=offset
+    )
+
+    total = board.count_sitios_filtrados(filtros=filtros)
     total_pages = math.ceil(total / PER_PAGE)
 
     return render_template(
         "gestion_sitios/listar.html",
         sitios=sitios,
         page=page,
-        total_pages=total_pages
+        total_pages=total_pages,
+        filtros=filtros, 
+        total=total # 👈 lo pasamos al template
     )
 
 

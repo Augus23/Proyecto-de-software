@@ -11,15 +11,17 @@ from web.controllers.usuarios import bp as usuarios_bp
 from web.controllers.register import bp as register_bp 
 from web.handlers import auth
 
+session = Session()
+
 def create_app(env="development" , static_folder="../../static"):
     app = Flask(__name__,static_folder=static_folder)
     app.config.from_object(config[env])
 
     app.config['SESSION_COOKIE_SAMESITE'] = 'Strict'
     app.config['SESSION_COOKIE_SECURE'] = False
-    app.config['SESSION_TYPE'] = 'filesystem'
-    Session(app)
 
+    # Initialize session
+    session.init_app(app)
     # Initialize database
     database.init_app(app)  
     
