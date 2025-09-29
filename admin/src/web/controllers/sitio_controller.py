@@ -8,26 +8,35 @@ bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 @bp.route("/")
 def listar_sitios():
     page = request.args.get('page', 1, type=int)
-    ciudad = request.args.get('ciudad', '').strip()  # ← capturamos filtro
     PER_PAGE = 25
     offset = (page - 1) * PER_PAGE
 
-    # Traigo los sitios filtrados con paginación
-    sitios = board.get_sitios_paginados(limit=PER_PAGE, offset=offset, ciudad=ciudad)
+    filtros = {
+        "ciudad": request.args.get("ciudad", "").strip(),
+        "provincia": request.args.get("provincia", "").strip(),
+        "estado": request.args.get("estado", "").strip(),
+        "fecha_desde": request.args.get("fecha_desde", "").strip(),
+        "fecha_hasta": request.args.get("fecha_hasta", "").strip(),
+        "visible": request.args.get("visible", "").strip()
+    }
 
-    # Traigo el total filtrado para calcular páginas
-    total = board.count_sitios(ciudad=ciudad)
-    total_pages = math.ceil(total / PER_PAGE) if total > 0 else 1
+    sitios = board.get_sitios_filtrados(
+        filtros=filtros,
+        limit=PER_PAGE,
+        offset=offset
+    )
+
+    total = board.count_sitios_filtrados(filtros=filtros)
+    total_pages = math.ceil(total / PER_PAGE)
 
     return render_template(
         "gestion_sitios/listar.html",
         sitios=sitios,
         page=page,
         total_pages=total_pages,
-        ciudad=ciudad,           # ← lo pasamos para mantener el input
-        total_resultados=total   # opcional: mostrar “X resultados encontrados”
+        filtros=filtros, 
+        total=total # 👈 lo pasamos al template
     )
-
 
 
 @bp.get("/crear_sitio")

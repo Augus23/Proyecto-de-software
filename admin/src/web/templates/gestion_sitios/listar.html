@@ -10,11 +10,49 @@
 <h2 class="sitios-titulo">Listado de Sitios Históricos</h2>
 
 <form id="form-filtros" class="sitios-filtros" method="GET" action="{{ url_for('gestion_sitios.listar_sitios') }}">
-    <div>
-        <label for="ciudad">Ciudad</label>
-        <input type="text" id="ciudad" name="ciudad" class="form-control"
-               value="{{ request.args.get('ciudad', '') }}">
-    </div>
+   
+    <!-- Ciudad -->
+    <input type="text" name="ciudad" placeholder="Ciudad" value="{{ filtros.ciudad }}">
+
+    <!-- Provincia -->
+    {% set provincias = [
+  "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
+  "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
+  "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
+  "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
+] %}
+
+<select name="provincia">
+  <option value="">Todas las provincias</option>
+  {% for provincia in provincias %}
+    <option value="{{ provincia }}" {% if filtros.provincia == provincia %}selected{% endif %}>
+      {{ provincia }}
+    </option>
+  {% endfor %}
+</select>
+
+
+    <!-- Estado de conservación -->
+    <select name="estado">
+        <option value="">Todos los estados</option>
+        <option value="Bueno" {% if filtros.estado == "Bueno" %}selected{% endif %}>Bueno</option>
+        <option value="Regular" {% if filtros.estado == "Regular" %}selected{% endif %}>Regular</option>
+        <option value="Malo" {% if filtros.estado == "Malo" %}selected{% endif %}>Malo</option>
+    </select>
+
+    <!-- Rango de fechas -->
+    <label>Desde:</label>
+    <input type="date" name="fecha_desde" value="{{ filtros.fecha_desde }}">
+    <label>Hasta:</label>
+    <input type="date" name="fecha_hasta" value="{{ filtros.fecha_hasta }}">
+
+    <!-- Visibilidad -->
+    <label>
+        <input type="checkbox" name="visible" {% if filtros.visible == "on" %}checked{% endif %}>
+        Solo visibles
+    </label>
+
+    
     <div class="sitios-filtros-botones">
         <button type="submit" class="btn btn-primary">Buscar</button>
         <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
@@ -74,14 +112,23 @@
 <!-- Paginación -->
 <div class="sitios-paginacion">
     {% if page > 1 %}
-        <a href="{{ url_for('gestion_sitios.listar_sitios', page=page-1, ciudad=ciudad) }}" class="btn btn-page">« Anterior</a>
+        <a href="{{ url_for('gestion_sitios.listar_sitios', page=page-1, **filtros ) }}" class="btn btn-page">« Anterior</a>
     {% endif %}
 
     <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
 
     {% if page < total_pages %}
-        <a href="{{ url_for('gestion_sitios.listar_sitios', page=page+1, ciudad=ciudad) }}" class="btn btn-page">Siguiente »</a>
+        <a href="{{ url_for('gestion_sitios.listar_sitios', page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
     {% endif %}
 </div>
+
+<div class="resultados">
+  {% if total > 0 %}
+    <p>Se encontraron {{ total }} resultados.</p>
+  {% else %}
+    <p>No se encontraron resultados para los filtros seleccionados.</p>
+  {% endif %}
+</div>
+
 
 {% endblock %}

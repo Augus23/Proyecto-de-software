@@ -50,11 +50,23 @@
 
         <!-- Provincia -->
         <div class="mb-3">
-            <label for="provincia" class="form-label">Provincia</label>
-            <input type="text" id="provincia" name="provincia" class="form-control" required maxlength="100">
-            <div class="error-msg" id="error-provincia">
-                <span class="error-icon">⚠️</span><span class="error-text"></span>
-            </div>
+                        {% set provincias = [
+            "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
+            "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
+            "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
+            "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
+            ] %}
+
+            <label for="Provincia" class="form-label">Provincia</label>
+            
+            <select name="provincia" class="form-select">
+            <option value="">Todas las provincias</option>
+            {% for provincia in provincias %}
+                <option value="{{ provincia }}">
+                {{ provincia }}
+                </option>
+            {% endfor %}
+            </select>
         </div>
 
         <!-- Mapa para seleccionar coordenadas -->
