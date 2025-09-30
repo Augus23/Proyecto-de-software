@@ -35,7 +35,6 @@
   {% endfor %}
 </select>
 
-
     <!-- Estado de conservación -->
     <select name="estado">
         <option value="">Todos los estados</option>
@@ -153,5 +152,8 @@
   {% endif %}
 </div>
 
-
+{% block scripts %}
+  <!-- Script para validar las fechas -->
+  <script src="{{ url_for('static', filename='archivos_js/sitios/validate_dates.js') }}"></script>
+{% endblock %}
 {% endblock %}
