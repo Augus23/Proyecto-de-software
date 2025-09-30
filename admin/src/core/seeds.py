@@ -111,4 +111,6 @@ def run():
         visible=False
     )
 
-
+    tag1 = board.create_tag(nombre="Histórico", slug="historico")
+    tag2 = board.create_tag(nombre="Cultural", slug="cultural")
+    tag3 = board.create_tag(nombre="Arquitectura",slug="arquitectura")

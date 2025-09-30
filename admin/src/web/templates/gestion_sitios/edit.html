@@ -62,8 +62,8 @@
             <select name="provincia" class="form-select">
             <option value="">Todas las provincias</option>
             {% for provincia in provincias %}
-                <option value="{{ provincia }}">
-                {{ provincia }}
+                <option value="{{ provincia }}" {% if sitio.provincia == provincia %}selected{% endif %}>
+                    {{ provincia }}
                 </option>
             {% endfor %}
             </select>
@@ -129,6 +129,21 @@
         <div class="mb-3 form-check">
             <input type="checkbox" id="visible" name="visible" class="form-check-input" {% if sitio.visible %}checked{% endif %}>
             <label for="visible" class="form-check-label">¿Visible públicamente?</label>
+        </div>
+
+        <!-- Tags -->
+        <div class="mb-3">
+            <label class="form-label">Tags</label>
+            <div>
+                {% for tag in tags %}
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="tag_{{ tag.id }}" name="tags" value="{{ tag.id }}"
+                            {% if tag in sitio.tags %}checked{% endif %}>
+                        <label class="form-check-label" for="tag_{{ tag.id }}">{{ tag.nombre }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+            <small class="form-text text-muted">Selecciona uno o más tags.</small>
         </div>
 
         <button type="submit" class="btn btn-primary">Guardar cambios</button>

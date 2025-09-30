@@ -1,6 +1,7 @@
 from datetime import datetime
 from src.core.database import db
 from src.core.board.sitios import Sitio
+from src.core.board.tag import Tag
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
@@ -17,6 +18,8 @@ def get_sitio_by_id(id):
 def update_sitio(sitio_id, **kwargs):
     sitio = get_sitio_by_id(sitio_id)
     for key, value in kwargs.items():
+        if key == "tags":
+            continue  # Ignora el campo tags
         setattr(sitio, key, value)
     db.session.commit()
     return sitio
@@ -52,3 +55,29 @@ def get_sitios_filtrados(filtros, limit, offset):
 
 def count_sitios_filtrados(filtros):
     return build_sitios_query(filtros).count()
+def create_tag(**kwargs):
+    tag = Tag(**kwargs)
+    db.session.add(tag)
+    db.session.commit()
+    return tag
+
+def list_tags(order="asc",**kwargs):
+    order_func = Tag.fecha_creacion.asc() if order == "asc" else Tag.fecha_creacion.desc()
+    return db.session.query(Tag).filter_by(**kwargs).order_by(order_func).all()
+
+def get_tag_by_id(id):
+    return db.session.query(Tag).filter(Tag.id == id).first()
+
+def update_tag(tag_id, **kwargs):
+    tag = get_tag_by_id(tag_id)
+    for key, value in kwargs.items():
+        setattr(tag, key, value)
+    db.session.commit()
+    return tag
+
+def delete_tag(tag):
+    db.session.delete(tag)
+    db.session.commit()
+
+def existe(nombre):
+    return db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None

@@ -2,6 +2,7 @@ from flask import Flask, render_template, Blueprint, request, flash, redirect, u
 from src.core import board
 import math
 from src.core.board import validaciones
+from src.core.board.tag import Tag
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
@@ -41,28 +42,50 @@ def listar_sitios():
 
 @bp.get("/crear_sitio")
 def create():
-    return render_template("gestion_sitios/create.html")
+    tags = board.list_tags()  # Obtén la lista de tags  
+    return render_template("gestion_sitios/create.html", tags=tags)
 
 @bp.post("/")
 def store():
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
 
+    # Procesar tags seleccionados (aunque haya errores)
+    tag_ids = request.form.getlist("tags")
+    tags = [board.get_tag_by_id(int(tag_id)) for tag_id in tag_ids if tag_id]
+
     errores = validaciones.validar_sitio(data)
 
     if errores:
         for e in errores:
             flash(e, "error")
-        return render_template("gestion_sitios/create.html", sitio=data)
 
-    board.create_sitio(**data)
-    flash('El sitio ha sido creado exitosamente', 'success')
+        # Pasamos también los tags como objetos
+        sitio = {**data, "tags": tags}
+        all_tags = board.list_tags()
+        return render_template("gestion_sitios/create.html", sitio=sitio, tags=all_tags)
+
+    # Elimina 'tags' porque no es columna de la tabla sitios
+    if "tags" in data:
+        del data["tags"]
+
+    # Crear el sitio
+    sitio = board.create_sitio(**data)
+
+    # Asociar tags
+    sitio.tags = tags
+    board.db.session.commit()
+
+    flash("El sitio ha sido creado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
+
 
 @bp.get("/editar_sitio/<int:id>")
 def edit(id):
+    tags = board.list_tags()  # todos los tags
     sitio = board.get_sitio_by_id(id)
-    return render_template("gestion_sitios/edit.html", sitio=sitio)
+    return render_template("gestion_sitios/edit.html", sitio=sitio, tags=tags)
+
 
 @bp.post("/actualizar_sitio/<int:id>")
 def edit_confirm(id):
@@ -71,13 +94,26 @@ def edit_confirm(id):
 
     errores = validaciones.validar_sitio(data)
 
+    # Procesar tags seleccionados (aunque haya errores)
+    tag_ids = request.form.getlist("tags")
+    tags = [board.get_tag_by_id(int(tag_id)) for tag_id in tag_ids if tag_id]
+
     if errores:
         for e in errores:
             flash(e, "error")
-        return render_template("gestion_sitios/edit.html", sitio={**data, "id": id})
 
+        # Devolvemos sitio con datos del form + tags como objetos
+        sitio = {**data, "id": id, "tags": tags}
+        all_tags = board.list_tags()
+        return render_template("gestion_sitios/edit.html", sitio=sitio, tags=all_tags)
+
+    # Actualización real
+    sitio = board.get_sitio_by_id(id)
+    sitio.tags = tags  # lista de objetos Tag
     board.update_sitio(id, **data)
-    flash('El sitio ha sido actualizado exitosamente', 'success')
+    board.db.session.commit()
+
+    flash("El sitio ha sido actualizado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
 
 @bp.post('/eliminar/<int:id>')
