@@ -1,4 +1,6 @@
 from datetime import datetime
+
+from sqlalchemy import or_
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
@@ -45,6 +47,13 @@ def build_sitios_query(filtros):
         query = query.filter(Sitio.fecha_registro <= fecha_hasta)
     if filtros["visible"] == "on":
         query = query.filter(Sitio.visible.is_(True))
+    if filtros["texto"]:
+        query = query.filter(
+            or_(
+                Sitio.nombre.ilike(f"%{filtros['texto']}%"),
+                Sitio.descripcion_breve.ilike(f"%{filtros['texto']}%")
+            )
+        )
 
     return query
 

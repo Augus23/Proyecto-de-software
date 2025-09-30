@@ -11,6 +11,10 @@
 
 <form id="form-filtros" class="sitios-filtros" method="GET" action="{{ url_for('gestion_sitios.listar_sitios') }}">
    
+    
+    <!-- Texto libre -->
+    <input type="text" name="texto" placeholder="Buscar por texto" value="{{ filtros.texto }}">
+    
     <!-- Ciudad -->
     <input type="text" name="ciudad" placeholder="Ciudad" value="{{ filtros.ciudad }}">
 
