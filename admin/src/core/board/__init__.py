@@ -1,15 +1,28 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
+from src.core.board.sitios_historial import SiteHistory
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
+
+def registrar_historial(sitio_id, user_id, action, details=None):
+    evento = SiteHistory(
+        sitio_id=sitio_id,
+        user_id=user_id,
+        action=action,
+        timestamp=datetime.now(timezone.utc),
+        details=details
+    )
+    db.session.add(evento)
+    db.session.commit()
 
 def create_sitio(**kwargs):
     sitio= Sitio(**kwargs)
     db.session.add(sitio)
     db.session.commit()
+    registrar_historial(sitio.id, kwargs.get("user_id"), "Creación")
     return sitio
 
 def get_sitio_by_id(id):
@@ -22,11 +35,13 @@ def update_sitio(sitio_id, **kwargs):
             continue  # Ignora el campo tags
         setattr(sitio, key, value)
     db.session.commit()
+    registrar_historial(sitio.id, kwargs.get("user_id"), "Edición") 
     return sitio
 
-def delete_sitio(sitio):
+def delete_sitio(sitio):    #ver cómo registrar el usuario que lo elimina
     db.session.delete(sitio)
     db.session.commit()
+    registrar_historial(sitio.id, None, "Eliminación")
 
 def build_sitios_query(filtros):
     query = db.session.query(Sitio)
