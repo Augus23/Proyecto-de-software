@@ -9,6 +9,8 @@ def init_app(app):
 
 def reset_db():
     from src.core.auth.user import User  # noqa: F401
+    from src.core.board.sitios import Sitio  # noqa: F401
+    from src.core.board.tag import Tag  # noqa: F401
     print("Resetting database...")
     Base.metadata.drop_all(bind=db.engine)
     Base.metadata.create_all(bind=db.engine)

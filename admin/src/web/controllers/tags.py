@@ -1,0 +1,60 @@
+from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
+from src.core import board
+    
+bp = Blueprint('tags', __name__, url_prefix='/tags')
+
+@bp.get('/')
+def listar_tags():
+    filtros = request.args.to_dict()
+    order = filtros.pop('order', 'asc')
+    filtros = {k: v for k, v in filtros.items() if v != ''}
+    tags = board.list_tags(order, **filtros)
+    return render_template('tags/index.html', tags=tags)
+
+@bp.get('/crear')
+def crear():
+    return render_template('tags/crear.html')
+
+@bp.post('/crear')
+def crear_post():
+    nombre = request.form.get('nombre')
+    if not nombre:
+        flash('Nombre es requerido.', 'error')
+        return redirect(url_for('tags.crear'))
+    if board.existe(nombre):
+        flash('El nombre del tag ya existe.', 'error')
+        return redirect(url_for('tags.crear'))
+    slug = request.form.get('slug')
+    tag = board.create_tag(nombre=nombre, slug=slug)
+    flash('Tag creado exitosamente.', 'success')
+    return redirect(url_for('tags.listar_tags'))
+
+@bp.get('/editar/<int:tag_id>')
+def editar(tag_id):
+    tag = board.get_tag_by_id(tag_id)
+    return render_template('tags/editar.html', tag=tag)
+
+@bp.post('/editar/<int:tag_id>')
+def editar_post(tag_id):
+    tag = board.get_tag_by_id(tag_id)
+    nombre = request.form.get('nombre')
+    if not nombre:
+        flash('Nombre es requerido.', 'error')
+        return redirect(url_for('tags.editar', tag_id=tag.id))
+    if board.existe(nombre):
+        flash('El nombre del tag ya existe.', 'error')
+        return redirect(url_for('tags.editar', tag_id=tag.id))
+    slug = request.form.get('slug')
+    tag = board.update_tag(tag_id, nombre=nombre, slug=slug)
+    flash('Tag actualizado exitosamente.', 'success')
+    return redirect(url_for('tags.listar_tags'))
+
+@bp.post('/eliminar/<int:tag_id>')
+def eliminar(tag_id):
+    tag = board.get_tag_by_id(tag_id)
+    if not tag:
+        flash('Tag no encontrado.', 'error')
+        return redirect(url_for('tags.listar_tags'))
+    board.delete_tag(tag)
+    flash('Tag eliminado exitosamente.', 'success')
+    return redirect(url_for('tags.listar_tags'))
