@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import or_
+from sqlalchemy import asc, desc, or_
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
@@ -31,6 +31,7 @@ def delete_sitio(sitio):
     db.session.commit()
 
 def build_sitios_query(filtros):
+    # Arma la query con los filtros necesarios
     query = db.session.query(Sitio)
 
     if filtros["ciudad"]:
@@ -47,6 +48,8 @@ def build_sitios_query(filtros):
         query = query.filter(Sitio.fecha_registro <= fecha_hasta)
     if filtros["visible"] == "on":
         query = query.filter(Sitio.visible.is_(True))
+
+    # Filtro de texto libre en nombre o descripcion breve
     if filtros["texto"]:
         query = query.filter(
             or_(
@@ -54,7 +57,18 @@ def build_sitios_query(filtros):
                 Sitio.descripcion_breve.ilike(f"%{filtros['texto']}%")
             )
         )
+    # Ordenar segun el campo (nomb/desc) y direccion (asc/desc) 
+    campo = filtros["orden_campo"]
+    direccion = filtros["orden_direccion"]
 
+    if campo == "nombre":
+        orden = asc(Sitio.nombre) if direccion == "asc" else desc(Sitio.nombre)
+    elif campo == "ciudad":
+        orden = asc(Sitio.ciudad) if direccion == "asc" else desc(Sitio.ciudad)
+    else:  # default = fecha_registro
+        orden = asc(Sitio.fecha_registro) if direccion == "asc" else desc(Sitio.fecha_registro)
+
+    query = query.order_by(orden)
     return query
 
 

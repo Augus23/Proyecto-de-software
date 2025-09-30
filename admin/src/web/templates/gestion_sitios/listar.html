@@ -61,6 +61,20 @@
         <button type="submit" class="btn btn-primary">Buscar</button>
         <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
     </div>
+
+    <!-- Ordenar por -->
+    <label>Ordenar por:</label>
+    <select name="orden_campo">
+    <option value="fecha_registro" {% if filtros.orden_campo == "fecha_registro" %}selected{% endif %}>Fecha de registro</option>
+    <option value="nombre" {% if filtros.orden_campo == "nombre" %}selected{% endif %}>Nombre</option>
+    <option value="ciudad" {% if filtros.orden_campo == "ciudad" %}selected{% endif %}>Ciudad</option>
+    </select>
+
+    <select name="orden_direccion">
+    <option value="asc" {% if filtros.orden_direccion == "asc" %}selected{% endif %}>Ascendente</option>
+    <option value="desc" {% if filtros.orden_direccion == "desc" %}selected{% endif %}>Descendente</option>
+    </select>
+    
 </form>
 
 <div class="sitios-crear-container">
