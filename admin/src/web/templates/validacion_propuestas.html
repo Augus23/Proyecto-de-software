@@ -3,7 +3,14 @@
 {% block title %}Validación de propuestas{% endblock %}
 
 {% block content %}
-     
-    <h2>Esta es la página de validación propuestas</h2>
-    
+
+
+<h2>
+    {% for permiso in session['permissions'] %}
+    {{ permiso }}
+    {% if not loop.last %}, {% endif %}
+    {% endfor %}
+</h2>
+
+
 {% endblock %}

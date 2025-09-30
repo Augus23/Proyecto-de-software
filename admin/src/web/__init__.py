@@ -1,15 +1,16 @@
 from flask import Flask, render_template, session
 from flask_session import Session
 from src.core import database
-from web.handlers import error
-from web.config import DevelopmentConfig, config
-from web.controllers import sitio_controller
+from src.web.handlers import error
+from src.web.config import DevelopmentConfig, config
 from src.core import seeds
-from web.controllers.login import bp as login_bp 
-from web.controllers.perfil import bp as perfil_bp
-from web.controllers.usuarios import bp as usuarios_bp
-from web.controllers.register import bp as register_bp 
-from web.handlers import auth
+from src.web.controllers.sitio_controller import bp as sitio_bp
+from src.web.controllers.login import bp as login_bp 
+from src.web.controllers.perfil import bp as perfil_bp
+from src.web.controllers.usuarios import bp as usuarios_bp
+from src.web.controllers.register import bp as register_bp 
+from src.web.handlers.auth import is_authenticated
+from src.web.handlers.auth import has_permission
 
 session = Session()
 
@@ -30,11 +31,11 @@ def create_app(env="development" , static_folder="../../static"):
         return render_template('home.html')
 
     # importar el blueprint
-    app.register_blueprint(sitio_controller.bp, url_prefix="/gestion_sitios")
+    app.register_blueprint(sitio_bp)
     app.register_blueprint(login_bp)
     app.register_blueprint(perfil_bp)
-    app.register_blueprint(usuarios_bp)
     app.register_blueprint(register_bp)
+    app.register_blueprint(usuarios_bp)
 
     @app.route('/moderacion_resenas')
     def moderacion_resenas(): 
@@ -59,6 +60,7 @@ def create_app(env="development" , static_folder="../../static"):
         seeds.run()
 
     # Add to jinja
-    app.jinja_env.globals.update(is_authenticated=auth.is_authenticated)
+    app.jinja_env.globals.update(is_authenticated=is_authenticated)
+    app.jinja_env.globals.update(has_permission=has_permission)
 
     return app

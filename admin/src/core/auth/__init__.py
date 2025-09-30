@@ -1,19 +1,14 @@
+from core.auth.permiso import Permission
 from src.core.database import db
 from src.core.auth.user import User
+from src.core.auth.rol import Role
+from src.core.auth.rol_perm import RolePermission
 
 def list_users(order='asc', **kwargs):
     order_fn = User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
     return db.session.query(User).filter_by(**kwargs).order_by(order_fn).all()
     
 def create_user(**kwargs):
-    if "role" in kwargs:
-        # Si pasan un objeto Role, lo convierte a role_id
-        from src.core.security_models import Role
-        if isinstance(kwargs["role"], Role):
-            kwargs["role_id"] = kwargs["role"].id
-        kwargs.pop("role")
-    if "role_id" in kwargs:
-        kwargs["role_id"] = int(kwargs["role_id"])
     user = User(**kwargs)
     db.session.add(user)
     db.session.commit()
@@ -34,19 +29,35 @@ def get_user_by_id(user_id):
 
 def editar_usuario(user_id, **kwargs):
     user = get_user_by_id(user_id)
-    # Manejo especial para el campo 'role'
-    if "role" in kwargs:
-        from src.core.security_models import Role
-        if isinstance(kwargs["role"], str):
-            role_obj = db.session.query(Role).filter_by(name=kwargs["role"]).first()
-            if role_obj:
-                kwargs["role_id"] = role_obj.id
-        elif isinstance(kwargs["role"], Role):
-            kwargs["role_id"] = kwargs["role"].id
-        kwargs.pop("role")
-    if "role_id" in kwargs:
-        kwargs["role_id"] = int(kwargs["role_id"])
     for key, value in kwargs.items():
         setattr(user, key, value)
     db.session.commit()
     return user
+
+def create_rol(name: str):
+    rol = Role(name=name)
+    db.session.add(rol)
+    db.session.commit()
+    return rol
+
+def create_permiso(code: str):
+    permiso = Permission(code=code)
+    db.session.add(permiso)
+    db.session.commit()
+    return permiso
+
+def asignar_permiso_a_rol(rol: Role, permiso: Permission):
+    rol_perm = RolePermission(role_id=rol.id, permission_id=permiso.id)
+    db.session.add(rol_perm)
+    db.session.commit()
+    return rol_perm
+
+def list_roles():
+    return db.session.query(Role).all() 
+
+def permission(rol_id, permiso_code: str) -> bool:
+    subq = db.session.query(RolePermission).join(Permission).filter(
+        RolePermission.role_id == rol_id,
+        Permission.code == permiso_code
+    ).exists()
+    return db.session.query(subq).scalar()

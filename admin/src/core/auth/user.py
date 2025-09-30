@@ -2,8 +2,11 @@ from src.core.database import Base
 from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
-from src.core.security_models import Role
+from typing import TYPE_CHECKING
 from werkzeug.security import generate_password_hash , check_password_hash
+
+if TYPE_CHECKING:
+    from src.core.auth.rol import Role
 
 class User(Base):
     __tablename__ = 'users'
@@ -15,8 +18,8 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(default=False)
     active: Mapped[bool] = mapped_column(default=True)
     #fk a rol:
-    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=True)
-    role: Mapped[Role] = relationship("Role", lazy="joined")
+    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"))
+    role: Mapped["Role"] = relationship("Role",back_populates="users", lazy="joined")
     inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     # Setter que hash la contraseña

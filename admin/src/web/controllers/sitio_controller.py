@@ -1,11 +1,13 @@
-from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
+from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for
 from src.core import board
 import math
 from src.core.board import validaciones
+from src.web.handlers.auth import has_permission
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
 @bp.route("/")
+@has_permission(permiso_code='site_index')
 def listar_sitios():
     page = request.args.get('page', 1, type=int)
     PER_PAGE = 25
@@ -40,10 +42,12 @@ def listar_sitios():
 
 
 @bp.get("/crear_sitio")
+@has_permission(permiso_code='site_new')
 def create():
     return render_template("gestion_sitios/create.html")
 
 @bp.post("/")
+@has_permission(permiso_code='site_new')
 def store():
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
@@ -60,11 +64,13 @@ def store():
     return redirect(url_for("gestion_sitios.listar_sitios"))
 
 @bp.get("/editar_sitio/<int:id>")
+@has_permission(permiso_code='site_update')
 def edit(id):
     sitio = board.get_sitio_by_id(id)
     return render_template("gestion_sitios/edit.html", sitio=sitio)
 
 @bp.post("/actualizar_sitio/<int:id>")
+@has_permission(permiso_code='site_update')
 def edit_confirm(id):
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
@@ -81,6 +87,7 @@ def edit_confirm(id):
     return redirect(url_for("gestion_sitios.listar_sitios"))
 
 @bp.post('/eliminar/<int:id>')
+@has_permission(permiso_code='site_destroy')
 def delete(id):
     sitio = board.get_sitio_by_id(id)
     if sitio:

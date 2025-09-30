@@ -1,6 +1,6 @@
 from flask import Blueprint, session, render_template, redirect, url_for
-from web.handlers.auth import login_required
-from src.core import auth  # donde está tu modelo User
+from src.web.handlers.auth import login_required
+from src.core import auth
 
 bp = Blueprint('perfil', __name__, url_prefix='/perfil')
 

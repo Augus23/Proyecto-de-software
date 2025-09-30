@@ -1,70 +1,39 @@
-from sqlalchemy.orm import Session
-from src.core.security_models import Role, Permission, RolePermission
-from src.core.database import db
 from src.core import auth 
 from src.core import board
 from datetime import datetime, timezone
 
-def seed_security(session: Session):
-    """
-    Crea roles y permisos básicos.
-    Nota: el admin se maneja con user.is_admin = True,
-    por lo que no necesita permisos asignados.
-    """
-
-    # Roles base
-    roles = ["editor", "administrador"]
-    #crear roles
-    for r in roles:
-        if not session.query(Role).filter_by(name=r).first():
-            session.add(Role(name=r))
-    session.commit()
-
-    # Permisos del módulo usuarios
-    permissions = [
-        "user_index",       # ver listado de usuarios
-        "user_show",        # ver detalle de un usuario
-        "user_new",         # crear usuario
-        "user_update",      # actualizar usuario (activar/desactivar, bloquear/desbloquear)
-        "user_destroy",     # eliminar usuario
-    ]
-    # Crear permisos si no existen
-    for p in permissions:
-        if not session.query(Permission).filter_by(code=p).first():
-            session.add(Permission(code=p))
-    session.commit()
-
-    # Helper: asignar permisos a un rol (chequear si lo dejo así, para no repetir o lo cambio)
-    def ensure_role_has(role_name: str, codes: list[str]):
-        role = session.query(Role).filter_by(name=role_name).first()
-        for c in codes:
-            perm = session.query(Permission).filter_by(code=c).first()
-            exists = session.query(RolePermission).filter_by(
-                role_id=role.id, permission_id=perm.id
-            ).first()
-            if not exists:
-                session.add(RolePermission(role_id=role.id, permission_id=perm.id))
-        session.commit()
-
-    # - 'administrador' tiene todos los permisos del módulo
-    ensure_role_has("administrador", permissions)
-
-    # - 'editor' con permisos de lectura/alta/edición
-    ensure_role_has("editor", ["user_index", "user_show"])
-
 def run():
-    session = db.session
-    seed_security(session)
-
-    # Busca los roles recién creados
-    editor_role = session.query(Role).filter_by(name="editor").first()
-    admin_role = session.query(Role).filter_by(name="administrador").first()
-
+    # Crear permiso
+    user_index = auth.create_permiso("user_index") #ver listado
+    user_new = auth.create_permiso("user_new")
+    user_update = auth.create_permiso("user_update")
+    user_destroy = auth.create_permiso("user_destroy")
+    site_index = auth.create_permiso("site_index")
+    site_new = auth.create_permiso("site_new")
+    site_update = auth.create_permiso("site_update")
+    site_destroy = auth.create_permiso("site_destroy")
+    # Crear roles base
+    public_role = auth.create_rol("public")
+    editor_role = auth.create_rol("editor")
+    admin_role = auth.create_rol("admin")
+    # Asignar permisos a roles
+    # Rol public: permisos básicos
+    auth.asignar_permiso_a_rol(admin_role, user_index)
+    auth.asignar_permiso_a_rol(admin_role, user_destroy)
+    auth.asignar_permiso_a_rol(admin_role, user_update)
+    auth.asignar_permiso_a_rol(admin_role, user_new)
+    auth.asignar_permiso_a_rol(editor_role, site_index)
+    auth.asignar_permiso_a_rol(editor_role, site_new)
+    auth.asignar_permiso_a_rol(editor_role, site_update)
+    auth.asignar_permiso_a_rol(admin_role, site_index)
+    auth.asignar_permiso_a_rol(admin_role, site_new)
+    auth.asignar_permiso_a_rol(admin_role, site_update)
+    auth.asignar_permiso_a_rol(admin_role, site_destroy)
     # Crea usuarios, usando role_id
-    user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123")
+    user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123", role_id=public_role.id)
     user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role_id=editor_role.id)
     user3 = auth.create_user(surname="Moe", name="Jim", email="example3@a.com", password="123", role_id=admin_role.id)
-    user4 = auth.create_user(surname="Smith", name="Will", email="example4@a.com", password="123", is_admin=True)
+    user4 = auth.create_user(surname="Smith", name="Will", email="example4@a.com", password="123", is_admin=True,role_id=public_role.id)
 
     sitio1 = board.create_sitio(
         nombre="Casa Rosada",

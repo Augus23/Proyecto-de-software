@@ -52,3 +52,4 @@ def get_sitios_filtrados(filtros, limit, offset):
 
 def count_sitios_filtrados(filtros):
     return build_sitios_query(filtros).count()
+
