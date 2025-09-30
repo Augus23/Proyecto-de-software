@@ -2,6 +2,7 @@ from datetime import datetime
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
+from src.core.board.sitio_tag import SitioTag   
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
