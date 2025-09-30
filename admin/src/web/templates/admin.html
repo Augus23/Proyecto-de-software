@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row g-3">
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Modo mantenimiento de administración</h5>
+                    <h6 class="card-subtitle mb-2 text-body-secondary">Descripción:</h6>
+                    <p class="card-text">Este modo bloquea todas las rutas de administración excepto login. Solo podrán
+                        loguearse los systems admins. Deshabilita temporalmente el sitio de administración.</p>
+                    <div class="form-check form-switch mt-auto">
+                        <input class="form-check-input" type="checkbox" id="checkNativeSwitch1">
+                        <label class="form-check-label" for="checkNativeSwitch1">Activar/Desactivar</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Modo mantenimiento de portal web</h5>
+                    <h6 class="card-subtitle mb-2 text-body-secondary">Descripción:</h6>
+                    <p class="card-text">Deshabilita temporalmente el portal público(Lo usamos en la etapa 2)</p>
+                    <div class="form-check form-switch mt-auto">
+                        <input class="form-check-input" type="checkbox" id="checkNativeSwitch2">
+                        <label class="form-check-label" for="checkNativeSwitch2">Activar/Desactivar</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Permitir nuevas reseñas</h5>
+                    <h6 class="card-subtitle mb-2 text-body-secondary">Descripción:</h6>
+                    <p class="card-text">Oculta/deshabilita la creación de reseñas en el portal.</p>
+                    <div class="form-check form-switch mt-auto">
+                        <input class="form-check-input" type="checkbox" id="checkNativeSwitch3">
+                        <label class="form-check-label" for="checkNativeSwitch3">Activar/Desactivar</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

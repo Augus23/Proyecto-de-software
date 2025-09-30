@@ -10,6 +10,7 @@ from src.web.controllers.perfil import bp as perfil_bp
 from src.web.controllers.usuarios import bp as usuarios_bp
 from src.web.controllers.register import bp as register_bp 
 from src.web.controllers.tags import bp as tags_bp
+from src.web.controllers.admin import bp as admin_bp
 from src.web.handlers.auth import is_authenticated
 from src.web.handlers.auth import has_permission
 
@@ -38,6 +39,7 @@ def create_app(env="development" , static_folder="../../static"):
     app.register_blueprint(register_bp)
     app.register_blueprint(usuarios_bp)
     app.register_blueprint(tags_bp)
+    app.register_blueprint(admin_bp)
 
     @app.route('/moderacion_resenas')
     def moderacion_resenas(): 
