@@ -11,7 +11,7 @@ bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 @has_permission(permiso_code='site_index')
 def listar_sitios():
     page = request.args.get('page', 1, type=int)
-    PER_PAGE = 25
+    PER_PAGE = 2
     offset = (page - 1) * PER_PAGE
 
     filtros = {
@@ -20,7 +20,10 @@ def listar_sitios():
         "estado": request.args.get("estado", "").strip(),
         "fecha_desde": request.args.get("fecha_desde", "").strip(),
         "fecha_hasta": request.args.get("fecha_hasta", "").strip(),
-        "visible": request.args.get("visible", "").strip()
+        "visible": request.args.get("visible", "").strip(),
+        "texto": request.args.get("texto", "").strip(),
+        "orden_campo": request.args.get("orden_campo", "fecha_registro"),  # default
+        "orden_direccion": request.args.get("orden_direccion", "asc")      # default
     }
 
     sitios = board.get_sitios_filtrados(
