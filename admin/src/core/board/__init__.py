@@ -4,6 +4,7 @@ from sqlalchemy import asc, desc, or_
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
+from src.core.board.sitio_tag import SitioTag   
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
@@ -20,8 +21,6 @@ def get_sitio_by_id(id):
 def update_sitio(sitio_id, **kwargs):
     sitio = get_sitio_by_id(sitio_id)
     for key, value in kwargs.items():
-        if key == "tags":
-            continue  # Ignora el campo tags
         setattr(sitio, key, value)
     db.session.commit()
     return sitio
@@ -105,3 +104,9 @@ def delete_tag(tag):
 
 def existe(nombre):
     return db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
+
+def asociar_tag_sitio(sitio, tag):
+    if tag not in sitio.tags:
+        sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)
+        db.session.add(sitio_tag)
+        db.session.commit()
