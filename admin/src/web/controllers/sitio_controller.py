@@ -1,4 +1,4 @@
-from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for
+from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for, session
 from src.core import board
 import math
 from src.core.board import validaciones
@@ -73,6 +73,10 @@ def store():
     if "tags" in data:
         del data["tags"]
 
+    # Obtener el usuario logueado
+    user_id = session.get("user_id")
+    data["user_id"] = user_id
+    
     # Crear el sitio
     sitio = board.create_sitio(**data)
 
@@ -115,7 +119,9 @@ def edit_confirm(id):
 
     # Actualización real
     sitio = board.get_sitio_by_id(id)
-    sitio.tags = tags  # lista de objetos Tag
+    sitio.tags = tags   # lista de objetos Tag
+    user_id = session.get("user_id")
+    data["user_id"] = user_id
     board.update_sitio(id, **data)
     board.db.session.commit()
 
@@ -126,8 +132,9 @@ def edit_confirm(id):
 @has_permission(permiso_code='site_destroy')
 def delete(id):
     sitio = board.get_sitio_by_id(id)
+    user_id = session.get("user_id")
     if sitio:
-        board.delete_sitio(sitio)
+        board.delete_sitio(sitio, user_id)
         flash('Sitio eliminado exitosamente', 'success')
     else:
         flash('Sitio no encontrado', 'error')
