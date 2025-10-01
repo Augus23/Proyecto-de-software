@@ -61,3 +61,4 @@ def permission(rol_id, permiso_code: str) -> bool:
         Permission.code == permiso_code
     ).exists()
     return db.session.query(subq).scalar()
+

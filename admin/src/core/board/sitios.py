@@ -26,12 +26,13 @@ class Sitio(Base):
     categoria: Mapped[str] = mapped_column(nullable=False)
     fecha_registro: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     visible: Mapped[bool] = mapped_column(default=False)
-
-    # Relación con la tabla intermedia
-    sitio_tags = relationship("SitioTag", back_populates="sitio", cascade="all, delete-orphan")
     
-    # Proxy para acceder directo a Tag
+    # Relación hacia la tabla intermedia
+    sitio_tags = relationship("SitioTag", back_populates="sitio", cascade="all, delete-orphan")
+
+    # Proxy para acceder directamente a los tags
     tags = association_proxy("sitio_tags", "tag")
+
 
     def __repr__(self) -> str:
         tags_str = ", ".join([tag.nombre for tag in self.tags]) if self.tags else "Sin tags"

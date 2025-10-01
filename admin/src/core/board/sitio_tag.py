@@ -13,9 +13,9 @@ class SitioTag(Base):
     sitio_id: Mapped[int] = mapped_column(ForeignKey("sitios.id"))
     tag_id: Mapped[int] = mapped_column(ForeignKey("tags.id"))
 
+    sitio = relationship("Sitio", back_populates="sitio_tags")
+    tag = relationship("Tag", back_populates="tag_sitios")
+
     __table_args__ = (
         UniqueConstraint("sitio_id", "tag_id", name="uq_sitio_tag"),
     )
-
-    sitio = relationship("Sitio", back_populates="sitio_tags")
-    tag = relationship("Tag", back_populates="sitio_tags")
