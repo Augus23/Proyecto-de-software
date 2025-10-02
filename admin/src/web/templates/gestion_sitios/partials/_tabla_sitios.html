@@ -1,51 +1,53 @@
 <table class="sitios-tabla">
-<tr>
-    <th>Nombre</th>
-    <th>Descripción breve</th>
-    <th>Descripción completa</th>
-    <th>Ciudad</th>
-    <th>Provincia</th>
-    <th>Latitud</th>
-    <th>Longitud</th>
-    <th>Estado de conservación</th>
-    <th>Año de inauguración</th>
-    <th>Categoría</th>
-    <th>Fecha de registro</th>
-    <th>Visible</th>
-    <th>Tags</th>
-    <th>Acciones</th>
-</tr>
-{% for sitio in sitios %}
-<tr>
-    <td>{{ sitio.nombre }}</td>
-    <td>{{ sitio.descripcion_breve }}</td>
-    <td>{{ sitio.descripcion_completa }}</td>
-    <td>{{ sitio.ciudad }}</td>
-    <td>{{ sitio.provincia }}</td>
-    <td>{{ sitio.latitud }}</td>
-    <td>{{ sitio.longitud }}</td>
-    <td>{{ sitio.estado_conservacion }}</td>
-    <td>{{ sitio.anio_inauguracion }}</td>
-    <td>{{ sitio.categoria }}</td>
-    <td>{{ sitio.fecha_registro }}</td>
-    <td>{{ 'Sí' if sitio.visible else 'No' }}</td>
-    <td>
-        {% if sitio.tags %}
-            {% for tag in sitio.tags %}
-                <span class="badge bg-secondary">{{ tag.nombre }}</span>
-            {% endfor %}
-        {% else %}
-            <span class="text-muted">Sin tags</span>
-        {% endif %}
-    </td>
-    <td>
-        <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn btn-edit">Editar</a>
-        <form action="{{ url_for('gestion_sitios.delete', id=sitio.id) }}" method="post" style="display:inline;">
-            <button type="submit" class="btn btn-delete" onclick="return confirm('¿Seguro que deseas eliminar este sitio?');">
-                Eliminar
-            </button>
-        </form>
-    </td>
-</tr>
-{% endfor %}
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Desc breve</th>
+            <th>Desc completa</th>
+            <th>Ciudad</th>
+            <th>Provincia</th>
+            <th>Latitud</th>
+            <th>Longitud</th>
+            <th>Estado</th>
+            <th>Año</th>
+            <th>Categoría</th>
+            <th>Visible</th>
+            <th>Tags</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for sitio in sitios %}
+        <tr>
+            <td>{{ sitio.nombre }}</td>
+            <td>{{ sitio.descripcion_breve }}</td>
+            <td>{{ sitio.descripcion_completa }}</td>
+            <td>{{ sitio.ciudad }}</td>
+            <td>{{ sitio.provincia }}</td>
+            <td>{{ sitio.latitud }}</td>
+            <td>{{ sitio.longitud }}</td>
+            <td>{{ sitio.estado_conservacion }}</td>
+            <td>{{ sitio.anio_inauguracion }}</td>
+            <td>{{ sitio.categoria }}</td>
+            <td>{{ 'Sí' if sitio.visible else 'No' }}</td>
+            <td>
+                {% if sitio.tags %}
+                    {% for tag in sitio.tags %}
+                        <span class="badge bg-secondary">{{ tag.nombre }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="text-muted">Sin tags</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn-editar">Editar</a>
+                <form action="{{ url_for('gestion_sitios.delete', id=sitio.id) }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar este sitio?');">
+                        Eliminar
+                    </button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
 </table>

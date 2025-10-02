@@ -9,13 +9,16 @@
 
 /* Tabla */
 .sitios-tabla {
-  width: 100%;
+  max-width: 100%;
+  min-width: 400px;
   border-collapse: collapse;
   margin: 1rem auto;
   background: #ffffff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: auto;
+  table-layout: auto;
+  border-radius: 50%;
 }
 
 /* Cabecera de la tabla */
@@ -98,6 +101,15 @@
 }
 .btn-eliminar:active {
   transform: scale(0.97);
+}
+
+/* Igualar tamaño de botones de acción en la tabla */
+.sitios-tabla .btn-editar,
+.sitios-tabla .btn-eliminar {
+  min-width: 90px;
+  text-align: center;
+  margin: 2px 0;
+  display: inline-block;
 }
 
 /* Responsive */
@@ -227,6 +239,24 @@
   transform: scale(0.97);
 }
 
+/* Etiquetas en filtros */
+.filtros-form label {
+  font-size: 0.95rem;
+  color: #34495e;
+  margin-right: 0.3em;
+  align-self: center;
+}
+
+/* Estilos adicionales para el contenedor de filtros */
+.filtros-form-radius {
+    border-radius: 12px;
+    background: #f4f7fa;
+    padding: 18px 22px;
+    box-shadow: 0 2px 8px rgba(74,144,226,0.04);
+    border: 1.5px solid #e1e7ef;
+    margin-bottom: 1.5rem;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .filtros-form {
@@ -240,4 +270,86 @@
   .filtros-form button[type="submit"] {
     min-width: 90%;
   }
+}
+
+/* Paginación sitios */
+.sitios-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 18px 0;
+    flex-wrap: wrap;
+}
+
+.sitios-paginacion .btn-page {
+    background: #f4f7fa;
+    color: #357ab8;
+    border: 1.5px solid #e1e7ef;
+    border-radius: 5px;
+    padding: 8px 18px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background 0.18s, color 0.18s, border 0.18s;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.sitios-paginacion .btn-page:hover,
+.sitios-paginacion .btn-page:focus {
+    background: #4a90e2;
+    color: #fff;
+    border-color: #4a90e2;
+}
+
+.sitios-paginacion .pagina-actual {
+    background: #357ab8;
+    color: #fff;
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1.5px solid #357ab8;
+    min-width: 120px;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 500px) {
+    .sitios-paginacion .btn-page,
+    .sitios-paginacion .pagina-actual {
+        font-size: 0.98rem;
+        padding: 7px 8px;
+        min-width: unset;
+    }
+    .sitios-paginacion {
+        gap: 4px;
+    }
+}
+
+.resultados {
+    background: #f4f7fa;
+    border: 1.5px solid #e1e7ef;
+    border-radius: 7px;
+    padding: 14px 22px;
+    margin: 18px auto 0 auto;
+    max-width: 600px;
+    font-size: 1.08rem;
+    color: #2a3b4d;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(74,144,226,0.04);
+}
+
+.resultados p {
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+@media (max-width: 700px) {
+    .resultados {
+        padding: 10px 6vw;
+        font-size: 1rem;
+    }
 }

@@ -63,10 +63,12 @@
                             de tags</a>
                     </div>
                 </aside>
-                <section class="col content p-4">
+                                {% set section_class = "col-12 col-md-9 col-lg-10 content p-4" %}
                     {% else %}
-                    <section class="col-12 content p-4">
-                        {% endif %}
+                        {% set section_class = "col-12 content p-4" %}
+                    {% endif %}
+
+                    <section class="{{ section_class }}">
                         {% block content %}{% endblock %}
                     </section>
             </div>

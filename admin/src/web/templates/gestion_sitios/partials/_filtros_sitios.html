@@ -1,11 +1,7 @@
-<form id="form-filtros" class="sitios-filtros" method="GET" action="{{ url_for('gestion_sitios.listar_sitios') }}">
-    <!-- Texto libre -->
+<form id="form-filtros" class="filtros-form" method="GET" action="{{ url_for('gestion_sitios.listar_sitios') }}">
     <input type="text" name="texto" placeholder="Buscar por texto" value="{{ filtros.texto }}">
-
-    <!-- Ciudad -->
     <input type="text" name="ciudad" placeholder="Ciudad" value="{{ filtros.ciudad }}">
 
-    <!-- Provincia -->
     {% set provincias = [
       "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
       "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
@@ -22,7 +18,6 @@
       {% endfor %}
     </select>
 
-    <!-- Estado de conservación -->
     <select name="estado">
         <option value="">Todos los estados</option>
         <option value="Bueno" {% if filtros.estado == "Bueno" %}selected{% endif %}>Bueno</option>
@@ -30,26 +25,19 @@
         <option value="Malo" {% if filtros.estado == "Malo" %}selected{% endif %}>Malo</option>
     </select>
 
-    <!-- Rango de fechas -->
-    <label>Desde:</label>
-    <input type="date" name="fecha_desde" value="{{ filtros.fecha_desde }}">
-    <label>Hasta:</label>
-    <input type="date" name="fecha_hasta" value="{{ filtros.fecha_hasta }}">
+        <!-- ...otros campos... -->
+    <label for="fecha_desde">Fecha desde</label>
+    <input type="date" id="fecha_desde" name="fecha_desde" value="{{ filtros.fecha_desde }}" placeholder="Desde">
 
-    <!-- Visibilidad -->
-    <label>
+    <label for="fecha_hasta">Fecha hasta</label>
+    <input type="date" id="fecha_hasta" name="fecha_hasta" value="{{ filtros.fecha_hasta }}" placeholder="Hasta">
+    <!-- ...otros campos... -->
+
+    <label class="checkbox-label">
         <input type="checkbox" name="visible" {% if filtros.visible == "on" %}checked{% endif %}>
         Solo visibles
     </label>
 
-    <!-- Botones -->
-    <div class="sitios-filtros-botones">
-        <button type="submit" class="btn btn-primary">Buscar</button>
-        <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
-    </div>
-
-    <!-- Ordenar por -->
-    <label>Ordenar por:</label>
     <select name="orden_campo">
       <option value="fecha_registro" {% if filtros.orden_campo == "fecha_registro" %}selected{% endif %}>Fecha de registro</option>
       <option value="nombre" {% if filtros.orden_campo == "nombre" %}selected{% endif %}>Nombre</option>
@@ -60,4 +48,7 @@
       <option value="asc" {% if filtros.orden_direccion == "asc" %}selected{% endif %}>Ascendente</option>
       <option value="desc" {% if filtros.orden_direccion == "desc" %}selected{% endif %}>Descendente</option>
     </select>
+
+    <button type="submit" class="btn btn-primary">Buscar</button>
+    <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
 </form>
