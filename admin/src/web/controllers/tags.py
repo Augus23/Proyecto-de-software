@@ -52,9 +52,12 @@ def editar_post(tag_id):
 @bp.post('/eliminar/<int:tag_id>')
 def eliminar(tag_id):
     tag = board.get_tag_by_id(tag_id)
-    if not tag:
-        flash('Tag no encontrado.', 'error')
+    # Si el tag está asociado a al menos un sitio, no se elimina
+    if tag.sitios:
+        flash('No se puede eliminar un tag asociado a sitios.', 'error')
         return redirect(url_for('tags.listar_tags'))
+
+    # Si no tiene asociaciones, se puede eliminar
     board.delete_tag(tag)
     flash('Tag eliminado exitosamente.', 'success')
     return redirect(url_for('tags.listar_tags'))
