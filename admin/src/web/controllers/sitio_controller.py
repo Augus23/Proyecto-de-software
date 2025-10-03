@@ -4,6 +4,8 @@ import math
 from src.core.board import validaciones
 from src.web.handlers.auth import has_permission
 from src.core.board.tag import Tag
+from src.core.board.sitios_historial import SiteHistory
+from src.core.auth.auth import user_has_permission
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
@@ -157,3 +159,29 @@ def delete(id):
     else:
         flash('Sitio no encontrado', 'error')
     return redirect(url_for('gestion_sitios.listar_sitios'))
+
+@bp.get("/historial/<int:sitio_id>")
+@has_permission(permiso_code='site_history_view')
+def historial_sitio(sitio_id):
+    
+    # Filtros
+    usuario_id = request.args.get("usuario_id")
+    action = request.args.get("action")
+    fecha_inicio = request.args.get("fecha_inicio")
+    fecha_fin = request.args.get("fecha_fin")
+    page = int(request.args.get("page", 1))
+
+    query = db.session.query(SiteHistory).filter_by(sitio_id=sitio_id)
+    if usuario_id:
+        query = query.filter_by(user_id=usuario_id)
+    if action:
+        query = query.filter_by(action=action)
+    if fecha_inicio:
+        query = query.filter(SiteHistory.timestamp >= fecha_inicio)
+    if fecha_fin:
+        query = query.filter(SiteHistory.timestamp <= fecha_fin)
+
+    query = query.order_by(SiteHistory.timestamp.desc())
+    historial = query.limit(25).offset((page-1)*25).all()
+
+    return render_template("gestion_sitios/historial.html", historial=historial, sitio_id=sitio_id)
