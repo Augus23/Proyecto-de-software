@@ -144,7 +144,7 @@ def edit_confirm(id):
 
     board.update_sitio(id, **data)
 
-    if tags_nuevos - tags_actuales > 0:         # TERMINAR DE VER CÓMO HAGO ESTO
+    '''if tags_nuevos - tags_actuales > 0:         # TERMINAR DE VER CÓMO HAGO ESTO
         board.registrar_historial(
             sitio.id,
             user_id,
@@ -152,7 +152,7 @@ def edit_confirm(id):
             details=f"Tags nuevos: {[tag.nombre for tag in tags_nuevos]}"
         )
     else: 
-        board.registrar_historial(sitio.id, user_id, "Edición")
+        board.registrar_historial(sitio.id, user_id, "Edición")'''
     
 
     flash("El sitio ha sido actualizado exitosamente", "success")
