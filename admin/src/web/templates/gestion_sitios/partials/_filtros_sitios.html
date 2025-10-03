@@ -45,7 +45,7 @@
     <!-- Tags -->
     <fieldset class="sitios-filtros-tags">
       <legend>Tags:</legend>
-      {% for tag in tags %}
+      {% for tag in tags_disponibles %}
         <label>
           <input type="checkbox" name="tags" value="{{ tag.id }}"
             {% if filtros.tags and (tag.id|string) in filtros.tags %}checked{% endif %}>

@@ -59,6 +59,13 @@ def build_sitios_query(filtros):
                 Sitio.descripcion_breve.ilike(f"%{filtros['texto']}%")
             )
         )
+
+   # --- Filtro por tags ---
+    if filtros["tags"]:
+        query = query.join(Sitio.sitio_tags)  # Usamos la relación Sitio.sitio_tags para hacer el join con la tabla intermedia
+        query = query.join(Tag)  # Join con la tabla Tag
+        query = query.filter(Tag.id.in_(filtros["tags"])).distinct()  # Filtramos por los tags seleccionados
+
     # Ordenar segun el campo (nomb/desc) y direccion (asc/desc) 
     campo = filtros["orden_campo"]
     direccion = filtros["orden_direccion"]
@@ -79,6 +86,7 @@ def get_sitios_filtrados(filtros, limit, offset):
 
 
 def count_sitios_filtrados(filtros):
+    print(f"resultado query: ",build_sitios_query(filtros).all())
     return build_sitios_query(filtros).count()
 
 def create_tag(**kwargs):
