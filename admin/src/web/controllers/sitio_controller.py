@@ -4,6 +4,12 @@ import math
 from src.core.board import validaciones
 from src.web.handlers.auth import has_permission
 from src.core.board.tag import Tag
+import csv
+from io import StringIO
+from src.core.board import export_sitios
+from datetime import datetime
+from flask import make_response
+
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
@@ -152,3 +158,43 @@ def delete(id):
     else:
         flash('Sitio no encontrado', 'error')
     return redirect(url_for('gestion_sitios.listar_sitios'))
+
+@bp.get("/exportar_csv")
+@has_permission(permiso_code='site_export')
+def exportar_csv():
+    filtros = {k: request.args.get(k, "").strip() for k in [
+        "texto","ciudad","provincia","estado",
+        "fecha_desde","fecha_hasta","visible",
+        "orden_campo","orden_direccion"
+    ]}
+
+    sitios = export_sitios(filtros).all()
+
+    if not sitios:
+        flash("No hay datos para exportar.", "warning")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
+
+    # generar CSV en memoria
+    output = StringIO()
+    writer = csv.writer(output,delimiter=',')
+    writer.writerow([
+        "ID","Nombre","Descripción breve","Ciudad","Provincia",
+        "Estado","Fecha de registro","Latitud","Longitud","Tags"
+    ])
+
+    for s in sitios:
+        writer.writerow([
+            s.id, s.nombre, s.descripcion_breve,
+            s.ciudad, s.provincia, s.estado_conservacion,
+            s.fecha_registro.strftime("%d/%m/%Y %H:%M") if s.fecha_registro else "N/A",
+            s.latitud, s.longitud, s.tags or "Sin tags"
+        ])
+
+    output.seek(0)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M")
+    filename = f"sitios_{timestamp}.csv"
+
+    response = make_response(('\ufeff' + output.getvalue()).encode("utf-8"))
+    response.headers["Content-Type"] = "text/csv; charset=utf-8-sig"
+    response.headers["Content-Disposition"] = f"attachment; filename={filename}"
+    return response

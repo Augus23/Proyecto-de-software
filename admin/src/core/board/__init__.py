@@ -4,7 +4,8 @@ from sqlalchemy import asc, desc, or_
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
-from src.core.board.sitio_tag import SitioTag   
+from src.core.board.sitio_tag import SitioTag
+from sqlalchemy import func   
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
@@ -121,3 +122,28 @@ def asociar_tag_sitio(sitio, tag):
         sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)
         db.session.add(sitio_tag)
         db.session.commit()
+
+def export_sitios(filtros):
+    tags_q = (
+        db.session.query(SitioTag.sitio_id, func.string_agg(Tag.nombre, " | "))
+        .join(Tag, Tag.id == SitioTag.tag_id)
+        .group_by(SitioTag.sitio_id)
+        .subquery()
+    )
+
+    return (
+        build_sitios_query(filtros)
+        .outerjoin(tags_q, Sitio.id == tags_q.c.sitio_id)
+        .with_entities(
+            Sitio.id,
+            Sitio.nombre,
+            Sitio.descripcion_breve,
+            Sitio.ciudad,
+            Sitio.provincia,
+            Sitio.estado_conservacion,
+            Sitio.fecha_registro,
+            Sitio.latitud,
+            Sitio.longitud,
+            tags_q.c[1].label("tags")
+        )
+    )
