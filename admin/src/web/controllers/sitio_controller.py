@@ -155,6 +155,7 @@ def delete(id):
     return redirect(url_for('gestion_sitios.listar_sitios'))
 
 @bp.get("/exportar_csv")
+@has_permission(permiso_code='site_export')
 def exportar_csv():
     filtros = {k: request.args.get(k, "").strip() for k in [
         "texto","ciudad","provincia","estado",
