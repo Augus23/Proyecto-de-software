@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block title %}Flags{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row g-3">
+        {% for flag in flags %}
+        <div class="col-12 col-sm-6 col-md-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ flag.name }}</h5>
+                    <h6 class="card-subtitle mb-2 text-body-secondary">Descripción:</h6>
+                    <p class="card-text">{{ flag.description }}</p>
+                    <p class="card-text">
+                        {% if flag.updated_by and flag.updated_at %}
+                        Último cambio: {{ flag.updated_by.name }} {{ flag.updated_at.strftime("%Y-%m-%d %H:%M") }}
+                        {% else %}
+                        Nunca modificado
+                        {% endif %}
+                    </p>
+                    <div class="form-check form-switch mt-auto">
+                        <form method="post" action="{{ url_for('flags.toggle_flag', flag_id=flag.id) }}">
+                            <input type="hidden" name="value" value="0">
+                            <input class="form-check-input" type="checkbox" id="flag-{{ flag.id }}" name="value"
+                                value="1" {% if flag.value %}checked{% endif %} onchange="this.form.submit()">
+                            <label class="form-check-label" for="flag-{{ flag.id }}">Activar/Desactivar</label>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

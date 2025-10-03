@@ -2,6 +2,7 @@ from datetime import datetime
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
+from src.core.board.flags import Flag
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
@@ -82,3 +83,22 @@ def delete_tag(tag):
 
 def existe(nombre):
     return db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
+
+def create_flag(**kwargs):
+    flag = Flag(**kwargs)
+    db.session.add(flag)
+    db.session.commit()
+    return flag
+
+def list_flags():
+    return db.session.query(Flag).order_by(Flag.id).all()
+
+def update_flag(flag):
+    db.session.commit()
+    return flag
+
+def get_flag_by_id(id):
+    return db.session.query(Flag).filter(Flag.id == id).first()
+
+def get_flag_by_name(name):
+    return db.session.query(Flag).filter(Flag.name == name).first()
