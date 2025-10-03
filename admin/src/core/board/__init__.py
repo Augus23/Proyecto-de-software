@@ -25,7 +25,6 @@ def create_sitio(**kwargs):
     sitio= Sitio(**kwargs)
     db.session.add(sitio)
     db.session.commit()
-    registrar_historial(sitio.id, kwargs.get("user_id"), "Creación")
     return sitio
 
 def get_sitio_by_id(id):
@@ -36,13 +35,12 @@ def update_sitio(sitio_id, **kwargs):
     for key, value in kwargs.items():
         setattr(sitio, key, value)
     db.session.commit()
-    registrar_historial(sitio.id, kwargs.get("user_id"), "Edición") 
     return sitio
 
-def delete_sitio(sitio, user_id):    #ver cómo registrar el usuario que lo elimina. agarrar de la sesión?
+def delete_sitio(sitio):
     db.session.delete(sitio)
     db.session.commit()
-    registrar_historial(sitio.id, user_id, "Eliminación")
+
 
 def build_sitios_query(filtros):
     # Arma la query con los filtros necesarios

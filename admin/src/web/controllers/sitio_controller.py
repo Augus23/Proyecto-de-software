@@ -46,7 +46,6 @@ def listar_sitios():
         total=total # 👈 lo pasamos al template
     )
 
-
 @bp.get("/crear_sitio")
 @has_permission(permiso_code='site_new')
 def create():
@@ -80,10 +79,10 @@ def store():
 
     # Obtener el usuario logueado
     user_id = session.get("user_id")
-    data["user_id"] = user_id
     
     # Crear el sitio
     sitio = board.create_sitio(**data)
+    board.registrar_historial(sitio.id, user_id, "Creación")
     for tag in tags:
         board.asociar_tag_sitio(sitio, tag, user_id) 
 
@@ -140,11 +139,20 @@ def edit_confirm(id):
     # Eliminar los que ya no están seleccionados
     for tag in tags_actuales - tags_nuevos:
         sitio.tags.remove(tag)
+
     data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios  
-    
-    # se agrega el user_id para el historial  
-    data["user_id"] = user_id
+
     board.update_sitio(id, **data)
+
+    if tags_nuevos - tags_actuales > 0:         # TERMINAR DE VER CÓMO HAGO ESTO
+        board.registrar_historial(
+            sitio.id,
+            user_id,
+            "Cambio de tags",
+            details=f"Tags nuevos: {[tag.nombre for tag in tags_nuevos]}"
+        )
+    else: 
+        board.registrar_historial(sitio.id, user_id, "Edición")
     
 
     flash("El sitio ha sido actualizado exitosamente", "success")
@@ -156,7 +164,8 @@ def delete(id):
     sitio = board.get_sitio_by_id(id)
     user_id = session.get("user_id")
     if sitio:
-        board.delete_sitio(sitio, user_id)
+        board.delete_sitio(sitio)
+        board.registrar_historial(sitio.id, user_id, "Eliminación")
         flash('Sitio eliminado exitosamente', 'success')
     else:
         flash('Sitio no encontrado', 'error')
