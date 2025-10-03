@@ -8,6 +8,9 @@ from src.core.board.tag import Tag
 def get_all_sitios():
     return db.session.query(Sitio).all()
 
+def get_tags():
+    return db.session.query(Tag).all()
+
 def create_sitio(**kwargs):
     sitio= Sitio(**kwargs)
     db.session.add(sitio)

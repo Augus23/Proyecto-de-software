@@ -23,7 +23,8 @@ def listar_sitios():
         "visible": request.args.get("visible", "").strip(),
         "texto": request.args.get("texto", "").strip(),
         "orden_campo": request.args.get("orden_campo", "fecha_registro"),  # default
-        "orden_direccion": request.args.get("orden_direccion", "asc")      # default
+        "orden_direccion": request.args.get("orden_direccion", "asc"),     # default
+        "tags": request.args.getlist("tags")
     }
 
     sitios = board.get_sitios_filtrados(
@@ -35,13 +36,16 @@ def listar_sitios():
     total = board.count_sitios_filtrados(filtros=filtros)
     total_pages = math.ceil(total / PER_PAGE)
 
+    tags_disponibles = board.get_tags()  # Lista de los tags de la app para el filtro
+
     return render_template(
         "gestion_sitios/listar.html",
         sitios=sitios,
         page=page,
         total_pages=total_pages,
         filtros=filtros, 
-        total=total # 👈 lo pasamos al template
+        total=total,
+        tags_disponibles= tags_disponibles
     )
 
 
