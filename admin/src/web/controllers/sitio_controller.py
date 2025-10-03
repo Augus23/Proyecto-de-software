@@ -82,11 +82,11 @@ def store():
 
     # Crear el sitio
     sitio = board.create_sitio(**data)
+    for tag in tags:
+        board.asociar_tag_sitio(sitio, tag) 
 
-    # Asociar tags
-    sitio.tags = tags
-    board.db.session.commit()
 
+   
     flash("El sitio ha sido creado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
 
@@ -122,9 +122,21 @@ def edit_confirm(id):
 
     # Actualización real
     sitio = board.get_sitio_by_id(id)
-    sitio.tags = tags  # lista de objetos Tag
+    # Tags actuales
+    tags_actuales = set(sitio.tags)
+    # Tags seleccionados en el formulario
+    tags_nuevos = set(tags)
+
+    # Agregar los que faltan
+    for tag in tags_nuevos - tags_actuales:
+        board.asociar_tag_sitio(sitio, tag)
+
+    # Eliminar los que ya no están seleccionados
+    for tag in tags_actuales - tags_nuevos:
+        sitio.tags.remove(tag)
+    data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios    
     board.update_sitio(id, **data)
-    board.db.session.commit()
+    
 
     flash("El sitio ha sido actualizado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
