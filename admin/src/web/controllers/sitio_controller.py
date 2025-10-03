@@ -170,7 +170,7 @@ def exportar_csv():
 
     # generar CSV en memoria
     output = StringIO()
-    writer = csv.writer(output)
+    writer = csv.writer(output,delimiter=',')
     writer.writerow([
         "ID","Nombre","Descripción breve","Ciudad","Provincia",
         "Estado","Fecha de registro","Latitud","Longitud","Tags"
