@@ -85,7 +85,7 @@ def store():
     # Crear el sitio
     sitio = board.create_sitio(**data)
     for tag in tags:
-        board.asociar_tag_sitio(sitio, tag) 
+        board.asociar_tag_sitio(sitio, tag, user_id) 
 
 
    
@@ -130,9 +130,12 @@ def edit_confirm(id):
     # Tags seleccionados en el formulario
     tags_nuevos = set(tags)
 
+    # Obtener el usuario logueado
+    user_id = session.get("user_id")
+
     # Agregar los que faltan
     for tag in tags_nuevos - tags_actuales:
-        board.asociar_tag_sitio(sitio, tag)
+        board.asociar_tag_sitio(sitio, tag, user_id)
 
     # Eliminar los que ya no están seleccionados
     for tag in tags_actuales - tags_nuevos:
@@ -140,7 +143,6 @@ def edit_confirm(id):
     data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios  
     
     # se agrega el user_id para el historial  
-    user_id = session.get("user_id")
     data["user_id"] = user_id
     board.update_sitio(id, **data)
     

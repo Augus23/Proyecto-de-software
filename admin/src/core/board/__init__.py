@@ -120,11 +120,19 @@ def delete_tag(tag):
 def existe(nombre):
     return db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
 
-def asociar_tag_sitio(sitio, tag):
+def asociar_tag_sitio(sitio, tag, user_id=None):
     if tag not in sitio.tags:
         sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)
         db.session.add(sitio_tag)
         db.session.commit()
+
+        #Registrar en el historial del sitio
+        registrar_historial(
+            sitio.id,
+            user_id,
+            "Tag agregado",
+            details=f"Tag '{tag.nombre}' agregado al sitio."
+        )
 
 def get_historial_filtrado(sitio_id, filtros, limit, offset):
     query = db.session.query(SiteHistory).filter_by(sitio_id=sitio_id)
