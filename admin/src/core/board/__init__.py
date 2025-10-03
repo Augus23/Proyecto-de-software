@@ -5,6 +5,7 @@ from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
 from src.core.board.sitios_historial import SiteHistory
 from src.core.board.sitio_tag import SitioTag   
+from src.core.auth.user import User
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
@@ -124,3 +125,23 @@ def asociar_tag_sitio(sitio, tag):
         sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)
         db.session.add(sitio_tag)
         db.session.commit()
+
+def get_historial_filtrado(sitio_id, filtros, limit, offset):
+    query = db.session.query(SiteHistory).filter_by(sitio_id=sitio_id)
+    if filtros.get("usuario_id"):
+        query = query.filter_by(user_id=filtros["usuario_id"])
+    if filtros.get("action"):
+        query = query.filter_by(action=filtros["action"])
+    if filtros.get("fecha_inicio"):
+        query = query.filter(SiteHistory.timestamp >= filtros["fecha_inicio"])
+    if filtros.get("fecha_fin"):
+        query = query.filter(SiteHistory.timestamp <= filtros["fecha_fin"])
+    total = query.count()
+    historial = query.order_by(SiteHistory.timestamp.desc()).limit(limit).offset(offset).all()
+    return historial, total
+
+def list_users():
+    return db.session.query(User).all()
+
+def list_acciones_historial():
+    return db.session.query(SiteHistory.action).distinct().all()

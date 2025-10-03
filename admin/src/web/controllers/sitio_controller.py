@@ -163,25 +163,37 @@ def delete(id):
 @bp.get("/historial/<int:sitio_id>")
 @has_permission(permiso_code='site_history_view')
 def historial_sitio(sitio_id):
-    
-    # Filtros
-    usuario_id = request.args.get("usuario_id")
-    action = request.args.get("action")
-    fecha_inicio = request.args.get("fecha_inicio")
-    fecha_fin = request.args.get("fecha_fin")
-    page = int(request.args.get("page", 1))
+    page = request.args.get('page', 1, type=int)
+    PER_PAGE = 25
+    offset = (page - 1) * PER_PAGE
 
-    query = db.session.query(SiteHistory).filter_by(sitio_id=sitio_id)
-    if usuario_id:
-        query = query.filter_by(user_id=usuario_id)
-    if action:
-        query = query.filter_by(action=action)
-    if fecha_inicio:
-        query = query.filter(SiteHistory.timestamp >= fecha_inicio)
-    if fecha_fin:
-        query = query.filter(SiteHistory.timestamp <= fecha_fin)
+    filtros = {
+        "usuario_id": request.args.get("usuario_id", "").strip(),
+        "action": request.args.get("action", "").strip(),
+        "fecha_inicio": request.args.get("fecha_inicio", "").strip(),
+        "fecha_fin": request.args.get("fecha_fin", "").strip(),
+    }
 
-    query = query.order_by(SiteHistory.timestamp.desc())
-    historial = query.limit(25).offset((page-1)*25).all()
+    historial, total = board.get_historial_filtrado(
+        sitio_id=sitio_id,
+        filtros=filtros,
+        limit=PER_PAGE,
+        offset=offset
+    )
+    total_pages = math.ceil(total / PER_PAGE)
 
-    return render_template("gestion_sitios/historial.html", historial=historial, sitio_id=sitio_id)
+    # Opcional: lista de usuarios y acciones para los filtros. Para poder filtrar se supone. Ver si lo dejo.
+    usuarios = board.list_users()
+    acciones = board.list_acciones_historial()
+
+    return render_template(
+        "gestion_sitios/historial.html",
+        historial=historial,
+        sitio_id=sitio_id,
+        page=page,
+        total_pages=total_pages,
+        filtros=filtros,
+        usuarios=usuarios,
+        acciones=acciones,
+        total=total
+    )
