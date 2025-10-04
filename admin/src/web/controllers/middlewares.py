@@ -1,30 +1,37 @@
-from flask import request, render_template, session
-from src.core import board
+from flask import request, render_template, session, current_app
+from src.core import board, auth
 
 def register_middlewares(app):
     @app.before_request
     def check_admin_maintenance():
-        # Rutas permitidas durante mantenimiento
-        allowed_paths = ["/login", "/flags"]
+        # obtener flag; si no existe o está desactivado no bloqueamos nada
+        flag = board.get_flag_by_code("admin_maintenance_mode")
+        if not flag or not getattr(flag, "value", False):
+            return
 
-        flag = board.get_flag_by_name("admin_maintenance_mode")
-        if not flag or not flag.value:
-            return  # Modo mantenimiento desactivado
+        path = request.path
+
+        # permitir estáticos, favicon
+        if path.startswith(app.static_url_path) or path == "/favicon.ico":
+            return
+
+        # permitir login y otros endpoints públicos (IMPORTANTE: tupla, no string)
+        allowed_prefixes = ("/login", "/static", "/healthcheck")
+        if any(path.startswith(p) for p in allowed_prefixes):
+            return
 
         user_id = session.get("user_id")
-        user = board.get_user_by_id(user_id) if user_id else None
+        if not user_id:
+            return render_template("maintenance.html", message=getattr(flag, "message", None)), 503
 
-        # Si la ruta NO está permitida
-        if not any(request.path.startswith(path) for path in allowed_paths):
-            return render_template("maintenance.html", message=flag.message), 503
+        user = auth.get_user_by_id(user_id)
+        if not user:
+            return render_template("maintenance.html", message=getattr(flag, "message", None)), 503
 
-        # Si es login
-        if request.path.startswith("/login"):
-            # Permitir login solo si no hay usuario logueado o si es admin
-            if user and not user.is_admin:
-                return render_template("maintenance.html", message=flag.message), 503
+        # admin puede acceder sólo a /flags (y opcionalmente /logout)
+        if getattr(user, "is_admin", False):
+            if path.startswith("/flags") or path.startswith("/logout"):
+                return
 
-        # Si es /flags, permitir solo admin
-        if request.path.startswith("/flags"):
-            if not user or not user.is_admin:
-                return render_template("maintenance.html", message=flag.message), 503
+        # resto de usuarios ven la página de mantenimiento
+        return render_template("maintenance.html", message=getattr(flag, "message", None)), 503

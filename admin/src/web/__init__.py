@@ -31,7 +31,7 @@ def create_app(env="development" , static_folder="../../static"):
 
     # Flags for maintenance mode
     register_middlewares(app)
-    
+
     @app.route('/')
     def home(): 
         return render_template('home.html')

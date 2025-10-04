@@ -100,5 +100,5 @@ def update_flag(flag):
 def get_flag_by_id(id):
     return db.session.query(Flag).filter(Flag.id == id).first()
 
-def get_flag_by_name(name):
-    return db.session.query(Flag).filter(Flag.name == name).first()
+def get_flag_by_code(code):
+    return db.session.query(Flag).filter(Flag.code == code).first()
