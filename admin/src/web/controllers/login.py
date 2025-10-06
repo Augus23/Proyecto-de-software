@@ -1,5 +1,6 @@
 from flask import Blueprint,render_template, session, request, redirect, url_for, flash
 from src.core import auth
+from src.core import board
 from src.web.handlers.auth import login_required
 
 bp = Blueprint('login', __name__, url_prefix='/login')
@@ -19,6 +20,15 @@ def verificar():
     elif not user.active:
         flash('Tu cuenta está bloqueada. Contacta al administrador.')
         return redirect(url_for('login.formulario'))
+    
+    # Si hay flag de mantenimiento admin activo solo permitimos superadmins
+    flag = board.get_flag_by_code("admin_maintenance_mode")
+    if flag and getattr(flag, "value", False):
+        is_super = getattr(user, "is_admin", False)
+        if not is_super:
+            flash(flag.message, 'error')
+            return render_template("maintenance.html")
+        
     session['user_id'] = user.id
     session.permanent = True
     return redirect(url_for('home'))

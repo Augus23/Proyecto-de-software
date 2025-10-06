@@ -1,4 +1,4 @@
-from flask import request, render_template, session, current_app
+from flask import request, render_template, session
 from src.core import board, auth
 
 def register_middlewares(app):

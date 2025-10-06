@@ -1,8 +1,80 @@
+<!-- ...existing code... -->
 {% extends "layout.html" %}
 
-{% block title %}Mantenimiento{% endblock %}
+{% block title %}Administración en mantenimiento{% endblock %}
+
+{% block head_extra %}
+<style>
+    .maintenance-page {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+    }
+
+    .maintenance-card {
+        max-width: 820px;
+        width: 100%;
+        border-radius: 10px;
+        padding: 2rem;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        background: #fff;
+    }
+
+    .maintenance-icon {
+        width: 84px;
+        height: 84px;
+        display: inline-block;
+        margin-bottom: 1rem;
+        color: #f39c12;
+    }
+
+    .maintenance-title {
+        font-size: 1.6rem;
+        margin-bottom: .5rem;
+    }
+
+    .maintenance-message {
+        color: #444;
+        margin-bottom: 1rem;
+        white-space: pre-line;
+    }
+
+    .maintenance-actions a {
+        margin: .25rem .5rem;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<h1>Administración en mantenimiento</h1>
-<p>{{ message }}</p>
+<section class="maintenance-page">
+    <div class="maintenance-card">
+        <div class="maintenance-icon" aria-hidden="true">
+            <!-- simple SVG warning / tools icon -->
+            <svg viewBox="0 0 24 24" fill="currentColor" width="84" height="84" xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M1 21h22L12 2 1 21zM12 16a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" />
+            </svg>
+        </div>
+
+        <h1 class="maintenance-title">Administración en mantenimiento</h1>
+
+        <p class="maintenance-message">
+            Estamos realizando tareas de mantenimiento. Volveremos en breve.
+        </p>
+
+        <div class="maintenance-actions">
+            {# Mostrar enlace de login solo si el handler pasa allow_login=True en el render_template #}
+            {% if allow_login %}
+            <a class="btn btn-primary" href="{{ url_for('login.formulario') }}">Iniciar sesión</a>
+            {% endif %}
+
+            <a class="btn btn-outline-secondary" href="{{ url_for('login.formulario') }}">Volver al sitio</a>
+        </div>
+
+        <p class="small text-muted mt-3">Si crees que esto es un error, contacta al administrador.</p>
+    </div>
+</section>
 {% endblock %}
