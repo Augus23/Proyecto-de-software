@@ -17,7 +17,7 @@ bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 @has_permission(permiso_code='site_index')
 def listar_sitios():
     page = request.args.get('page', 1, type=int)
-    PER_PAGE = 2
+    PER_PAGE = 25
     offset = (page - 1) * PER_PAGE
 
     filtros = {
@@ -165,7 +165,7 @@ def exportar_csv():
     filtros = {k: request.args.get(k, "").strip() for k in [
         "texto","ciudad","provincia","estado",
         "fecha_desde","fecha_hasta","visible",
-        "orden_campo","orden_direccion"
+        "orden_campo","orden_direccion","tags"
     ]}
 
     sitios = export_sitios(filtros).all()
