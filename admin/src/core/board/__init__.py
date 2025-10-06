@@ -118,6 +118,9 @@ def delete_tag(tag):
 def existe(nombre):
     return db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
 
+def slug_existe(slug):
+    return db.session.query(Tag).filter(func.lower(Tag.slug) == slug.lower()).first() is not None
+
 def asociar_tag_sitio(sitio, tag):
     if tag not in sitio.tags:
         sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)

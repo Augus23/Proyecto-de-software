@@ -17,14 +17,25 @@ def crear():
 
 @bp.post('/crear')
 def crear_post():
-    nombre = request.form.get('nombre')
+    nombre = request.form.get('nombre', '').strip()
+    slug = request.form.get('slug', '').strip()
+
     if not nombre:
         flash('Nombre es requerido.', 'error')
         return redirect(url_for('tags.crear'))
+
+    if len(nombre) < 3 or len(nombre) > 50:
+        flash('El nombre debe tener entre 3 y 50 caracteres.', 'error')
+        return redirect(url_for('tags.crear'))
+
     if board.existe(nombre):
         flash('El nombre del tag ya existe.', 'error')
         return redirect(url_for('tags.crear'))
-    slug = request.form.get('slug')
+
+    if board.slug_existe(slug):  
+        flash('El slug ya existe. Debe ser único.', 'error')
+        return redirect(url_for('tags.crear'))
+
     tag = board.create_tag(nombre=nombre, slug=slug)
     flash('Tag creado exitosamente.', 'success')
     return redirect(url_for('tags.listar_tags'))
