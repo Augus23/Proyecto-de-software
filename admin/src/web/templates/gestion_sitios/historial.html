@@ -5,6 +5,10 @@
 {% block content %}
 <h2>Historial de modificaciones del sitio</h2>
 
+<a href="{{ url_for('gestion_sitios.edit', id=sitio_id) }}" class="btn btn-outline-secondary mb-3">
+    Volver
+</a>
+
 <form method="get" class="filtros">
     <label for="usuario_id">Usuario:</label>
     <select name="usuario_id" id="usuario_id">
