@@ -1,0 +1,7 @@
+/* más específico y con !important para evitar overrides de Bootstrap */
+.card-body .fixed-textarea {
+  resize: none !important;
+  height: 3.5rem !important;
+  max-height: 3.5rem !important;
+  overflow: auto;
+}
