@@ -38,3 +38,5 @@ config = {
     'production': ProductionConfig,
     'testing': TestingConfig
 }
+
+PAGE_SIZE = 25 # Tamaño de página para paginación

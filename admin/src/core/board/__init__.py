@@ -4,8 +4,10 @@ from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
 from src.core.board.sitios_historial import SiteHistory
-from src.core.board.sitio_tag import SitioTag   
+from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
+from sqlalchemy import func   
+from src.core.board.flags import Flag
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
@@ -20,6 +22,9 @@ def registrar_historial(sitio_id, user_id, action, details=None):
     )
     db.session.add(evento)
     db.session.commit()
+
+def get_tags():
+    return db.session.query(Tag).all()
 
 def create_sitio(**kwargs):
     sitio= Sitio(**kwargs)
@@ -69,6 +74,13 @@ def build_sitios_query(filtros):
                 Sitio.descripcion_breve.ilike(f"%{filtros['texto']}%")
             )
         )
+
+   # --- Filtro por tags ---
+    if filtros["tags"]:
+        query = query.join(Sitio.sitio_tags)  # Usamos la relación Sitio.sitio_tags para hacer el join con la tabla intermedia
+        query = query.join(Tag)  # Join con la tabla Tag
+        query = query.filter(Tag.id.in_(filtros["tags"])).distinct()  # Filtramos por los tags seleccionados
+
     # Ordenar segun el campo (nomb/desc) y direccion (asc/desc) 
     campo = filtros["orden_campo"]
     direccion = filtros["orden_direccion"]
@@ -89,6 +101,7 @@ def get_sitios_filtrados(filtros, limit, offset):
 
 
 def count_sitios_filtrados(filtros):
+    print(f"resultado query: ",build_sitios_query(filtros).all())
     return build_sitios_query(filtros).count()
 
 def create_tag(**kwargs):
@@ -117,6 +130,34 @@ def delete_tag(tag):
 
 def existe(nombre):
     return db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
+
+def slug_existe(slug):
+    return db.session.query(Tag).filter(func.lower(Tag.slug) == slug.lower()).first() is not None
+
+def export_sitios(filtros):
+    tags_q = (
+        db.session.query(SitioTag.sitio_id, func.string_agg(Tag.nombre, " | "))
+        .join(Tag, Tag.id == SitioTag.tag_id)
+        .group_by(SitioTag.sitio_id)
+        .subquery()
+    )
+
+    return (
+        build_sitios_query(filtros)
+        .outerjoin(tags_q, Sitio.id == tags_q.c.sitio_id)
+        .with_entities(
+            Sitio.id,
+            Sitio.nombre,
+            Sitio.descripcion_breve,
+            Sitio.ciudad,
+            Sitio.provincia,
+            Sitio.estado_conservacion,
+            Sitio.fecha_registro,
+            Sitio.latitud,
+            Sitio.longitud,
+            tags_q.c[1].label("tags")
+        )
+    )
 
 def asociar_tag_sitio(sitio, tag, user_id=None):
     if tag not in sitio.tags:
@@ -151,3 +192,22 @@ def list_users():
 
 def list_acciones_historial():
     return db.session.query(SiteHistory.action).distinct().all()
+
+def create_flag(**kwargs):
+    flag = Flag(**kwargs)
+    db.session.add(flag)
+    db.session.commit()
+    return flag
+
+def list_flags():
+    return db.session.query(Flag).order_by(Flag.id).all()
+
+def update_flag(flag):
+    db.session.commit()
+    return flag
+
+def get_flag_by_id(id):
+    return db.session.query(Flag).filter(Flag.id == id).first()
+
+def get_flag_by_code(code):
+    return db.session.query(Flag).filter(Flag.code == code).first()

@@ -5,6 +5,12 @@ from src.core.board import validaciones
 from src.web.handlers.auth import has_permission
 from src.core.board.tag import Tag
 from src.core.board.sitios_historial import SiteHistory
+import csv
+from io import StringIO
+from src.core.board import export_sitios
+from datetime import datetime
+from flask import make_response
+
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
@@ -12,7 +18,7 @@ bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 @has_permission(permiso_code='site_index')
 def listar_sitios():
     page = request.args.get('page', 1, type=int)
-    PER_PAGE = 2
+    PER_PAGE = 25
     offset = (page - 1) * PER_PAGE
 
     filtros = {
@@ -24,7 +30,8 @@ def listar_sitios():
         "visible": request.args.get("visible", "").strip(),
         "texto": request.args.get("texto", "").strip(),
         "orden_campo": request.args.get("orden_campo", "fecha_registro"),  # default
-        "orden_direccion": request.args.get("orden_direccion", "asc")      # default
+        "orden_direccion": request.args.get("orden_direccion", "asc"),     # default
+        "tags": request.args.getlist("tags")
     }
 
     sitios = board.get_sitios_filtrados(
@@ -36,13 +43,17 @@ def listar_sitios():
     total = board.count_sitios_filtrados(filtros=filtros)
     total_pages = math.ceil(total / PER_PAGE)
 
+    tags_disponibles = board.get_tags()  # Lista de los tags de la app para el filtro
+    print(f"Los tags q imprime: ",tags_disponibles)
+
     return render_template(
         "gestion_sitios/listar.html",
         sitios=sitios,
         page=page,
         total_pages=total_pages,
         filtros=filtros, 
-        total=total # 👈 lo pasamos al template
+        total=total,
+        tags_disponibles= tags_disponibles
     )
 
 @bp.get("/crear_sitio")
@@ -211,3 +222,42 @@ def historial_sitio(sitio_id):
         acciones=acciones,
         total=total
     )
+@bp.get("/exportar_csv")
+@has_permission(permiso_code='site_export')
+def exportar_csv():
+    filtros = {k: request.args.get(k, "").strip() for k in [
+        "texto","ciudad","provincia","estado",
+        "fecha_desde","fecha_hasta","visible",
+        "orden_campo","orden_direccion","tags"
+    ]}
+
+    sitios = export_sitios(filtros).all()
+
+    if not sitios:
+        flash("No hay datos para exportar.", "warning")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
+
+    # generar CSV en memoria
+    output = StringIO()
+    writer = csv.writer(output,delimiter=',')
+    writer.writerow([
+        "ID","Nombre","Descripción breve","Ciudad","Provincia",
+        "Estado","Fecha de registro","Latitud","Longitud","Tags"
+    ])
+
+    for s in sitios:
+        writer.writerow([
+            s.id, s.nombre, s.descripcion_breve,
+            s.ciudad, s.provincia, s.estado_conservacion,
+            s.fecha_registro.strftime("%d/%m/%Y %H:%M") if s.fecha_registro else "N/A",
+            s.latitud, s.longitud, s.tags or "Sin tags"
+        ])
+
+    output.seek(0)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M")
+    filename = f"sitios_{timestamp}.csv"
+
+    response = make_response(('\ufeff' + output.getvalue()).encode("utf-8"))
+    response.headers["Content-Type"] = "text/csv; charset=utf-8-sig"
+    response.headers["Content-Disposition"] = f"attachment; filename={filename}"
+    return response

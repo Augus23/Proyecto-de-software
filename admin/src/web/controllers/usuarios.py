@@ -60,20 +60,15 @@ def actualizar(user_id):
 @has_permission(permiso_code='user_update')
 def bloquear_usuario(user_id):
     user = auth.get_user_by_id(user_id)
-    if not user:
-        flash("Usuario no encontrado", "error")
-        return redirect(url_for('usuarios.listar_usuarios'))
     user.active = False
     flash("Usuario bloqueado correctamente.", "success")
+    auth.editar_usuario(user_id, active=False)
     return redirect(url_for('usuarios.listar_usuarios'))
 
 @bp.post('/desbloquear/<int:user_id>')
 @has_permission(permiso_code='user_update')
 def desbloquear_usuario(user_id):
     user = auth.get_user_by_id(user_id)
-    if not user:
-        flash("Usuario no encontrado", "error")
-        return redirect(url_for('usuarios.listar_usuarios'))
     user.active = True
     auth.editar_usuario(user_id, active=True)
     flash("Usuario desbloqueado correctamente.", "success")

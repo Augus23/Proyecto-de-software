@@ -17,14 +17,25 @@ def crear():
 
 @bp.post('/crear')
 def crear_post():
-    nombre = request.form.get('nombre')
+    nombre = request.form.get('nombre', '').strip()
+    slug = request.form.get('slug', '').strip()
+
     if not nombre:
         flash('Nombre es requerido.', 'error')
         return redirect(url_for('tags.crear'))
+
+    if len(nombre) < 3 or len(nombre) > 50:
+        flash('El nombre debe tener entre 3 y 50 caracteres.', 'error')
+        return redirect(url_for('tags.crear'))
+
     if board.existe(nombre):
         flash('El nombre del tag ya existe.', 'error')
         return redirect(url_for('tags.crear'))
-    slug = request.form.get('slug')
+
+    if board.slug_existe(slug):  
+        flash('El slug ya existe. Debe ser único.', 'error')
+        return redirect(url_for('tags.crear'))
+
     tag = board.create_tag(nombre=nombre, slug=slug)
     flash('Tag creado exitosamente.', 'success')
     return redirect(url_for('tags.listar_tags'))
@@ -52,9 +63,12 @@ def editar_post(tag_id):
 @bp.post('/eliminar/<int:tag_id>')
 def eliminar(tag_id):
     tag = board.get_tag_by_id(tag_id)
-    if not tag:
-        flash('Tag no encontrado.', 'error')
+    # Si el tag está asociado a al menos un sitio, no se elimina
+    if tag.sitios:
+        flash('No se puede eliminar un tag asociado a sitios.', 'error')
         return redirect(url_for('tags.listar_tags'))
+
+    # Si no tiene asociaciones, se puede eliminar
     board.delete_tag(tag)
     flash('Tag eliminado exitosamente.', 'success')
     return redirect(url_for('tags.listar_tags'))
