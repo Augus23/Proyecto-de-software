@@ -38,6 +38,26 @@
         Solo visibles
     </label>
 
+    <!-- Tags -->
+    <fieldset class="sitios-filtros-tags">
+      <legend>Tags:</legend>
+      {% for tag in tags_disponibles %}
+        <label>
+          <input type="checkbox" name="tags" value="{{ tag.id }}"
+            {% if filtros.tags and (tag.id|string) in filtros.tags %}checked{% endif %}>
+          {{ tag.nombre }} 
+        </label>
+      {% endfor %}
+    </fieldset>
+
+    <!-- Botones -->
+    <div class="sitios-filtros-botones">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
+    </div>
+
+    <!-- Ordenar por -->
+    <label>Ordenar por:</label>
     <select name="orden_campo">
       <option value="fecha_registro" {% if filtros.orden_campo == "fecha_registro" %}selected{% endif %}>Fecha de registro</option>
       <option value="nombre" {% if filtros.orden_campo == "nombre" %}selected{% endif %}>Nombre</option>
