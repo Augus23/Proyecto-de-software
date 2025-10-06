@@ -3,6 +3,28 @@ from src.core import board
 from datetime import datetime, timezone
 
 def run():
+    # Flags
+    flag_admin = board.create_flag(
+            code="admin_maintenance_mode",
+            name="Modo mantenimiento de administración",
+            description="Deshabilita el sitio de administración excepto login. System Admins pueden entrar. Muestra mensaje en el login.",
+            value=False,
+            message=None
+        )
+    flag_portal = board.create_flag(
+            code="portal_maintenance_mode",
+            name="Modo mantenimiento de portal web",
+            description="Pone el portal público en mantenimiento. Muestra un mensaje distinto al de administración.",
+            value=False,
+            message=None
+        )
+    flag_reviews = board.create_flag(
+            code="reviews_enabled",
+            name="Reseñas habilitadas",
+            description="Permite la creación y visualización de reseñas en el portal.",
+            value=True,
+            message=None
+        )
     # Crear permiso
     user_index = auth.create_permiso("user_index") #ver listado
     user_new = auth.create_permiso("user_new")
