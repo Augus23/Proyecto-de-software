@@ -23,7 +23,7 @@ def has_permission(permiso_code):
             if user.is_admin:
                 return f(*args, **kwargs)
             if not auth.permission(user.role_id, permiso_code):
-                flash("No tiene permiso para acceder a esta página.", "error")
+                flash("No tiene permiso.", "error")
                 return redirect(url_for("home"))
             return f(*args, **kwargs)
         return decorated_function

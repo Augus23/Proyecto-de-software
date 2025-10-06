@@ -11,7 +11,8 @@ def listar_usuarios():
     order = filtros.pop('order', 'asc')
     filtros = {k: v for k, v in filtros.items() if v != ''}
     usuarios = auth.list_users(order, **filtros)
-    return render_template('/usuarios/usuarios.html', usuarios=usuarios)
+    roles = auth.list_roles()
+    return render_template('/usuarios/usuarios.html', usuarios=usuarios, roles=roles)
 
 @bp.get('/crear')
 @has_permission(permiso_code='user_new')
