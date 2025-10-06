@@ -58,8 +58,8 @@
                     <button type="submit" class="btn-eliminar"
                         onclick="return confirm('¿Seguro que quieres eliminar este usuario?')">Eliminar</button>
                 </form>
-                {% if user.active %}
-                {% if not (user.role.name == "admin") %}
+                {% if user.active == true %}
+                {% if not (user.role.name == "admin") and not (user.is_admin == true) %}
                 <form action="{{ url_for('usuarios.bloquear_usuario', user_id=user.id) }}" method="post"
                     style="display:inline;">
                     <button type="submit" class="btn-bloquear">Bloquear</button>
