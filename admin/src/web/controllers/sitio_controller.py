@@ -5,7 +5,6 @@ from src.core.board import validaciones
 from src.web.handlers.auth import has_permission
 from src.core.board.tag import Tag
 from src.core.board.sitios_historial import SiteHistory
-from src.core.auth.auth import user_has_permission
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
@@ -139,21 +138,25 @@ def edit_confirm(id):
     # Eliminar los que ya no están seleccionados
     for tag in tags_actuales - tags_nuevos:
         sitio.tags.remove(tag)
-
-    data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios  
-
-    board.update_sitio(id, **data)
-
-    '''if tags_nuevos - tags_actuales > 0:         # TERMINAR DE VER CÓMO HAGO ESTO
         board.registrar_historial(
             sitio.id,
             user_id,
-            "Cambio de tags",
-            details=f"Tags nuevos: {[tag.nombre for tag in tags_nuevos]}"
+            "Tag removido",
+            details=f"Tag '{tag.nombre}' removido del sitio."
         )
-    else: 
-        board.registrar_historial(sitio.id, user_id, "Edición")'''
-    
+
+    data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios  
+
+    modificado = False
+    for key, value in data.items():
+        if hasattr(sitio, key) and getattr(sitio, key) != value:
+            modificado = True
+            break
+
+    board.update_sitio(id, **data)  
+
+    if modificado:
+        board.registrar_historial(sitio.id, user_id, "Edición")  
 
     flash("El sitio ha sido actualizado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
