@@ -37,6 +37,10 @@ def run():
     site_history_view = auth.create_permiso("site_history_view")
     site_export = auth.create_permiso("site_export")
 
+    tag_index = auth.create_permiso("tag_index")
+    tag_new = auth.create_permiso("tag_new")
+    tag_update = auth.create_permiso("tag_update")
+    tag_destroy = auth.create_permiso("tag_destroy")
     # Crear roles base
     public_role = auth.create_rol("public")
     editor_role = auth.create_rol("editor")
@@ -57,7 +61,14 @@ def run():
     auth.asignar_permiso_a_rol(admin_role, site_destroy)
     auth.asignar_permiso_a_rol(admin_role, site_history_view)
     auth.asignar_permiso_a_rol(admin_role, site_export)
-    
+    auth.asignar_permiso_a_rol(editor_role, tag_index)
+    auth.asignar_permiso_a_rol(editor_role, tag_new)
+    auth.asignar_permiso_a_rol(editor_role, tag_update)
+    auth.asignar_permiso_a_rol(editor_role, tag_destroy)
+    auth.asignar_permiso_a_rol(admin_role, tag_index)
+    auth.asignar_permiso_a_rol(admin_role, tag_new)
+    auth.asignar_permiso_a_rol(admin_role, tag_update)
+    auth.asignar_permiso_a_rol(admin_role, tag_destroy)
     # Crea usuarios, usando role_id
     user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123", role_id=public_role.id)
     user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role_id=editor_role.id)

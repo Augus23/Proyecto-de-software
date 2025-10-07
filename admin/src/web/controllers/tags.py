@@ -1,9 +1,13 @@
 from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
 from src.core import board
+from src.web.handlers.auth import login_required
+from src.web.handlers.auth import has_permission
     
 bp = Blueprint('tags', __name__, url_prefix='/tags')
 
 @bp.get('/')
+@login_required
+@has_permission(permiso_code='tag_index')
 def listar_tags():
     filtros = request.args.to_dict()
     order = filtros.pop('order', 'asc')
@@ -12,10 +16,14 @@ def listar_tags():
     return render_template('tags/index.html', tags=tags)
 
 @bp.get('/crear')
+@login_required
+@has_permission(permiso_code='tag_new')
 def crear():
     return render_template('tags/crear.html')
 
 @bp.post('/crear')
+@login_required
+@has_permission(permiso_code='tag_new')
 def crear_post():
     nombre = request.form.get('nombre', '').strip()
     slug = request.form.get('slug', '').strip()
@@ -36,16 +44,20 @@ def crear_post():
         flash('El slug ya existe. Debe ser único.', 'error')
         return redirect(url_for('tags.crear'))
 
-    tag = board.create_tag(nombre=nombre, slug=slug)
+    board.create_tag(nombre=nombre, slug=slug)
     flash('Tag creado exitosamente.', 'success')
     return redirect(url_for('tags.listar_tags'))
 
 @bp.get('/editar/<int:tag_id>')
+@login_required
+@has_permission(permiso_code='tag_update')
 def editar(tag_id):
     tag = board.get_tag_by_id(tag_id)
     return render_template('tags/editar.html', tag=tag)
 
 @bp.post('/editar/<int:tag_id>')
+@login_required
+@has_permission(permiso_code='tag_update')
 def editar_post(tag_id):
     tag = board.get_tag_by_id(tag_id)
     nombre = request.form.get('nombre')
@@ -61,6 +73,8 @@ def editar_post(tag_id):
     return redirect(url_for('tags.listar_tags'))
 
 @bp.post('/eliminar/<int:tag_id>')
+@login_required
+@has_permission(permiso_code='tag_destroy')
 def eliminar(tag_id):
     tag = board.get_tag_by_id(tag_id)
     # Si el tag está asociado a al menos un sitio, no se elimina
