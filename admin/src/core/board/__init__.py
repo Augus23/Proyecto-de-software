@@ -1,14 +1,27 @@
-from datetime import datetime
-
+from datetime import datetime, timezone
 from sqlalchemy import asc, desc, or_
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
+from src.core.board.sitios_historial import SiteHistory
 from src.core.board.sitio_tag import SitioTag
+from src.core.auth.user import User
 from sqlalchemy import func   
+from src.core.board.flags import Flag
 
 def get_all_sitios():
     return db.session.query(Sitio).all()
+
+def registrar_historial(sitio_id, user_id, action, details=None):
+    evento = SiteHistory(
+        sitio_id=sitio_id,
+        user_id=user_id,
+        action=action,
+        timestamp=datetime.now(timezone.utc),
+        details=details
+    )
+    db.session.add(evento)
+    db.session.commit()
 
 def get_tags():
     return db.session.query(Tag).all()
@@ -32,6 +45,7 @@ def update_sitio(sitio_id, **kwargs):
 def delete_sitio(sitio):
     db.session.delete(sitio)
     db.session.commit()
+
 
 def build_sitios_query(filtros):
     # Arma la query con los filtros necesarios
@@ -117,11 +131,8 @@ def delete_tag(tag):
 def existe(nombre):
     return db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
 
-def asociar_tag_sitio(sitio, tag):
-    if tag not in sitio.tags:
-        sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)
-        db.session.add(sitio_tag)
-        db.session.commit()
+def slug_existe(slug):
+    return db.session.query(Tag).filter(func.lower(Tag.slug) == slug.lower()).first() is not None
 
 def export_sitios(filtros):
     tags_q = (
@@ -147,3 +158,56 @@ def export_sitios(filtros):
             tags_q.c[1].label("tags")
         )
     )
+
+def asociar_tag_sitio(sitio, tag, user_id=None):
+    if tag not in sitio.tags:
+        sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)
+        db.session.add(sitio_tag)
+        db.session.commit()
+
+        #Registrar en el historial del sitio
+        registrar_historial(
+            sitio.id,
+            user_id,
+            "Tag agregado",
+            details=f"Tag '{tag.nombre}' agregado al sitio."
+        )
+
+def get_historial_filtrado(sitio_id, filtros, limit, offset):
+    query = db.session.query(SiteHistory).filter_by(sitio_id=sitio_id)
+    if filtros.get("usuario_id"):
+        query = query.filter_by(user_id=filtros["usuario_id"])
+    if filtros.get("action"):
+        query = query.filter_by(action=filtros["action"])
+    if filtros.get("fecha_inicio"):
+        query = query.filter(SiteHistory.timestamp >= filtros["fecha_inicio"])
+    if filtros.get("fecha_fin"):
+        query = query.filter(SiteHistory.timestamp <= filtros["fecha_fin"])
+    total = query.count()
+    historial = query.order_by(SiteHistory.timestamp.desc()).limit(limit).offset(offset).all()
+    return historial, total
+
+def list_users():
+    return db.session.query(User).all()
+
+def list_acciones_historial():
+    return db.session.query(SiteHistory.action).distinct().all()
+
+def create_flag(**kwargs):
+    flag = Flag(**kwargs)
+    db.session.add(flag)
+    db.session.commit()
+    return flag
+
+def list_flags():
+    return db.session.query(Flag).order_by(Flag.id).all()
+
+def update_flag(flag):
+    db.session.commit()
+    return flag
+
+def get_flag_by_id(id):
+    return db.session.query(Flag).filter(Flag.id == id).first()
+
+def get_flag_by_code(code):
+    return db.session.query(Flag).filter(Flag.code == code).first()

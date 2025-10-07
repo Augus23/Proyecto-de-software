@@ -2,7 +2,7 @@ from flask import Flask, render_template, session
 from flask_session import Session
 from src.core import database
 from src.web.handlers import error
-from src.web.config import DevelopmentConfig, config
+from src.web.config import config
 from src.core import seeds
 from src.web.controllers.sitio_controller import bp as sitio_bp
 from src.web.controllers.login import bp as login_bp 
@@ -10,6 +10,8 @@ from src.web.controllers.perfil import bp as perfil_bp
 from src.web.controllers.usuarios import bp as usuarios_bp
 from src.web.controllers.register import bp as register_bp 
 from src.web.controllers.tags import bp as tags_bp
+from src.web.controllers.flags import bp as flags_bp
+from src.web.controllers.middlewares import register_middlewares
 from src.web.handlers.auth import is_authenticated
 from src.web.handlers.auth import has_permission
 
@@ -26,7 +28,10 @@ def create_app(env="development" , static_folder="../../static"):
     session.init_app(app)
     # Initialize database
     database.init_app(app)  
-    
+
+    # Flags for maintenance mode
+    register_middlewares(app)
+
     @app.route('/')
     def home(): 
         return render_template('home.html')
@@ -38,6 +43,7 @@ def create_app(env="development" , static_folder="../../static"):
     app.register_blueprint(register_bp)
     app.register_blueprint(usuarios_bp)
     app.register_blueprint(tags_bp)
+    app.register_blueprint(flags_bp)
 
     @app.route('/moderacion_resenas')
     def moderacion_resenas(): 

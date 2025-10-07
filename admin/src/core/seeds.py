@@ -3,6 +3,28 @@ from src.core import board
 from datetime import datetime, timezone
 
 def run():
+    # Flags
+    flag_admin = board.create_flag(
+            code="admin_maintenance_mode",
+            name="Modo mantenimiento de administración",
+            description="Deshabilita el sitio de administración excepto login. System Admins pueden entrar. Muestra mensaje en el login.",
+            value=False,
+            message=None
+        )
+    flag_portal = board.create_flag(
+            code="portal_maintenance_mode",
+            name="Modo mantenimiento de portal web",
+            description="Pone el portal público en mantenimiento. Muestra un mensaje distinto al de administración.",
+            value=False,
+            message=None
+        )
+    flag_reviews = board.create_flag(
+            code="reviews_enabled",
+            name="Reseñas habilitadas",
+            description="Permite la creación y visualización de reseñas en el portal.",
+            value=True,
+            message=None
+        )
     # Crear permiso
     user_index = auth.create_permiso("user_index") #ver listado
     user_new = auth.create_permiso("user_new")
@@ -12,7 +34,13 @@ def run():
     site_new = auth.create_permiso("site_new")
     site_update = auth.create_permiso("site_update")
     site_destroy = auth.create_permiso("site_destroy")
+    site_history_view = auth.create_permiso("site_history_view")
     site_export = auth.create_permiso("site_export")
+
+    tag_index = auth.create_permiso("tag_index")
+    tag_new = auth.create_permiso("tag_new")
+    tag_update = auth.create_permiso("tag_update")
+    tag_destroy = auth.create_permiso("tag_destroy")
     # Crear roles base
     public_role = auth.create_rol("public")
     editor_role = auth.create_rol("editor")
@@ -26,12 +54,21 @@ def run():
     auth.asignar_permiso_a_rol(editor_role, site_index)
     auth.asignar_permiso_a_rol(editor_role, site_new)
     auth.asignar_permiso_a_rol(editor_role, site_update)
+    auth.asignar_permiso_a_rol(editor_role, site_history_view)
     auth.asignar_permiso_a_rol(admin_role, site_index)
     auth.asignar_permiso_a_rol(admin_role, site_new)
     auth.asignar_permiso_a_rol(admin_role, site_update)
     auth.asignar_permiso_a_rol(admin_role, site_destroy)
+    auth.asignar_permiso_a_rol(admin_role, site_history_view)
     auth.asignar_permiso_a_rol(admin_role, site_export)
-    
+    auth.asignar_permiso_a_rol(editor_role, tag_index)
+    auth.asignar_permiso_a_rol(editor_role, tag_new)
+    auth.asignar_permiso_a_rol(editor_role, tag_update)
+    auth.asignar_permiso_a_rol(editor_role, tag_destroy)
+    auth.asignar_permiso_a_rol(admin_role, tag_index)
+    auth.asignar_permiso_a_rol(admin_role, tag_new)
+    auth.asignar_permiso_a_rol(admin_role, tag_update)
+    auth.asignar_permiso_a_rol(admin_role, tag_destroy)
     # Crea usuarios, usando role_id
     user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123", role_id=public_role.id)
     user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role_id=editor_role.id)
