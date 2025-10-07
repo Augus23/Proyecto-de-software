@@ -69,12 +69,13 @@
             </select>
         </div>
 
-        <!-- Mapa para seleccionar coordenadas -->
+                <!-- Mapa para seleccionar coordenadas -->
         <div class="mb-3">
             <label class="form-label">Ubicación en el mapa</label>
-            <div id="map"></div>
+            <div id="map" style="height: 350px; border-radius: 8px; margin-top: 8px;"></div>
+            <small class="form-text text-muted">Haz clic en el mapa para seleccionar la ubicación.</small>
         </div>
-
+        
         <!-- Latitud -->
         <div class="mb-3">
             <label for="latitud" class="form-label">Latitud</label>
@@ -148,14 +149,14 @@
 
         <button type="submit" class="btn btn-primary">Guardar cambios</button>
     </form>
-</div>
 
-<!-- Mensaje central -->
-<div id="alert-central" class="alert-central">
-    <span id="alert-text"></span>
+    <!-- botón para ver historial de cambios -->
+    <div class="mt-3">
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio.id) }}" class="btn btn-secondary">
+            Ver historial de cambios
+        </a>
+    </div>
 </div>
-
-<!-- Leaflet JS y el JS de validaciones -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
 {% endblock %}

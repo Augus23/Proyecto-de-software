@@ -62,15 +62,10 @@
         <h1 class="maintenance-title">Administración en mantenimiento</h1>
 
         <p class="maintenance-message">
-            Estamos realizando tareas de mantenimiento. Volveremos en breve.
+            {{ flag.message or "El sitio está en mantenimiento. Por favor, vuelva más tarde." }}
         </p>
 
         <div class="maintenance-actions">
-            {# Mostrar enlace de login solo si el handler pasa allow_login=True en el render_template #}
-            {% if allow_login %}
-            <a class="btn btn-primary" href="{{ url_for('login.formulario') }}">Iniciar sesión</a>
-            {% endif %}
-
             <a class="btn btn-outline-secondary" href="{{ url_for('login.formulario') }}">Volver al sitio</a>
         </div>
 
