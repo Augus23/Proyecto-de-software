@@ -53,7 +53,9 @@
         }
 
         nombre.addEventListener('input', function (e) {
-            const s = makeSlug(e.target.value);
+            const text = e.target.value.toLowerCase(); // convierte a minúsculas
+            e.target.value = text;                     // actualiza el campo visualmente
+            const s = makeSlug(text);
             preview.value = s;
             hidden.value = s;
         });
@@ -61,7 +63,9 @@
         // si se recarga con valor previo (ej. validación fallida), actualizar preview
         document.addEventListener('DOMContentLoaded', function () {
             if (nombre.value) {
-                const s = makeSlug(nombre.value);
+                const text = nombre.value.toLowerCase();
+                nombre.value = text;
+                const s = makeSlug(text);
                 preview.value = s;
                 hidden.value = s;
             }
