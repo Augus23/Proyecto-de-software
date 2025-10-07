@@ -3,13 +3,19 @@ from src.core import board
     
 bp = Blueprint('tags', __name__, url_prefix='/tags')
 
+
 @bp.get('/')
 def listar_tags():
     filtros = request.args.to_dict()
+
+    sort_by = filtros.pop('sort_by', 'nombre')
     order = filtros.pop('order', 'asc')
+
     filtros = {k: v for k, v in filtros.items() if v != ''}
-    tags = board.list_tags(order, **filtros)
+
+    tags = board.list_tags(sort_by, order, **filtros)
     return render_template('tags/index.html', tags=tags)
+
 
 @bp.get('/crear')
 def crear():
