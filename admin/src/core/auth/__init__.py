@@ -4,9 +4,12 @@ from src.core.auth.user import User
 from src.core.auth.rol import Role
 from src.core.auth.rol_perm import RolePermission
 
-def list_users(order='asc', **kwargs):
+def list_users(order, limit, offset, **kwargs):
     order_fn = User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
-    return db.session.query(User).filter_by(**kwargs).order_by(order_fn).all()
+    return db.session.query(User).filter_by(**kwargs).order_by(order_fn).limit(limit).offset(offset).all()
+
+def count_users_filtrados(**kwargs):
+    return db.session.query(User).filter_by(**kwargs).count()
     
 def create_user(**kwargs):
     user = User(**kwargs)

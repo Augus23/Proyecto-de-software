@@ -14,14 +14,17 @@
 
 <div class="sitios-crear-container">
     <a href="{{ url_for('gestion_sitios.create') }}" class="btn-crear">Crear sitio histórico</a>
+    
     <a href="{{ url_for('gestion_sitios.exportar_csv', **request.args) }}" class="btn-crear btn-exportar">Exportar CSV</a>
 </div>
 
+{% if total_pages > 0 %}
 <!-- Tabla de sitios -->
 {% include "gestion_sitios/partials/_tabla_sitios.html" %}
 
 <!-- Paginación -->
 {% include "gestion_sitios/partials/_paginacion.html" %}
+{% endif %}
 
 <!-- Resultados -->
 {% include "gestion_sitios/partials/_resultados.html" %}

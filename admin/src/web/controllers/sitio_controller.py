@@ -46,7 +46,6 @@ def listar_sitios():
     total_pages = math.ceil(total / PER_PAGE)
 
     tags_disponibles = board.get_tags()  # Lista de los tags de la app para el filtro
-    print(f"Los tags q imprime: ",tags_disponibles)
 
     return render_template(
         "gestion_sitios/listar.html",
@@ -241,7 +240,7 @@ def exportar_csv():
 
         if not sitios:
             flash("No hay sitios que coincidan con los filtros para exportar.", "warning")
-            return redirect(url_for("gestion_sitios.listar_sitios"))
+            return redirect(url_for("gestion_sitios.listar_sitios", **request.args))
 
     except Exception as e:
         flash("Ocurrió un error al generar el CSV. Intente nuevamente.", "error")
