@@ -12,9 +12,6 @@ def listar_tags():
     order = filtros.pop('order', 'asc')
 
     filtros = {k: v for k, v in filtros.items() if v != ''}
-    
-    if 'nombre' in filtros:
-        filtros['nombre'] = filtros['nombre'].strip().lower()
 
     tags = board.list_tags(sort_by, order, **filtros)
     return render_template('tags/index.html', tags=tags)
