@@ -1,10 +1,12 @@
 from flask import Blueprint, render_template, session, request, redirect, url_for, flash
 from src.core import auth
 from src.web.handlers.auth import has_permission
+from src.web.handlers.auth import login_required
 
 bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
 @bp.get('/')
+@login_required
 @has_permission(permiso_code='user_index')
 def listar_usuarios():
     filtros = request.args.to_dict()
@@ -15,11 +17,13 @@ def listar_usuarios():
     return render_template('/usuarios/usuarios.html', usuarios=usuarios, roles=roles)
 
 @bp.get('/crear')
+@login_required
 @has_permission(permiso_code='user_new')
 def crear_usuario_form():
     return render_template('/usuarios/crear.html')
 
 @bp.post('/crear')
+@login_required
 @has_permission(permiso_code='user_new')
 def crear():
     data = request.form.to_dict()
@@ -32,6 +36,7 @@ def crear():
         return redirect(url_for('usuarios.listar_usuarios'))
 
 @bp.post('/eliminar/<int:user_id>')
+@login_required
 @has_permission(permiso_code='user_destroy')
 def eliminar(user_id):
     user = auth.get_user_by_id(user_id)
@@ -43,6 +48,7 @@ def eliminar(user_id):
     return redirect(url_for('usuarios.listar_usuarios'))
 
 @bp.get('/editar/<int:user_id>')
+@login_required
 @has_permission(permiso_code='user_update')
 def editar(user_id):
     user = auth.get_user_by_id(user_id)
@@ -50,6 +56,7 @@ def editar(user_id):
     return render_template('/usuarios/editar.html', user=user,roles=roles)
 
 @bp.post('/editar/usuario/<int:user_id>')
+@login_required
 @has_permission(permiso_code='user_update')
 def actualizar(user_id):
     data = request.form.to_dict()
@@ -58,6 +65,7 @@ def actualizar(user_id):
     return redirect(url_for('usuarios.listar_usuarios'))
 
 @bp.post('/bloquear/<int:user_id>')
+@login_required
 @has_permission(permiso_code='user_update')
 def bloquear_usuario(user_id):
     user = auth.get_user_by_id(user_id)
@@ -67,6 +75,7 @@ def bloquear_usuario(user_id):
     return redirect(url_for('usuarios.listar_usuarios'))
 
 @bp.post('/desbloquear/<int:user_id>')
+@login_required
 @has_permission(permiso_code='user_update')
 def desbloquear_usuario(user_id):
     user = auth.get_user_by_id(user_id)

@@ -2,18 +2,20 @@ from flask import Flask, render_template, Blueprint, request, flash, redirect, u
 from src.core import board
 import math
 from src.core.board import validaciones
-from src.web.handlers.auth import has_permission
 from src.core.board.tag import Tag
 import csv
 from io import StringIO
 from src.core.board import export_sitios
 from datetime import datetime
 from flask import make_response
+from src.web.handlers.auth import has_permission
+from src.web.handlers.auth import login_required
 
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
 @bp.route("/")
+@login_required
 @has_permission(permiso_code='site_index')
 def listar_sitios():
     page = request.args.get('page', 1, type=int)
@@ -57,12 +59,14 @@ def listar_sitios():
 
 
 @bp.get("/crear_sitio")
+@login_required
 @has_permission(permiso_code='site_new')
 def create():
     tags = board.list_tags()  # Obtén la lista de tags  
     return render_template("gestion_sitios/create.html", tags=tags)
 
 @bp.post("/")
+@login_required
 @has_permission(permiso_code='site_new')
 def store():
     data = request.form.to_dict()
@@ -92,13 +96,12 @@ def store():
     for tag in tags:
         board.asociar_tag_sitio(sitio, tag) 
 
-
-   
     flash("El sitio ha sido creado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
 
 
 @bp.get("/editar_sitio/<int:id>")
+@login_required
 @has_permission(permiso_code='site_update')
 def edit(id):
     tags = board.list_tags()  # todos los tags
@@ -107,6 +110,7 @@ def edit(id):
 
 
 @bp.post("/actualizar_sitio/<int:id>")
+@login_required
 @has_permission(permiso_code='site_update')
 def edit_confirm(id):
     data = request.form.to_dict()
@@ -149,6 +153,7 @@ def edit_confirm(id):
     return redirect(url_for("gestion_sitios.listar_sitios"))
 
 @bp.post('/eliminar/<int:id>')
+@login_required
 @has_permission(permiso_code='site_destroy')
 def delete(id):
     sitio = board.get_sitio_by_id(id)
@@ -160,6 +165,7 @@ def delete(id):
     return redirect(url_for('gestion_sitios.listar_sitios'))
 
 @bp.get("/exportar_csv")
+@login_required
 @has_permission(permiso_code='site_export')
 def exportar_csv():
     filtros = {k: request.args.get(k, "").strip() for k in [
