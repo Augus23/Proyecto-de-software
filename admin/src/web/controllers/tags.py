@@ -77,12 +77,13 @@ def editar_post(tag_id):
 @has_permission(permiso_code='tag_destroy')
 def eliminar(tag_id):
     tag = board.get_tag_by_id(tag_id)
-    # Si el tag está asociado a al menos un sitio, no se elimina
-    if tag.sitios:
-        flash('No se puede eliminar un tag asociado a sitios.', 'error')
+    # Verifica si el tag está asociado a algún sitio NO eliminado
+    sitios_activos = [s for s in tag.sitios if not getattr(s, "eliminado", False)]
+    if sitios_activos:
+        flash('No se puede eliminar un tag asociado a sitios activos.', 'error')
         return redirect(url_for('tags.listar_tags'))
 
-    # Si no tiene asociaciones, se puede eliminar
+    # Si no tiene asociaciones activas, se puede eliminar
     board.delete_tag(tag)
     flash('Tag eliminado exitosamente.', 'success')
     return redirect(url_for('tags.listar_tags'))

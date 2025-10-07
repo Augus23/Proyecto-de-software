@@ -237,7 +237,7 @@ def exportar_csv():
     ]}
 
     try:
-        sitios = export_sitios(filtros).all()
+        sitios = export_sitios(filtros)
 
         if not sitios:
             flash("No hay sitios que coincidan con los filtros para exportar.", "warning")

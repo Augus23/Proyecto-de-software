@@ -10,7 +10,7 @@ from sqlalchemy import func
 from src.core.board.flags import Flag
 
 def get_all_sitios():
-    return db.session.query(Sitio).all()
+    return db.session.query(Sitio).filter(Sitio.eliminado.is_(False)).all()
 
 def registrar_historial(sitio_id, user_id, action, details=None):
     evento = SiteHistory(
@@ -43,13 +43,14 @@ def update_sitio(sitio_id, **kwargs):
     return sitio
 
 def delete_sitio(sitio):
-    db.session.delete(sitio)
+    sitio.eliminado = True
     db.session.commit()
 
 
 def build_sitios_query(filtros):
     # Arma la query con los filtros necesarios
     query = db.session.query(Sitio)
+    query = query.filter(Sitio.eliminado.is_(False))
 
     if filtros["ciudad"]:
         query = query.filter(Sitio.ciudad.ilike(f"%{filtros['ciudad']}%"))
@@ -101,7 +102,6 @@ def get_sitios_filtrados(filtros, limit, offset):
 
 
 def count_sitios_filtrados(filtros):
-    print(f"resultado query: ",build_sitios_query(filtros).all())
     return build_sitios_query(filtros).count()
 
 def create_tag(**kwargs):
@@ -157,7 +157,7 @@ def export_sitios(filtros):
             Sitio.longitud,
             tags_q.c[1].label("tags")
         )
-    )
+    ).all()
 
 def asociar_tag_sitio(sitio, tag, user_id=None):
     if tag not in sitio.tags:
