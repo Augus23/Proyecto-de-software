@@ -163,17 +163,21 @@ def delete(id):
 @has_permission(permiso_code='site_export')
 def exportar_csv():
     filtros = {k: request.args.get(k, "").strip() for k in [
-        "texto","ciudad","provincia","estado",
-        "fecha_desde","fecha_hasta","visible",
-        "orden_campo","orden_direccion","tags"
+        "texto", "ciudad", "provincia", "estado",
+        "fecha_desde", "fecha_hasta", "visible",
+        "orden_campo", "orden_direccion", "tags"
     ]}
 
-    sitios = export_sitios(filtros).all()
+    try:
+        sitios = export_sitios(filtros).all()
 
-    if not sitios:
-        flash("No hay datos para exportar.", "warning")
+        if not sitios:
+            flash("No hay sitios que coincidan con los filtros para exportar.", "warning")
+            return redirect(url_for("gestion_sitios.listar_sitios"))
+
+    except Exception as e:
+        flash("Ocurrió un error al generar el CSV. Intente nuevamente.", "error")
         return redirect(url_for("gestion_sitios.listar_sitios"))
-
     # generar CSV en memoria
     output = StringIO()
     writer = csv.writer(output,delimiter=',')
