@@ -52,10 +52,10 @@
                 .replace(/_+/g, '_');            // colapsar múltiples guiones
         }
 
-        nombre.addEventListener('input', function (e) {
-            const s = makeSlug(e.target.value);
-            preview.value = s;
-            hidden.value = s;
+        nombre.addEventListener('input', function (e) { 
+            const s = makeSlug(e.target.value); 
+            preview.value = s; 
+            hidden.value = s; 
         });
 
         // si se recarga con valor previo (ej. validación fallida), actualizar preview
