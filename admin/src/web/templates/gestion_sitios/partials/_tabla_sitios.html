@@ -30,11 +30,14 @@
             <td>
                 <a href="{{ url_for('gestion_sitios.show', id=sitio.id) }}" class="btn-ver">Ver sitio</a>
                 <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn-editar">Editar</a>
-                <form action="{{ url_for('gestion_sitios.delete', id=sitio.id) }}" method="post" style="display:inline;">
-                    <button type="submit" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar este sitio?');">
-                        Eliminar
-                    </button>
-                </form>
+                  {% if has_permission('delete_sitio') %}
+                    <form action="{{ url_for('gestion_sitios.delete', id=sitio.id) }}" method="post" style="display:inline;">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar este sitio?');">
+                            Eliminar
+                        </button>
+                    </form>
+                {% endif %}
             </td>
         </tr>
     {% endfor %}
