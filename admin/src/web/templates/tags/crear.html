@@ -52,20 +52,16 @@
                 .replace(/_+/g, '_');            // colapsar múltiples guiones
         }
 
-        nombre.addEventListener('input', function (e) {
-            const text = e.target.value.toLowerCase(); // convierte a minúsculas
-            e.target.value = text;                     // actualiza el campo visualmente
-            const s = makeSlug(text);
-            preview.value = s;
-            hidden.value = s;
+        nombre.addEventListener('input', function (e) { 
+            const s = makeSlug(e.target.value); 
+            preview.value = s; 
+            hidden.value = s; 
         });
 
         // si se recarga con valor previo (ej. validación fallida), actualizar preview
         document.addEventListener('DOMContentLoaded', function () {
             if (nombre.value) {
-                const text = nombre.value.toLowerCase();
-                nombre.value = text;
-                const s = makeSlug(text);
+                const s = makeSlug(nombre.value);
                 preview.value = s;
                 hidden.value = s;
             }

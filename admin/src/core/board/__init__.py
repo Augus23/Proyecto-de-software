@@ -98,6 +98,7 @@ def create_tag(**kwargs):
     return tag
 
 def list_tags(sort_by="nombre", order="asc", **kwargs):
+    
     # Determinar columna de ordenamiento
     if sort_by == "fecha_creacion":
         column = Tag.fecha_creacion
