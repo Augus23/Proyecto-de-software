@@ -97,8 +97,8 @@ def create_tag(**kwargs):
     db.session.commit()
     return tag
 
-def list_tags(order="asc",**kwargs):
-    order_func = Tag.fecha_creacion.asc() if order == "asc" else Tag.fecha_creacion.desc()
+def list_tags(order="asc", **kwargs):
+    order_func = Tag.nombre.asc() if order == "asc" else Tag.nombre.desc()
     return db.session.query(Tag).filter_by(**kwargs).order_by(order_func).all()
 
 def get_tag_by_id(id):

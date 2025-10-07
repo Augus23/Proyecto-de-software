@@ -15,7 +15,8 @@
            value="{{ request.args.get('nombre', '') }}">
         <button class="btn btn-outline-secondary" type="submit">Buscar</button>
     </div>
-    <select name="order" class="form-select mt-2" style="width: auto; display: inline-block;">
+    <select name="order" class="form-select mt-2" style="width: auto; display: inline-block;"
+        onchange="this.form.submit()">
         <option value="asc" {% if request.args.get('order','asc')=='asc' %}selected{% endif %}>Ascendente</option>
         <option value="desc" {% if request.args.get('order')=='desc' %}selected{% endif %}>Descendente</option>
     </select> 
