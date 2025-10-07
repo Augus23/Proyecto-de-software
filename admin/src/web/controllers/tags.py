@@ -6,6 +6,7 @@ from src.web.handlers.auth import has_permission
     
 bp = Blueprint('tags', __name__, url_prefix='/tags')
 
+
 @bp.get('/')
 @login_required
 @has_permission(permiso_code='tag_index')
@@ -16,9 +17,12 @@ def listar_tags():
     PER_PAGE = 2
     offset = (page - 1) * PER_PAGE
     
+
+    sort_by = filtros.pop('sort_by', 'nombre')
     order = filtros.pop('order', 'asc')
+
     filtros = {k: v for k, v in filtros.items() if v != ''}
-    tags = board.list_tags(order, **filtros)
+    tags = board.list_tags(sort_by, order, **filtros)
 
     nombre = filtros.get('nombre')
     total = board.count_tags_filtrados(nombre) if nombre else 0
@@ -33,6 +37,7 @@ def listar_tags():
         filtros=filtros
     )
 
+
 @bp.get('/crear')
 @login_required
 @has_permission(permiso_code='tag_new')
@@ -43,7 +48,7 @@ def crear():
 @login_required
 @has_permission(permiso_code='tag_new')
 def crear_post():
-    nombre = request.form.get('nombre', '').strip()
+    nombre = request.form.get('nombre', '').strip().lower()
     slug = request.form.get('slug', '').strip()
 
     if not nombre:

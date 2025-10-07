@@ -13,7 +13,7 @@
                     <label for="nombre" class="form-label">Nombre</label>
                     <input id="nombre" name="nombre" type="text" class="form-control" required maxlength="100" autofocus
                         autocomplete="off" />
-                    <div class="form-text">Especificá el nombre del tag (máx. 100 caracteres).</div>
+                    <div class="form-text">Especificá el nombre del tag (min 3 - max 50).</div>
                 </div>
 
                 <div class="mb-3">
@@ -52,10 +52,10 @@
                 .replace(/_+/g, '_');            // colapsar múltiples guiones
         }
 
-        nombre.addEventListener('input', function (e) {
-            const s = makeSlug(e.target.value);
-            preview.value = s;
-            hidden.value = s;
+        nombre.addEventListener('input', function (e) { 
+            const s = makeSlug(e.target.value); 
+            preview.value = s; 
+            hidden.value = s; 
         });
 
         // si se recarga con valor previo (ej. validación fallida), actualizar preview

@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, session, request, redirect, url_fo
 from src.core import auth
 from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
+import re
 
 bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
@@ -39,20 +40,31 @@ def listar_usuarios():
 @login_required
 @has_permission(permiso_code='user_new')
 def crear_usuario_form():
-    return render_template('/usuarios/crear.html')
+    roles = auth.list_roles()
+    return render_template('/usuarios/crear.html', roles=roles)
 
 @bp.post('/crear')
 @login_required
 @has_permission(permiso_code='user_new')
 def crear():
     data = request.form.to_dict()
-    if auth.list_users(email=data.get('email')):
-        flash('El email ya está en uso', 'error')
+
+    campos_requeridos = ['name', 'surname', 'email', 'password', 'role_id']
+    if not all(data.get(c) for c in campos_requeridos):
+        flash('Todos los campos son obligatorios.', 'error')
         return redirect(url_for('usuarios.crear_usuario_form'))
-    else:
-        auth.create_user(**data)
-        flash('Usuario creado exitosamente', 'success')
-        return redirect(url_for('usuarios.listar_usuarios'))
+
+    if not re.match(r"[^@]+@[^@]+\.[^@]+", data['email']):
+        flash('El formato del email no es válido.', 'error')
+        return redirect(url_for('usuarios.crear_usuario_form'))
+
+    if auth.list_users(email=data['email']):
+        flash('El email ya está en uso.', 'error')
+        return redirect(url_for('usuarios.crear_usuario_form'))
+
+    auth.create_user(**data)
+    flash('Usuario creado exitosamente.', 'success')
+    return redirect(url_for('usuarios.listar_usuarios'))
 
 @bp.post('/eliminar/<int:user_id>')
 @login_required

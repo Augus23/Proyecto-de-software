@@ -9,27 +9,38 @@
 {% block content %}
 <!-- Formulario para Crear Usuario -->
 <h3>Crear Nuevo Usuario</h3>
-<form action="{{ url_for('usuarios.crear') }}" method="post" class="form-crear">
+<form action="{{ url_for('usuarios.crear') }}" method="post" class="form-crear" id="form-crear">
     <label for="name">Nombre:</label>
-    <input type="text" name="name" required>
+    <input type="text" name="name" id="name" required pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$" title="Solo letras y espacios">
 
     <label for="surname">Apellido:</label>
-    <input type="text" name="surname" required>
+    <input type="text" name="surname" id="surname" required pattern="^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$" title="Solo letras y espacios">
 
     <label for="email">Email:</label>
-    <input type="email" name="email" required>
+    <input type="email" name="email" id="email" required>
 
     <label for="password">Contraseña:</label>
-    <input type="password" name="password" required>
+    <input type="password" name="password" id="password" required minlength="3" title="Debe tener al menos 3 caracteres">
 
-    <label for="role">Rol:</label>
-    <select name="role" required>
-        <option value="admin">Admin</option>
-        <option value="editor">Editor</option>
-        <option value="user">Usuario</option>
+    <label for="role_id">Rol:</label>
+    <select name="role_id" id="role_id" required>
+        <option value="">-- Seleccionar rol --</option>
+        {% for role in roles %}
+        <option value="{{ role.id }}">{{ role.name|capitalize }}</option>
+        {% endfor %}
     </select>
-
     <button type="submit" class="btn-crear">Crear</button>
 </form>
+
+<!-- 🔽 Script de validación -->
+<script>
+document.getElementById("form-crear").addEventListener("submit", function(event) {
+    const form = event.target;
+    if (!form.checkValidity()) {
+        event.preventDefault();
+        alert("Por favor completá todos los campos correctamente.");
+    }
+});
+</script>
 <a href="{{ url_for('usuarios.listar_usuarios') }}" class="btn-volver">Volver al Listado</a>
 {% endblock %}
