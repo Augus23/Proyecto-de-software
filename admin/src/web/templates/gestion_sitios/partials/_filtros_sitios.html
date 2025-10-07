@@ -50,12 +50,6 @@
       {% endfor %}
     </fieldset>
 
-    <!-- Botones -->
-    <div class="sitios-filtros-botones">
-        <button type="submit" class="btn btn-primary">Buscar</button>
-        <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
-    </div>
-
     <!-- Ordenar por -->
     <label>Ordenar por:</label>
     <select name="orden_campo">
@@ -69,6 +63,9 @@
       <option value="desc" {% if filtros.orden_direccion == "desc" %}selected{% endif %}>Descendente</option>
     </select>
 
-    <button type="submit" class="btn btn-primary">Buscar</button>
-    <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
+    <!-- Botones -->
+    <div class="sitios-filtros-botones">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
+    </div>
 </form>

@@ -68,13 +68,7 @@
             {% endfor %}
             </select>
         </div>
-
-        <!-- Mapa para seleccionar coordenadas -->
-        <div class="mb-3">
-            <label class="form-label">Ubicación en el mapa</label>
-            <div id="map"></div>
-        </div>
-
+        
         <!-- Latitud -->
         <div class="mb-3">
             <label for="latitud" class="form-label">Latitud</label>
@@ -149,13 +143,4 @@
         <button type="submit" class="btn btn-primary">Guardar cambios</button>
     </form>
 </div>
-
-<!-- Mensaje central -->
-<div id="alert-central" class="alert-central">
-    <span id="alert-text"></span>
-</div>
-
-<!-- Leaflet JS y el JS de validaciones -->
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
 {% endblock %}

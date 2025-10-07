@@ -198,3 +198,11 @@ def exportar_csv():
     response.headers["Content-Type"] = "text/csv; charset=utf-8-sig"
     response.headers["Content-Disposition"] = f"attachment; filename={filename}"
     return response
+
+@bp.get("/ver_sitio/<int:id>")
+def show(id):
+    sitio = board.get_sitio_by_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "error")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
+    return render_template("gestion_sitios/show.html", sitio=sitio)

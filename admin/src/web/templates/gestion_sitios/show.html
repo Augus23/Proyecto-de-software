@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalle del Sitio{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='users.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+    #map {
+        height: 400px;
+        border-radius: 10px;
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sitio-detalle-card">
+    <h2 class="sitios-titulo">{{ sitio.nombre }}</h2>
+    <div class="sitio-detalle-info">
+        <div class="sitio-detalle-row"><strong>Descripción breve:</strong> <span>{{ sitio.descripcion_breve }}</span></div>
+        <div class="sitio-detalle-row"><strong>Descripción completa:</strong> <span>{{ sitio.descripcion_completa }}</span></div>
+        <div class="sitio-detalle-row"><strong>Ciudad:</strong> <span>{{ sitio.ciudad }}</span></div>
+        <div class="sitio-detalle-row"><strong>Provincia:</strong> <span>{{ sitio.provincia }}</span></div>
+
+        <!-- 🗺️ Mapa con la ubicación -->
+        <div class="mb-3">
+            <label class="form-label">Ubicación en el mapa</label>
+            <div id="map"></div>
+        </div>
+
+        <div class="sitio-detalle-row"><strong>Latitud:</strong> <span>{{ sitio.latitud }}</span></div>
+        <div class="sitio-detalle-row"><strong>Longitud:</strong> <span>{{ sitio.longitud }}</span></div>
+        <div class="sitio-detalle-row"><strong>Estado de conservación:</strong> <span>{{ sitio.estado_conservacion }}</span></div>
+        <div class="sitio-detalle-row"><strong>Año de inauguración:</strong> <span>{{ sitio.anio_inauguracion }}</span></div>
+        <div class="sitio-detalle-row"><strong>Categoría:</strong> <span>{{ sitio.categoria }}</span></div>
+        <div class="sitio-detalle-row"><strong>Fecha de registro:</strong> <span>{{ sitio.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</span></div>
+        <div class="sitio-detalle-row"><strong>Visible:</strong> <span>{{ 'Sí' if sitio.visible else 'No' }}</span></div>
+        <div class="sitio-detalle-row">
+            <strong>Tags:</strong>
+            {% if sitio.tags %}
+                {% for tag in sitio.tags %}
+                    <span class="badge bg-secondary">{{ tag.nombre }}</span>
+                {% endfor %}
+            {% else %}
+                <span class="text-muted">Sin tags</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="sitio-detalle-actions">
+        <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn-editar">Editar</a>
+        <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn-crear">Volver al listado</a>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const lat = parseFloat({{ sitio.latitud|tojson }});
+    const lon = parseFloat({{ sitio.longitud|tojson }});
+
+    // Crear mapa centrado en las coordenadas del sitio o en Buenos Aires si no hay
+    const map = L.map('map').setView(
+        [isNaN(lat) ? -34.6037 : lat, isNaN(lon) ? -58.3816 : lon],
+        13
+    );
+
+    // Agregar capa base (OpenStreetMap)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Agregar marcador solo si hay coordenadas válidas
+    if (!isNaN(lat) && !isNaN(lon)) {
+        L.marker([lat, lon]).addTo(map)
+            .bindPopup(`<b>{{ sitio.nombre }}</b><br>{{ sitio.ciudad }}, {{ sitio.provincia }}`)
+            .openPopup();
+    }
+});
+</script>
+{% endblock %}

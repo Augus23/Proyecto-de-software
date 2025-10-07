@@ -18,7 +18,6 @@
   border-radius: 12px;
   overflow: auto;
   table-layout: auto;
-  border-radius: 50%;
 }
 
 /* Cabecera de la tabla */
@@ -52,7 +51,8 @@
 /* Botones base */
 .btn-crear,
 .btn-editar,
-.btn-eliminar {
+.btn-eliminar,
+.btn-ver {
   display: inline-block;
   padding: 0.6rem 1rem;
   font-size: 0.9rem;
@@ -103,6 +103,18 @@
   transform: scale(0.97);
 }
 
+/* Botón Ver */
+.btn-ver {
+  background: #27ae60;
+  color: #fff;
+}
+.btn-ver:hover {
+  background: #219150;
+}
+.btn-ver:active {
+  transform: scale(0.97);
+}
+
 /* Igualar tamaño de botones de acción en la tabla */
 .sitios-tabla .btn-editar,
 .sitios-tabla .btn-eliminar {
@@ -123,7 +135,8 @@
   }
   .btn-crear,
   .btn-editar,
-  .btn-eliminar {
+  .btn-eliminar,
+  .btn-ver {
     padding: 0.5rem 0.8rem;
     font-size: 0.8rem;
   }
@@ -352,4 +365,38 @@
         padding: 10px 6vw;
         font-size: 1rem;
     }
+}
+
+/* Estilos para el show de sitios */
+
+.sitio-detalle-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(44,62,80,0.08);
+    max-width: 650px;
+    margin: 32px auto;
+    padding: 32px 36px 28px 36px;
+}
+
+.sitio-detalle-info {
+    margin-bottom: 2rem;
+}
+
+.sitio-detalle-row {
+    margin-bottom: 1rem;
+    font-size: 1.08rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+}
+
+.sitio-detalle-row strong {
+    min-width: 180px;
+    color: #357ab8;
+}
+
+.sitio-detalle-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
 }
