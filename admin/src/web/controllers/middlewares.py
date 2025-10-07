@@ -22,11 +22,11 @@ def register_middlewares(app):
 
         user_id = session.get("user_id")
         if not user_id:
-            return render_template("maintenance.html", message=getattr(flag, "message", None)), 503
+            return render_template("maintenance.html", flag=flag), 503
 
         user = auth.get_user_by_id(user_id)
         if not user:
-            return render_template("maintenance.html", message=getattr(flag, "message", None)), 503
+            return render_template("maintenance.html", flag=flag), 503
 
         # admin puede acceder sólo a /flags (y opcionalmente /logout)
         if getattr(user, "is_admin", False):
@@ -34,4 +34,4 @@ def register_middlewares(app):
                 return
 
         # resto de usuarios ven la página de mantenimiento
-        return render_template("maintenance.html", message=getattr(flag, "message", None)), 503
+        return render_template("maintenance.html", flag=flag), 503
