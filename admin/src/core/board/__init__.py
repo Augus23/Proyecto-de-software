@@ -110,14 +110,26 @@ def create_tag(**kwargs):
     db.session.commit()
     return tag
 
+def list_tags(sort_by="nombre", order="asc", **kwargs):
+    # Determinar columna de ordenamiento
+    if sort_by == "fecha_creacion":
+        column = Tag.fecha_creacion
+    else:
+        column = Tag.nombre
 
-def list_tags(order="asc", **kwargs):
-    order_func = Tag.fecha_creacion.asc() if order == "asc" else Tag.fecha_creacion.desc()
+    # Dirección de ordenamiento
+    order_func = column.asc() if order == "asc" else column.desc()
+
+    # Construir query
     query = db.session.query(Tag)
+
+    # Aplicar filtros case-insensitive
     for campo, valor in kwargs.items():
-        if hasattr(Tag, campo):
+        if hasattr(Tag, campo) and valor.strip() != "":
             query = query.filter(func.lower(getattr(Tag, campo)).like(f"%{valor.lower()}%"))
+
     return query.order_by(order_func).all()
+
 
 def get_tag_by_id(id):
     return db.session.query(Tag).filter(Tag.id == id).first()
