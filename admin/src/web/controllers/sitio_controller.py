@@ -207,7 +207,6 @@ def historial_sitio(sitio_id):
     )
     total_pages = math.ceil(total / PER_PAGE)
 
-    # Opcional: lista de usuarios y acciones para los filtros. Para poder filtrar se supone. Ver si lo dejo.
     usuarios = board.list_users()
     acciones = board.list_acciones_historial()
 
