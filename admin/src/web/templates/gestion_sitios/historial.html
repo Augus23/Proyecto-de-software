@@ -67,10 +67,13 @@
 
 <div class="paginacion">
     {% if page > 1 %}
-        <a href="{{ url_for('historial_sitio', sitio_id=sitio_id, page=page-1, **request.args.to_dict()) }}">Anterior</a>
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page-1, **filtros) }}">Anterior</a>
     {% endif %}
-    {% if historial|length == 25 %}
-        <a href="{{ url_for('historial_sitio', sitio_id=sitio_id, page=page+1, **request.args.to_dict()) }}">Siguiente</a>
+
+    <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page+1, **filtros) }}">Siguiente »</a>
     {% endif %}
 </div>
 {% endblock %}

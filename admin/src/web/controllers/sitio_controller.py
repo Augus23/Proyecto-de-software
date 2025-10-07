@@ -189,7 +189,7 @@ def delete(id):
 @has_permission(permiso_code='site_history_view')
 def historial_sitio(sitio_id):
     page = request.args.get('page', 1, type=int)
-    PER_PAGE = 25
+    PER_PAGE = 3
     offset = (page - 1) * PER_PAGE
 
     filtros = {
