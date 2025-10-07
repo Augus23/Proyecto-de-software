@@ -3,6 +3,7 @@ from flask import Flask, render_template, Blueprint, request, flash, redirect, u
 from src.core import board
 from src.web.handlers.auth import login_required
 from src.web.handlers.auth import has_permission
+from src.web.config import PER_PAGE
     
 bp = Blueprint('tags', __name__, url_prefix='/tags')
 
@@ -14,7 +15,6 @@ def listar_tags():
     filtros = request.args.to_dict()
     page = filtros.pop('page', 1) 
     page = int(page)
-    PER_PAGE = 2
     offset = (page - 1) * PER_PAGE
     
 
@@ -22,10 +22,10 @@ def listar_tags():
     order = filtros.pop('order', 'asc')
 
     filtros = {k: v for k, v in filtros.items() if v != ''}
-    tags = board.list_tags(sort_by, order, **filtros)
+    tags = board.list_tags(limit=PER_PAGE, offset=offset, sort_by=sort_by, order=order, **filtros)
 
     nombre = filtros.get('nombre')
-    total = board.count_tags_filtrados(nombre) if nombre else 0
+    total = board.count_tags_filtrados(nombre) if nombre else board.count_tags_filtrados()  # Sin filtro, cuenta todos
     total_pages = math.ceil(total / PER_PAGE)
 
     return render_template(

@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, session, request, redirect, url_fo
 from src.core import auth
 from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
+from src.web.config import PER_PAGE
 import re
 
 bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
@@ -14,7 +15,6 @@ def listar_usuarios():
     filtros = request.args.to_dict()
     page = filtros.pop('page', 1) 
     page = int(page)
-    PER_PAGE = 2
     offset = (page - 1) * PER_PAGE
 
     order = filtros.pop('order', 'asc')

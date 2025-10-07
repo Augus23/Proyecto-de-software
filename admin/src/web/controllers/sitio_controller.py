@@ -11,6 +11,7 @@ from datetime import datetime
 from flask import make_response
 from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
+from src.web.config import PER_PAGE
 
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
@@ -20,7 +21,6 @@ bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 @has_permission(permiso_code='site_index')
 def listar_sitios():
     page = request.args.get('page', 1, type=int)
-    PER_PAGE = 6
     offset = (page - 1) * PER_PAGE
 
     filtros = {
@@ -193,7 +193,6 @@ def delete(id):
 @has_permission(permiso_code='site_history_view')
 def historial_sitio(sitio_id):
     page = request.args.get('page', 1, type=int)
-    PER_PAGE = 3
     offset = (page - 1) * PER_PAGE
 
     filtros = {

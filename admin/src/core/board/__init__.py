@@ -26,8 +26,11 @@ def registrar_historial(sitio_id, user_id, action, details=None):
 def get_tags():
     return db.session.query(Tag).all()
 
-def count_tags_filtrados(nombre):
-    return db.session.query.filter(Tag.nombre.ilike(f"%{nombre}%")).count()
+def count_tags_filtrados(nombre=None):
+    query = db.session.query(Tag)
+    if (nombre):
+        query = query.filter(Tag.nombre.ilike(f"%{nombre}%"))
+    return query.count()
 
 def create_sitio(**kwargs):
     sitio= Sitio(**kwargs)
@@ -113,7 +116,7 @@ def create_tag(**kwargs):
     db.session.commit()
     return tag
 
-def list_tags(sort_by="nombre", order="asc", **kwargs):
+def list_tags(limit=None, offset=None, sort_by="nombre", order="asc", **kwargs):
     # Determinar columna de ordenamiento
     if sort_by == "fecha_creacion":
         column = Tag.fecha_creacion
@@ -126,12 +129,18 @@ def list_tags(sort_by="nombre", order="asc", **kwargs):
     # Construir query
     query = db.session.query(Tag)
 
+    query = query.order_by(Tag.id)  # Orden por defecto para consistencia
     # Aplicar filtros case-insensitive
     for campo, valor in kwargs.items():
         if hasattr(Tag, campo) and valor.strip() != "":
             query = query.filter(func.lower(getattr(Tag, campo)).like(f"%{valor.lower()}%"))
 
-    return query.order_by(order_func).all()
+    if limit:
+        query = query.limit(limit)
+    if offset:
+        query = query.offset(offset)
+
+    return query
 
 
 def get_tag_by_id(id):
