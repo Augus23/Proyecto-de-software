@@ -134,3 +134,18 @@ form.addEventListener('submit', function(e){
         e.preventDefault();
     }
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+    const lat = parseFloat(document.getElementById('latitud').value) || -34.6037;
+    const lng = parseFloat(document.getElementById('longitud').value) || -58.3816;
+    crearMapaConMarcador({
+        lat,
+        lng,
+        nombre: "",
+        ciudad: "",
+        provincia: "",
+        mapId: "map",
+        zoom: 13,
+        interactivo: true
+    });
+});

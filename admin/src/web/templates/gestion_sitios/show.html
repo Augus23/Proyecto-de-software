@@ -26,7 +26,13 @@
         <!-- 🗺️ Mapa con la ubicación -->
         <div class="mb-3">
             <label class="form-label">Ubicación en el mapa</label>
-            <div id="map"></div>
+            <div id="map"
+                 data-lat="{{ sitio.latitud }}"
+                 data-lon="{{ sitio.longitud }}"
+                 data-nombre="{{ sitio.nombre }}"
+                 data-ciudad="{{ sitio.ciudad }}"
+                 data-provincia="{{ sitio.provincia }}">
+            </div>
         </div>
 
         <div class="sitio-detalle-row"><strong>Latitud:</strong> <span>{{ sitio.latitud }}</span></div>
@@ -56,29 +62,6 @@
 
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const lat = parseFloat({{ sitio.latitud|tojson }});
-    const lon = parseFloat({{ sitio.longitud|tojson }});
-
-    // Crear mapa centrado en las coordenadas del sitio o en Buenos Aires si no hay
-    const map = L.map('map').setView(
-        [isNaN(lat) ? -34.6037 : lat, isNaN(lon) ? -58.3816 : lon],
-        13
-    );
-
-    // Agregar capa base (OpenStreetMap)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    // Agregar marcador solo si hay coordenadas válidas
-    if (!isNaN(lat) && !isNaN(lon)) {
-        L.marker([lat, lon]).addTo(map)
-            .bindPopup(`<b>{{ sitio.nombre }}</b><br>{{ sitio.ciudad }}, {{ sitio.provincia }}`)
-            .openPopup();
-    }
-});
-</script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/map_utils.js') }}"></script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/mapa.js') }}"></script>
 {% endblock %}
