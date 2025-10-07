@@ -21,6 +21,8 @@
     </select> 
 </form> <!-- ✅ cierre agregado acá -->
 
+
+{% if total_pages > 0 %}
 <div class="list-group">
     {% for tag in tags %}
     <div class="list-group-item d-flex justify-content-between align-items-center">
@@ -39,7 +41,22 @@
     </div>
     {% endfor %}
 </div>
+
+<div class="sitios-paginacion">
+    {% if page > 1 %}
+        <a href="{{ url_for('tags.listar_tags', page=page-1, **filtros ) }}" class="btn btn-page">« Anterior</a>
+    {% endif %}
+
+    <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+        <a href="{{ url_for('tags.listar_tags', page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
+    {% endif %}
+</div>
 {% else %}
-<div class="alert alert-info">No hay tags cargados.</div>
+<div class="resultados">
+    <p>No se encontraron tags.</p>
+</div>
 {% endif %}
+
 {% endblock %}

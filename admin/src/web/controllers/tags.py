@@ -1,3 +1,4 @@
+import math
 from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
 from src.core import board
 from src.web.handlers.auth import login_required
@@ -10,10 +11,27 @@ bp = Blueprint('tags', __name__, url_prefix='/tags')
 @has_permission(permiso_code='tag_index')
 def listar_tags():
     filtros = request.args.to_dict()
+    page = filtros.pop('page', 1) 
+    page = int(page)
+    PER_PAGE = 2
+    offset = (page - 1) * PER_PAGE
+    
     order = filtros.pop('order', 'asc')
     filtros = {k: v for k, v in filtros.items() if v != ''}
     tags = board.list_tags(order, **filtros)
-    return render_template('tags/index.html', tags=tags)
+
+    nombre = filtros.get('nombre')
+    total = board.count_tags_filtrados(nombre) if nombre else 0
+    total_pages = math.ceil(total / PER_PAGE)
+
+    return render_template(
+        'tags/index.html', 
+        tags=tags, 
+        page=page,
+        total_pages=total_pages,
+        total=total,
+        filtros=filtros
+    )
 
 @bp.get('/crear')
 @login_required

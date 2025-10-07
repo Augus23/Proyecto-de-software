@@ -23,7 +23,6 @@ def listar_usuarios():
     roles = auth.list_roles()
 
     total = auth.count_users_filtrados(**filtros)
-    print(total)
     total_pages = math.ceil(total / PER_PAGE)
 
     return render_template(

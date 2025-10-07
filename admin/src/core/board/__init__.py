@@ -26,6 +26,9 @@ def registrar_historial(sitio_id, user_id, action, details=None):
 def get_tags():
     return db.session.query(Tag).all()
 
+def count_tags_filtrados(nombre):
+    return db.session.query.filter(Tag.nombre.ilike(f"%{nombre}%")).count()
+
 def create_sitio(**kwargs):
     sitio= Sitio(**kwargs)
     db.session.add(sitio)
