@@ -23,7 +23,7 @@
         <div class="sitio-detalle-row"><strong>Ciudad:</strong> <span>{{ sitio.ciudad }}</span></div>
         <div class="sitio-detalle-row"><strong>Provincia:</strong> <span>{{ sitio.provincia }}</span></div>
 
-        <!-- 🗺️ Mapa con la ubicación -->
+        <!-- 🗺️ Mapa solo visualización -->
         <div class="mb-3">
             <label class="form-label">Ubicación en el mapa</label>
             <div id="map"
@@ -31,7 +31,8 @@
                  data-lon="{{ sitio.longitud }}"
                  data-nombre="{{ sitio.nombre }}"
                  data-ciudad="{{ sitio.ciudad }}"
-                 data-provincia="{{ sitio.provincia }}">
+                 data-provincia="{{ sitio.provincia }}"
+                 data-editable="false">
             </div>
         </div>
 
@@ -62,6 +63,5 @@
 
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="{{ url_for('static', filename='archivos_js/sitios/map_utils.js') }}"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/mapa.js') }}"></script>
 {% endblock %}
