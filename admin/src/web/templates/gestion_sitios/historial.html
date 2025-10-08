@@ -45,7 +45,7 @@
         <input type="date" name="fecha_fin" id="fecha_fin" value="{{ request.args.get('fecha_fin', '') }}">
     </div>
 
-    <!-- botón en la misma línea; la clase filtrar-btn hace margin-left:auto -->
+    <!-- botón en la misma línea; la clase filtrar-btn hace margin-left pequeño -->
     <button type="submit" class="filtrar-btn">Filtrar</button>
 </form>
 
@@ -62,16 +62,16 @@
         <tbody>
             {% for evento in historial %}
             <tr>
-                <td>
+                <td data-label="Fecha y hora">
                     {% if evento.timestamp %}
                         {{ evento.timestamp.strftime('%d/%m/%Y %H:%M') }}
                     {% else %}
                         -
                     {% endif %}
                 </td>
-                <td>{{ evento.user.email if evento.user else evento.user_id }}</td>
-                <td>{{ evento.action }}</td>
-                <td>{{ evento.details or '' }}</td>
+                <td data-label="Usuario">{{ evento.user.email if evento.user else evento.user_id }}</td>
+                <td data-label="Acción">{{ evento.action }}</td>
+                <td data-label="Detalles">{{ evento.details or '' }}</td>
             </tr>
             {% endfor %}
             {% if historial|length == 0 %}
@@ -88,7 +88,6 @@
     {% if page > 1 %}
         <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page-1, **filtros) }}" class="btn btn-page">« Anterior</a>
     {% endif %}
-
 
     <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
 

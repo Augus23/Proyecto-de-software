@@ -249,3 +249,72 @@
         transition: none;
     }
 }
+
+/* Responsive: convertir tabla en tarjetas en pantallas pequeñas */
+@media (max-width: 520px) {
+  .historial-card {
+    padding: 0 0.5rem;
+  }
+
+  .historial-tabla,
+  .historial-tabla thead,
+  .historial-tabla tbody,
+  .historial-tabla th,
+  .historial-tabla td,
+  .historial-tabla tr {
+    display: block;
+    width: 100%;
+  }
+
+  .historial-tabla thead {
+    display: none; /* ocultar encabezado en móvil */
+  }
+
+  .historial-tabla tr {
+    margin-bottom: 0.75rem;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(20,24,28,0.05);
+    padding: 0.6rem;
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+
+  .historial-tabla td {
+    padding: 0.35rem 0;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .historial-tabla td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #556;
+    margin-right: 0.75rem;
+    flex: 0 0 45%;
+    white-space: normal;
+  }
+
+  .historial-tabla td > * {
+    flex: 1 1 auto;
+    text-align: right;
+  }
+
+  /* ajustar paginación para móvil */
+  .historial-paginacion {
+    gap: 8px;
+    padding: 0 0.5rem;
+  }
+}
+
+/* fallback: permitir scroll horizontal si el contenido aún necesita más ancho */
+@media (max-width: 720px) {
+  .historial-card {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .historial-card .historial-tabla {
+    min-width: 640px;
+  }
+}
