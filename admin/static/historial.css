@@ -156,6 +156,10 @@
     border-color: #4a90e2;
 }
 
+.historial-paginacion .btn-page:active {
+  transform: scale(0.97);
+}
+
 .historial-paginacion .pagina-actual {
     background: #357ab8;
     color: #fff;
