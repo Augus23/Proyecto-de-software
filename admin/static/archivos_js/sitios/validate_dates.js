@@ -4,7 +4,7 @@ document.getElementById("form-filtros").addEventListener("submit", function(e) {
   console.log("Validando fechas:", desde, hasta);   
 
   if (desde && hasta && new Date(desde) > new Date(hasta)) {
-    alert("La fecha 'Desde' no puede ser mayor que 'Hasta'");
+    alert("La fecha de inicio no puede ser mayor que la fecha de fin");
     e.preventDefault();
   }
 });
