@@ -12,7 +12,7 @@
         <div class="col-12 col-md-8 col-lg-6">
             <h3 class="mb-4 text-center">Crear Nuevo Usuario</h3>
 
-            <form action="{{ url_for('usuarios.crear') }}" method="post" id="form-crear" novalidate>
+            <form action="{{ url_for('usuarios.crear') }}" method="post" id="form-crear">
                 <div class="mb-3">
                     <label for="name" class="form-label">Nombre</label>
                     <input type="text" class="form-control" name="name" id="name" required
@@ -57,14 +57,4 @@
     </div>
 </div>
 
-<!-- Validación con JS -->
-<script>
-document.getElementById("form-crear").addEventListener("submit", function(event) {
-    const form = event.target;
-    if (!form.checkValidity()) {
-        event.preventDefault();
-        alert("Por favor completá todos los campos correctamente.");
-    }
-});
-</script>
 {% endblock %}
