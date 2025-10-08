@@ -1,21 +1,36 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const mapDiv = document.getElementById("map");
-    if (!mapDiv) return;
+// mapa.js
+function crearMapaConMarcador({lat, lng, mapId, zoom = 13, interactivo = true}) {
+    const map = L.map(mapId).setView([lat, lng], zoom);
 
-    const lat = parseFloat(mapDiv.dataset.lat);
-    const lng = parseFloat(mapDiv.dataset.lon);
-    const nombre = mapDiv.dataset.nombre || "";
-    const ciudad = mapDiv.dataset.ciudad || "";
-    const provincia = mapDiv.dataset.provincia || "";
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const marker = L.marker([lat, lng]).addTo(map);
+
+    if(interactivo){
+        map.on('click', function(e){
+            const newLat = e.latlng.lat.toFixed(6);
+            const newLng = e.latlng.lng.toFixed(6);
+            marker.setLatLng(e.latlng);
+            document.getElementById('latitud').value = newLat;
+            document.getElementById('longitud').value = newLng;
+        });
+    }
+
+    return map;
+}
+
+// Inicializar mapa al cargar la página
+document.addEventListener("DOMContentLoaded", function () {
+    const lat = parseFloat(document.getElementById('latitud').value) || -34.6037;
+    const lng = parseFloat(document.getElementById('longitud').value) || -58.3816;
 
     crearMapaConMarcador({
         lat,
         lng,
-        nombre,
-        ciudad,
-        provincia,
-        mapId: "map",
-        zoom: 15,
-        interactivo: false
+        mapId: 'map',
+        zoom: 13,
+        interactivo: true
     });
 });
