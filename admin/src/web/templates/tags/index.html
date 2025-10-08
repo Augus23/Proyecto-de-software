@@ -6,20 +6,25 @@
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Tags</h1>
-    <!-- Si tenés una ruta para crear tags, reemplaza "#" por url_for(...) -->
-    <a href="{{ url_for('tags.crear') }}" class="btn btn-primary">Nuevo tag</a>
+<!-- 🔹 Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+    <h1 class="h4 mb-2 mb-md-0">Tags</h1>
+    <a href="{{ url_for('tags.crear') }}" class="btn btn-primary w-100 w-md-auto">Nuevo tag</a>
 </div>
 
-<form method="get" class="mb-3 d-flex align-items-end gap-2">
-    <div class="input-group" style="max-width: 300px;">
-        <input type="text" name="nombre" class="form-control" placeholder="Buscar tags..."
-           value="{{ request.args.get('nombre', '') }}">
-        <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+<!-- 🔹 Filtros -->
+<form method="get" class="row g-2 align-items-end mb-3">
+    <!-- Buscar -->
+    <div class="col-12 col-md-auto">
+        <div class="input-group" style="max-width: 300px;">
+            <input type="text" name="nombre" class="form-control" placeholder="Buscar tags..."
+               value="{{ request.args.get('nombre', '') }}">
+            <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+        </div>
     </div>
 
-    <div>
+    <!-- Ordenar por -->
+    <div class="col-12 col-md-auto">
         <label class="form-label mb-1 fw-semibold text-primary">Ordenar por:</label>
         <select name="sort_by" class="form-select" style="width: auto; display: inline-block;"
                 onchange="this.form.submit()">
@@ -28,7 +33,8 @@
         </select>
     </div>
 
-    <div>
+    <!-- Orden -->
+    <div class="col-12 col-md-auto">
         <label class="form-label mb-1 fw-semibold text-primary">Orden:</label>
         <select name="order" class="form-select" style="width: auto; display: inline-block;"
                 onchange="this.form.submit()">
@@ -38,18 +44,16 @@
     </div>
 </form>
 
-
-
+<!-- 🔹 Lista de Tags -->
 {% if total_pages > 0 %}
 <div class="list-group">
     {% for tag in tags %}
-    <div class="list-group-item d-flex justify-content-between align-items-center">
-        <div>
+    <div class="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+        <div class="mb-2 mb-md-0">
             <strong>{{ tag.nombre if tag.nombre is defined else tag.name }}</strong>
             <div class="text-muted small">{{ tag.slug }}</div>
         </div>
         <div class="btn-group" role="group" aria-label="acciones">
-            <!-- Reemplazar hrefs por las rutas reales si existen -->
             <a href="{{ url_for('tags.editar', tag_id=tag.id) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
             <form action="{{ url_for('tags.eliminar', tag_id=tag.id) }}" method="post" class="d-inline"
                 onsubmit="return confirm('Eliminar tag?');">
@@ -60,7 +64,8 @@
     {% endfor %}
 </div>
 
-<div class="sitios-paginacion">
+<!-- 🔹 Paginación -->
+<div class="sitios-paginacion d-flex flex-column flex-md-row justify-content-center align-items-center gap-2 mt-3">
     {% if page > 1 %}
         <a href="{{ url_for('tags.listar_tags', page=page-1, **filtros ) }}" class="btn btn-page">« Anterior</a>
     {% endif %}
@@ -71,6 +76,7 @@
         <a href="{{ url_for('tags.listar_tags', page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
     {% endif %}
 </div>
+
 {% else %}
 <div class="resultados">
     <p>No se encontraron tags.</p>
