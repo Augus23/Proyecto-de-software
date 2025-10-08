@@ -16,9 +16,10 @@
 .historial-filtros {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-bottom: 1.5rem;
-    align-items: flex-end;
+    align-items: center;
+    gap: 0.5rem 0.6rem; /* menos separación vertical | horizontal */
+    width: 100%;
+    justify-content: flex-start; /* evita que el botón se vaya a la derecha */
 }
 .historial-filtros label {
     font-weight: 500;
@@ -43,6 +44,34 @@
 }
 .historial-filtros button:hover {
     background: #0056b3;
+}
+
+/* ajusta los controles para que no ocupen demasiado en desktop */
+.historial-filtros > div {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* botón con margen pequeño en lugar de auto */
+.historial-filtros .filtrar-btn {
+    margin-left: 0.5rem; /* cercano a los filtros */
+    padding: 0.38rem 0.9rem;
+    border-radius: 4px;
+}
+
+/* en pantallas pequeñas: botón ocupa toda la línea debajo */
+@media (max-width: 640px) {
+    .historial-filtros {
+        gap: 0.5rem;
+    }
+    .historial-filtros .filtrar-btn {
+        margin-left: 0;
+        width: 100%;
+    }
+    .historial-filtros > div {
+        width: 100%;
+    }
 }
 
 /* Tabla */
@@ -102,7 +131,7 @@
     justify-content: center;
     align-items: center;
     gap: 12px;
-    margin: 32px 0 18px 0;
+    margin: 28px 0 18px;
     flex-wrap: wrap;
 }
 
@@ -175,5 +204,44 @@
     .resultados {
         padding: 10px 6vw;
         font-size: 1rem;
+    }
+}
+
+/* contenedor para el efecto "3D" / sobresalir */
+.historial-card {
+    /* perspectiva opcional para profundidad visual, sin animaciones */
+    perspective: 1000px;
+    margin-bottom: 1.25rem;
+}
+
+/* tabla con aspecto elevado ESTÁTICO (sin transform ni hover que la mueva) */
+.historial-card .historial-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    /* Sombra fija para efecto de elevación */
+    box-shadow: 0 12px 30px rgba(20,24,28,0.10);
+    /* eliminar transform/transition para que no se mueva */
+    transform: none;
+    transition: none;
+    will-change: auto;
+}
+
+/* filas: solo cambio de fondo sutil al hover, sin translate */
+.historial-tabla tbody tr {
+    transition: background-color 120ms ease;
+}
+.historial-tabla tbody tr:hover {
+    background: rgba(0, 123, 255, 0.035);
+    transform: none; /* asegurar que no haya movimiento */
+}
+
+/* mantener paginación y filtros igual; respetar reduce-motion */
+@media (prefers-reduced-motion: reduce) {
+    .historial-card .historial-tabla,
+    .historial-tabla tbody tr {
+        transition: none;
     }
 }

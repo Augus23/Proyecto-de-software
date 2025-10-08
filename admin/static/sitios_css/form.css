@@ -137,7 +137,54 @@ textarea.form-control {
     box-shadow: 0 5px 15px rgba(0,0,0,0.3);
 }
 
-/* Responsive */
+/* Título y botón al lado sin que el título haga wrap */
+.title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+.title-row .site-title-container {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.site-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+    font-size: 2rem; /* coincide con h2 en form.css */
+    font-weight: 600;
+}
+.title-row .historial-btn {
+    border: none;
+    background: #2a7f52;
+    color: #fff;
+    flex: 0 0 auto;
+    margin-left: 0.5rem;
+}
+.title-row .historial-btn:hover {
+    background: #225f43;
+}
+.title-row .historial-btn:active {
+    transform: scale(0.97);
+}
+
+/* responsive: permitir wrap en pantallas pequeñas */
+@media (max-width: 600px) {
+    .title-row {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .site-title {
+        white-space: normal;
+    }
+    .title-row .historial-btn {
+        margin-left: 0;
+    }
+}
+
 @media (max-width: 700px) {
     .container {
         padding: 18px 8px 16px 8px;

@@ -44,40 +44,44 @@
         <label for="fecha_fin">Hasta:</label>
         <input type="date" name="fecha_fin" id="fecha_fin" value="{{ request.args.get('fecha_fin', '') }}">
     </div>
-    <button type="submit">Filtrar</button>
+
+    <!-- botón en la misma línea; la clase filtrar-btn hace margin-left:auto -->
+    <button type="submit" class="filtrar-btn">Filtrar</button>
 </form>
 
-<table class="historial-tabla">
-    <thead>
-        <tr>
-            <th>Fecha y hora</th>
-            <th>Usuario</th>
-            <th>Acción</th>
-            <th>Detalles</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for evento in historial %}
-        <tr>
-            <td>
-                {% if evento.timestamp %}
-                    {{ evento.timestamp.strftime('%d/%m/%Y %H:%M') }}
-                {% else %}
-                    -
-                {% endif %}
-            </td>
-            <td>{{ evento.user.email if evento.user else evento.user_id }}</td>
-            <td>{{ evento.action }}</td>
-            <td>{{ evento.details or '' }}</td>
-        </tr>
-        {% endfor %}
-        {% if historial|length == 0 %}
-        <tr>
-            <td colspan="4">No hay registros disponibles.</td>
-        </tr>
-        {% endif %}
-    </tbody>
-</table>
+<div class="historial-card">
+    <table class="historial-tabla">
+        <thead>
+            <tr>
+                <th>Fecha y hora</th>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Detalles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in historial %}
+            <tr>
+                <td>
+                    {% if evento.timestamp %}
+                        {{ evento.timestamp.strftime('%d/%m/%Y %H:%M') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ evento.user.email if evento.user else evento.user_id }}</td>
+                <td>{{ evento.action }}</td>
+                <td>{{ evento.details or '' }}</td>
+            </tr>
+            {% endfor %}
+            {% if historial|length == 0 %}
+            <tr>
+                <td colspan="4">No hay registros disponibles.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
 
 {% if total_pages > 0 %}
 <div class="historial-paginacion">
