@@ -210,6 +210,7 @@ a:focus, button:focus {
     }
     .main-layout aside {
         padding-top: 1rem;
+        width: 260px; /* antes era col-md-3 (~25%), podés forzar un ancho fijo */
     }
 }
 
@@ -231,6 +232,56 @@ a:focus, button:focus {
 /* Ensure modal-like elements stack correctly with offcanvas */
 .modal, .offcanvas {
     z-index: 1050;
+}
+
+/* Mejorar estilo del botón hamburguesa y de los ítems del offcanvas
+   para que armonicen con los botones del layout principal */
+.navbar .btn.d-md-none {
+    border-radius: 6px;
+    padding: 0.34rem 0.6rem;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: #f8f9fa;
+    color: #333;
+    box-shadow: none;
+    line-height: 1;
+}
+.navbar .btn.d-md-none:hover,
+.navbar .btn.d-md-none:focus {
+    background: #e9ecef;
+    color: #222;
+}
+
+/* Offcanvas: que los items luzcan como botones del aside (más suaves y redondeados) */
+.offcanvas .list-group-item {
+    border: none;
+    border-radius: 6px;
+    margin: 0.35rem 0.5rem;
+    padding: 0.5rem 0.75rem;
+    display: block;
+    color: inherit;
+    background: transparent;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.offcanvas .list-group-item:hover,
+.offcanvas .list-group-item:focus {
+    background: rgba(13,110,253,0.06);
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Mantener separación visual entre secciones dentro del offcanvas */
+.offcanvas .border-top {
+    margin-top: 0.5rem;
+    margin-bottom: 0.25rem;
+    border-top: 1px solid rgba(0,0,0,0.04);
+}
+
+/* Evitar que algún estilo global sobrescriba el ancho y el wrapping */
+.offcanvas .list-group-item a,
+.offcanvas .list-group-item {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
 }
 
 /* End of additions */

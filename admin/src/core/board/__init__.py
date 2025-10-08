@@ -12,7 +12,7 @@ from src.core.board.flags import Flag
 def get_all_sitios():
     return db.session.query(Sitio).filter(Sitio.eliminado.is_(False)).all()
 
-def registrar_historial(sitio_id, user_id, action, details=None):
+def registrar_historial(sitio_id, user_id, action, details="------"):
     evento = SiteHistory(
         sitio_id=sitio_id,
         user_id=user_id,
