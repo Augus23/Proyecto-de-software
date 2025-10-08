@@ -39,4 +39,4 @@ config = {
     'testing': TestingConfig
 }
 
-PAGE_SIZE = 25 # Tamaño de página para paginación
+PER_PAGE = 2 # Tamaño de página para paginación. Debería ser 25. Lo bajamos para la muestra.

@@ -109,3 +109,179 @@
     transform: scale(1);
   }
 }
+
+/* Estilos específicos para offcanvas menu móvil (coherente con list-group del aside) */
+.offcanvas .list-group-item {
+    border: none;
+    border-radius: 0;
+}
+.offcanvas .list-group-item-primary {
+    background: transparent;
+    color: #0d6efd;
+}
+.offcanvas .offcanvas-header {
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+/* Navbar / header */
+.navbar {
+    padding: 0.45rem 1rem;
+}
+.navbar .navbar-brand img {
+    max-height: 34px;
+    width: auto;
+}
+
+/* Main layout: aside + contenido */
+.main-layout .content {
+    min-height: calc(100vh - 64px); /* ajustar según header height */
+}
+
+/* Aside (sidebar) */
+aside.list-group {
+    position: sticky;
+    top: 0;
+}
+aside .list-group-item {
+    border: none;
+    border-radius: 6px;
+    margin-bottom: 0.375rem;
+}
+aside .list-group-item:hover {
+    background: rgba(13,110,253,0.06);
+}
+
+/* list-group "primary" variant used in templates */
+.list-group-item-primary {
+    color: #0d6efd;
+    background: transparent;
+}
+.list-group-item-primary:hover {
+    background: rgba(13,110,253,0.04);
+}
+
+/* Offcanvas (mobile menu) tweaks */
+.offcanvas {
+    width: 260px;
+}
+.offcanvas .list-group-item {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+.offcanvas .list-group-item + .list-group-item {
+    border-top: 1px solid rgba(0,0,0,0.04);
+}
+
+/* Flash messages overlay z-index above offcanvas */
+.flash-overlay {
+    z-index: 1200;
+}
+
+/* Buttons consistency */
+.btn {
+    border-radius: 6px;
+}
+
+/* Accessibility focus */
+a:focus, button:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(13,110,253,0.12);
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+    /* hide desktop aside (already handled by classes), ensure main content uses full width */
+    .main-layout aside {
+        display: none !important;
+    }
+    .main-layout .content {
+        padding: 1rem;
+    }
+    /* reduce padding inside offcanvas for compact mobile view */
+    .offcanvas-body {
+        padding: 0;
+    }
+}
+
+@media (min-width: 768px) {
+    /* ensure offcanvas button hidden on md+ (Bootstrap classes do it), adjust main container spacing */
+    .offcanvas {
+        display: none;
+    }
+    .main-layout aside {
+        padding-top: 1rem;
+        width: 260px; /* antes era col-md-3 (~25%), podés forzar un ancho fijo */
+    }
+}
+
+/* Utility: keep long sidebar labels from wrapping too much */
+.list-group .list-group-item {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Small visual polish for links inside list-group */
+.list-group-item a {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+    width: 100%;
+}
+
+/* Ensure modal-like elements stack correctly with offcanvas */
+.modal, .offcanvas {
+    z-index: 1050;
+}
+
+/* Mejorar estilo del botón hamburguesa y de los ítems del offcanvas
+   para que armonicen con los botones del layout principal */
+.navbar .btn.d-md-none {
+    border-radius: 6px;
+    padding: 0.34rem 0.6rem;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: #f8f9fa;
+    color: #333;
+    box-shadow: none;
+    line-height: 1;
+}
+.navbar .btn.d-md-none:hover,
+.navbar .btn.d-md-none:focus {
+    background: #e9ecef;
+    color: #222;
+}
+
+/* Offcanvas: que los items luzcan como botones del aside (más suaves y redondeados) */
+.offcanvas .list-group-item {
+    border: none;
+    border-radius: 6px;
+    margin: 0.35rem 0.5rem;
+    padding: 0.5rem 0.75rem;
+    display: block;
+    color: inherit;
+    background: transparent;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.offcanvas .list-group-item:hover,
+.offcanvas .list-group-item:focus {
+    background: rgba(13,110,253,0.06);
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Mantener separación visual entre secciones dentro del offcanvas */
+.offcanvas .border-top {
+    margin-top: 0.5rem;
+    margin-bottom: 0.25rem;
+    border-top: 1px solid rgba(0,0,0,0.04);
+}
+
+/* Evitar que algún estilo global sobrescriba el ancho y el wrapping */
+.offcanvas .list-group-item a,
+.offcanvas .list-group-item {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+}
+
+/* End of additions */

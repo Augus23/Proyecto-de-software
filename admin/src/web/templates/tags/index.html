@@ -1,6 +1,10 @@
 {% extends "layout.html" %}
 {% block title %}Tags{% endblock %}
 
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='users.css') }}">
+{% endblock %}
+
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h4 mb-0">Tags</h1>
@@ -8,19 +12,35 @@
     <a href="{{ url_for('tags.crear') }}" class="btn btn-primary">Nuevo tag</a>
 </div>
 
-{% if tags and tags|length > 0 %}
-<form method="get" class="mb-3">
-    <div class="input-group">
+<form method="get" class="mb-3 d-flex align-items-end gap-2">
+    <div class="input-group" style="max-width: 300px;">
         <input type="text" name="nombre" class="form-control" placeholder="Buscar tags..."
            value="{{ request.args.get('nombre', '') }}">
         <button class="btn btn-outline-secondary" type="submit">Buscar</button>
     </div>
-    <select name="order" class="form-select mt-2" style="width: auto; display: inline-block;">
-        <option value="asc" {% if request.args.get('order','asc')=='asc' %}selected{% endif %}>Ascendente</option>
-        <option value="desc" {% if request.args.get('order')=='desc' %}selected{% endif %}>Descendente</option>
-    </select> 
-</form> <!-- ✅ cierre agregado acá -->
 
+    <div>
+        <label class="form-label mb-1 fw-semibold text-primary">Ordenar por:</label>
+        <select name="sort_by" class="form-select" style="width: auto; display: inline-block;"
+                onchange="this.form.submit()">
+            <option value="nombre" {% if request.args.get('sort_by', 'nombre') == 'nombre' %}selected{% endif %}>Nombre</option>
+            <option value="fecha_creacion" {% if request.args.get('sort_by') == 'fecha_creacion' %}selected{% endif %}>Fecha</option>
+        </select>
+    </div>
+
+    <div>
+        <label class="form-label mb-1 fw-semibold text-primary">Orden:</label>
+        <select name="order" class="form-select" style="width: auto; display: inline-block;"
+                onchange="this.form.submit()">
+            <option value="asc"  {% if request.args.get('order','asc')=='asc' %}selected{% endif %}>Ascendente</option>
+            <option value="desc" {% if request.args.get('order')=='desc' %}selected{% endif %}>Descendente</option>
+        </select>
+    </div>
+</form>
+
+
+
+{% if total_pages > 0 %}
 <div class="list-group">
     {% for tag in tags %}
     <div class="list-group-item d-flex justify-content-between align-items-center">
@@ -39,7 +59,22 @@
     </div>
     {% endfor %}
 </div>
+
+<div class="sitios-paginacion">
+    {% if page > 1 %}
+        <a href="{{ url_for('tags.listar_tags', page=page-1, **filtros ) }}" class="btn btn-page">« Anterior</a>
+    {% endif %}
+
+    <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+        <a href="{{ url_for('tags.listar_tags', page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
+    {% endif %}
+</div>
 {% else %}
-<div class="alert alert-info">No hay tags cargados.</div>
+<div class="resultados">
+    <p>No se encontraron tags.</p>
+</div>
 {% endif %}
+
 {% endblock %}

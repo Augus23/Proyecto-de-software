@@ -14,6 +14,7 @@ from src.web.controllers.flags import bp as flags_bp
 from src.web.controllers.middlewares import register_middlewares
 from src.web.handlers.auth import is_authenticated
 from src.web.handlers.auth import has_permission
+from src.core.auth import has_permission_code
 
 session = Session()
 
@@ -69,6 +70,6 @@ def create_app(env="development" , static_folder="../../static"):
 
     # Add to jinja
     app.jinja_env.globals.update(is_authenticated=is_authenticated)
-    app.jinja_env.globals.update(has_permission=has_permission)
+    app.jinja_env.globals.update(has_permission=has_permission_code)
 
     return app

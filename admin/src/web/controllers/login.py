@@ -26,8 +26,7 @@ def verificar():
     if flag and getattr(flag, "value", False):
         is_super = getattr(user, "is_admin", False)
         if not is_super:
-            flash(flag.message, 'error')
-            return render_template("maintenance.html")
+            return render_template("maintenance.html",flag=flag)
         
     session['user_id'] = user.id
     session.permanent = True

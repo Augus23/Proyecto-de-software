@@ -10,9 +10,9 @@ from sqlalchemy import func
 from src.core.board.flags import Flag
 
 def get_all_sitios():
-    return db.session.query(Sitio).all()
+    return db.session.query(Sitio).filter(Sitio.eliminado.is_(False)).all()
 
-def registrar_historial(sitio_id, user_id, action, details=None):
+def registrar_historial(sitio_id, user_id, action, details="------"):
     evento = SiteHistory(
         sitio_id=sitio_id,
         user_id=user_id,
@@ -25,6 +25,12 @@ def registrar_historial(sitio_id, user_id, action, details=None):
 
 def get_tags():
     return db.session.query(Tag).all()
+
+def count_tags_filtrados(nombre=None):
+    query = db.session.query(Tag)
+    if (nombre):
+        query = query.filter(Tag.nombre.ilike(f"%{nombre}%"))
+    return query.count()
 
 def create_sitio(**kwargs):
     sitio= Sitio(**kwargs)
@@ -43,13 +49,14 @@ def update_sitio(sitio_id, **kwargs):
     return sitio
 
 def delete_sitio(sitio):
-    db.session.delete(sitio)
+    sitio.eliminado = True
     db.session.commit()
 
 
 def build_sitios_query(filtros):
     # Arma la query con los filtros necesarios
     query = db.session.query(Sitio)
+    query = query.filter(Sitio.eliminado.is_(False))
 
     if filtros["ciudad"]:
         query = query.filter(Sitio.ciudad.ilike(f"%{filtros['ciudad']}%"))
@@ -101,7 +108,6 @@ def get_sitios_filtrados(filtros, limit, offset):
 
 
 def count_sitios_filtrados(filtros):
-    print(f"resultado query: ",build_sitios_query(filtros).all())
     return build_sitios_query(filtros).count()
 
 def create_tag(**kwargs):
@@ -110,9 +116,32 @@ def create_tag(**kwargs):
     db.session.commit()
     return tag
 
-def list_tags(order="asc",**kwargs):
-    order_func = Tag.fecha_creacion.asc() if order == "asc" else Tag.fecha_creacion.desc()
-    return db.session.query(Tag).filter_by(**kwargs).order_by(order_func).all()
+def list_tags(limit=None, offset=None, sort_by="nombre", order="asc", **kwargs):
+    # Determinar columna de ordenamiento
+    if sort_by == "fecha_creacion":
+        column = Tag.fecha_creacion
+    else:
+        column = Tag.nombre
+
+    # Dirección de ordenamiento
+    order_func = column.asc() if order == "asc" else column.desc()
+
+    # Construir query
+    query = db.session.query(Tag)
+
+    query = query.order_by(Tag.id)  # Orden por defecto para consistencia
+    # Aplicar filtros case-insensitive
+    for campo, valor in kwargs.items():
+        if hasattr(Tag, campo) and valor.strip() != "":
+            query = query.filter(func.lower(getattr(Tag, campo)).like(f"%{valor.lower()}%"))
+
+    if limit:
+        query = query.limit(limit)
+    if offset:
+        query = query.offset(offset)
+
+    return query
+
 
 def get_tag_by_id(id):
     return db.session.query(Tag).filter(Tag.id == id).first()
@@ -157,7 +186,7 @@ def export_sitios(filtros):
             Sitio.longitud,
             tags_q.c[1].label("tags")
         )
-    )
+    ).all()
 
 def asociar_tag_sitio(sitio, tag, user_id=None):
     if tag not in sitio.tags:
