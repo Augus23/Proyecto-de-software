@@ -48,7 +48,7 @@ def crear():
 @login_required
 @has_permission(permiso_code='tag_new')
 def crear_post():
-    nombre = request.form.get('nombre', '').strip().lower()
+    nombre = request.form.get('nombre', '').strip()
     slug = request.form.get('slug', '').strip()
 
     if not nombre:
