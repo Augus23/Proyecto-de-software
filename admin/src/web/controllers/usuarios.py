@@ -91,6 +91,15 @@ def editar(user_id):
 @has_permission(permiso_code='user_update')
 def actualizar(user_id):
     data = request.form.to_dict()
+    if 'email' in data:
+        if not re.match(r"[^@]+@[^@]+\.[^@]+", data['email']):
+            flash('El formato del email no es válido.', 'error')
+            return redirect(url_for('usuarios.editar', user_id=user_id))
+
+        existing_user = auth.list_users(email=data['email'])
+        if existing_user and existing_user[0].id != user_id:
+            flash('El email ya está en uso.', 'error')
+            return redirect(url_for('usuarios.editar', user_id=user_id))
     auth.editar_usuario(user_id, **data)
     flash('Usuario actualizado exitosamente', 'success')
     return redirect(url_for('usuarios.listar_usuarios'))
