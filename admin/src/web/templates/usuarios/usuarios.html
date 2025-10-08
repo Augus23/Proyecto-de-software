@@ -56,10 +56,10 @@
     </div>
 
     {% if total_pages > 0 %}
-    <!-- Tabla -->
-    <div class="table-responsive">
-        <table class="table table-bordered align-middle text-center">
-            <thead class="table-light">
+    <!-- Tabla responsive -->
+    <div class="usuarios-card">
+        <table class="usuarios-tabla">
+            <thead>
                 <tr>
                     <th>Nombre</th>
                     <th>Apellido</th>
@@ -72,46 +72,53 @@
             <tbody>
                 {% for user in usuarios %}
                 <tr>
-                    <td>{{ user.name }}</td>
-                    <td>{{ user.surname }}</td>
-                    <td>{{ user.email }}</td>
-                    <td>{{ user.role.name|capitalize }}</td>
-                    <td>{{ 'Sí' if user.active else 'No' }}</td>
-                    <td>
-                        <a href="{{ url_for('usuarios.editar', user_id=user.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                    <td data-label="Nombre">{{ user.name }}</td>
+                    <td data-label="Apellido">{{ user.surname }}</td>
+                    <td data-label="Email">{{ user.email }}</td>
+                    <td data-label="Rol">{{ user.role.name|capitalize }}</td>
+                    <td data-label="Activo">{{ 'Sí' if user.active else 'No' }}</td>
+                    <td data-label="Acciones" class="acciones-cell">
+                      <div class="d-flex flex-wrap justify-content-end align-items-center gap-2">
+                        <a href="{{ url_for('usuarios.editar', user_id=user.id) }}"
+                           class="btn btn-warning btn-sm">Editar</a>
 
-                        <form action="{{ url_for('usuarios.eliminar', user_id=user.id) }}" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-danger"
-                                onclick="return confirm('¿Seguro que quieres eliminar este usuario?')">Eliminar</button>
+                        <form action="{{ url_for('usuarios.eliminar', user_id=user.id) }}"
+                              method="post" class="d-inline m-0">
+                          <button type="submit" class="btn btn-danger btn-sm"
+                                  onclick="return confirm('¿Seguro que quieres eliminar este usuario?')">
+                            Eliminar
+                          </button>
                         </form>
 
                         {% if user.active %}
-                            {% if not (user.role.name == "admin") and not (user.is_admin == true) %}
-                            <form action="{{ url_for('usuarios.bloquear_usuario', user_id=user.id) }}" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-secondary">Bloquear</button>
-                            </form>
-                            {% endif %}
+                          {% if not (user.role.name == "admin") and not (user.is_admin == true) %}
+                          <form action="{{ url_for('usuarios.bloquear_usuario', user_id=user.id) }}"
+                                method="post" class="d-inline m-0">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Bloquear</button>
+                          </form>
+                          {% endif %}
                         {% else %}
-                            <form action="{{ url_for('usuarios.desbloquear_usuario', user_id=user.id) }}" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-success">Desbloquear</button>
-                            </form>
+                          <form action="{{ url_for('usuarios.desbloquear_usuario', user_id=user.id) }}"
+                                method="post" class="d-inline m-0">
+                            <button type="submit" class="btn btn-outline-success btn-sm">Desbloquear</button>
+                          </form>
                         {% endif %}
+                      </div>
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-
-    <!-- Paginación -->
-    <div class="d-flex justify-content-between align-items-center mt-4">
+     <!-- Paginación -->
+     <div class="usuarios-paginacion">
         {% if page > 1 %}
             <a href="{{ url_for('usuarios.listar_usuarios', page=page-1,  order=request.args.get('order', 'asc'),**filtros ) }}" class="btn btn-outline-primary">« Anterior</a>
         {% else %}
             <span></span>
         {% endif %}
 
-        <span class="fw-bold">Página {{ page }} de {{ total_pages }}</span>
+        <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
 
         {% if page < total_pages %}
             <a href="{{ url_for('usuarios.listar_usuarios', page=page+1,  order=request.args.get('order', 'asc'),**filtros) }}" class="btn btn-outline-primary">Siguiente »</a>

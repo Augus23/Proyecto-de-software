@@ -77,16 +77,16 @@
         {% endfor %}
     </div>
 
-    <!-- 🔹 Paginación -->
-    <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3 mt-4">
+    <!-- 🔹 Paginación (estilo igual a historial/usuarios) -->
+    <div class="tags-paginacion">
         {% if page > 1 %}
-        <a href="{{ url_for('tags.listar_tags', page=page-1, **filtros ) }}" class="btn btn-outline-primary">« Anterior</a>
+            <a href="{{ url_for('tags.listar_tags', page=page-1, **filtros ) }}" class="btn-page">« Anterior</a>
         {% endif %}
 
-        <span>Página {{ page }} de {{ total_pages }}</span>
+        <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
 
         {% if page < total_pages %}
-        <a href="{{ url_for('tags.listar_tags', page=page+1, **filtros) }}" class="btn btn-outline-primary">Siguiente »</a>
+            <a href="{{ url_for('tags.listar_tags', page=page+1, **filtros) }}" class="btn-page">Siguiente »</a>
         {% endif %}
     </div>
 

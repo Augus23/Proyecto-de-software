@@ -424,6 +424,10 @@
     border-color: #4a90e2;
 }
 
+.sitios-paginacion .btn-page:active {
+    transform: scale(0.97);
+}
+
 .sitios-paginacion .pagina-actual {
     background: #357ab8;
     color: #fff;
@@ -445,6 +449,73 @@
         min-width: unset;
     }
     .sitios-paginacion {
+        gap: 4px;
+    }
+}
+
+/* Copiado/adaptado desde historial.css para que la paginación de usuarios luzca igual */
+
+/* Contenedor de paginación para usuarios */
+.usuarios-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 18px;
+    flex-wrap: wrap;
+}
+
+/* Botones de página */
+.usuarios-paginacion .btn-page {
+    background: #f4f7fa;
+    color: #357ab8;
+    border: 1.5px solid #e1e7ef;
+    border-radius: 5px;
+    padding: 8px 18px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background 0.18s, color 0.18s, border 0.18s;
+    cursor: pointer;
+    display: inline-block;
+}
+
+/* Hover / focus */
+.usuarios-paginacion .btn-page:hover,
+.usuarios-paginacion .btn-page:focus {
+    background: #4a90e2;
+    color: #fff;
+    border-color: #4a90e2;
+}
+
+/* Active (presionado) */
+.usuarios-paginacion .btn-page:active {
+    transform: scale(0.97);
+}
+
+/* Página actual */
+.usuarios-paginacion .pagina-actual {
+    background: #357ab8;
+    color: #fff;
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1.5px solid #357ab8;
+    min-width: 120px;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+/* Ajustes en pantallas muy pequeñas */
+@media (max-width: 500px) {
+    .usuarios-paginacion .btn-page,
+    .usuarios-paginacion .pagina-actual {
+        font-size: 0.98rem;
+        padding: 7px 8px;
+        min-width: unset;
+    }
+    .usuarios-paginacion {
         gap: 4px;
     }
 }
@@ -591,4 +662,214 @@
     transform: scale(1.05);
     background: linear-gradient(135deg, #16a34a, #15803d);
     box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+/* Paginación para tags — copia/adaptación del estilo de historial/usuarios */
+.tags-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 18px;
+    flex-wrap: wrap;
+}
+
+.tags-paginacion .btn-page {
+    background: #f4f7fa;
+    color: #357ab8;
+    border: 1.5px solid #e1e7ef;
+    border-radius: 5px;
+    padding: 8px 18px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background 0.18s, color 0.18s, border 0.18s;
+    cursor: pointer;
+    display: inline-block;
+}
+.tags-paginacion .btn-page:hover,
+.tags-paginacion .btn-page:focus {
+    background: #4a90e2;
+    color: #fff;
+    border-color: #4a90e2;
+}
+.tags-paginacion .btn-page:active {
+    transform: scale(0.97);
+}
+
+.tags-paginacion .pagina-actual {
+    background: #357ab8;
+    color: #fff;
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1.5px solid #357ab8;
+    min-width: 120px;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+/* ajustes para pantallas muy pequeñas */
+@media (max-width: 500px) {
+    .tags-paginacion .btn-page,
+    .tags-paginacion .pagina-actual {
+        font-size: 0.98rem;
+        padding: 7px 8px;
+        min-width: unset;
+    }
+    .tags-paginacion {
+        gap: 4px;
+    }
+}
+
+/* Responsive: usuarios table -> tarjetas en pantallas pequeñas */
+.usuarios-card {
+    margin-bottom: 1rem;
+}
+.usuarios-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.usuarios-tabla th, .usuarios-tabla td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+.usuarios-tabla thead th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+/* Convertir en tarjetas para pantallas pequeñas */
+@media (max-width: 720px) {
+    .usuarios-card { padding: 0 0.5rem; }
+    .usuarios-tabla,
+    .usuarios-tabla thead,
+    .usuarios-tabla tbody,
+    .usuarios-tabla th,
+    .usuarios-tabla td,
+    .usuarios-tabla tr {
+        display: block;
+        width: 100%;
+    }
+    .usuarios-tabla thead { display: none; }
+    .usuarios-tabla tr {
+        margin-bottom: 0.6rem;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 6px 16px rgba(20,24,28,0.05);
+        padding: 0.55rem;
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+    .usuarios-tabla td {
+        padding: 0.35rem 0;
+        border: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        white-space: normal;
+    }
+    .usuarios-tabla td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #556;
+        margin-right: 0.6rem;
+        flex: 0 0 42%;
+        white-space: normal;
+    }
+    .usuarios-tabla td > * {
+        flex: 1 1 auto;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    /* Ajuste de botones para que no sobrepasen: fila compacta */
+    .usuarios-tabla td [class*="btn-sm"] {
+        padding: 0.28rem 0.5rem;
+        font-size: 0.82rem;
+    }
+}
+
+/* Mejorar apariencia de los botones de acción en la tabla de usuarios (responsive) */
+@media (max-width: 720px) {
+    /* El contenedor de acciones (td "Acciones") se comporta como flex */
+    .usuarios-tabla td[data-label="Acciones"] {
+        display:block;
+        gap: 0.4rem;
+        justify-content: flex-end;
+        align-items: center;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    /* Los formularios que contienen botones no generan salto de línea extraño */
+    .usuarios-tabla td[data-label="Acciones"] form {
+        display: inline-flex;
+        margin: 0;
+    }
+
+    /* Botones más compactos y consistentes */
+    .usuarios-tabla td[data-label="Acciones"] .btn,
+    .usuarios-tabla td[data-label="Acciones"] button {
+        padding: 0.28rem 0.5rem;
+        font-size: 0.82rem;
+        line-height: 1;
+        white-space: nowrap;
+        border-radius: 6px;
+    }
+
+    /* Si el espacio es muy reducido, apilar verticalmente las acciones */
+    @media (max-width: 420px) {
+        .usuarios-tabla td[data-label="Acciones"] {
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        .usuarios-tabla td[data-label="Acciones"] form,
+        .usuarios-tabla td[data-label="Acciones"] .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        .usuarios-tabla td[data-label="Acciones"] .btn,
+        .usuarios-tabla td[data-label="Acciones"] button {
+            white-space: normal;
+        }
+    }
+}
+
+/* Pequeña mejora en desktop: botones compactos dentro de la celda para evitar desalineos */
+.usuarios-tabla td[data-label="Acciones"] .btn-sm {
+    padding: 0.32rem 0.55rem;
+    font-size: 0.88rem;
+}
+
+/* Igualar dimensiones y comportamiento de los botones en la lista de tags */
+.list-group .btn-group .btn {
+    padding: 0.32rem 0.6rem;
+    font-size: 0.92rem;
+    line-height: 1;
+    border-radius: 6px;
+    min-width: 84px;     /* ancho mínimo consistente */
+    box-sizing: border-box;
+}
+
+/* En mobile (cuando .btn-group tiene .w-100) repartir espacio entre botones */
+.list-group .btn-group.w-100 {
+    display: flex;
+    gap: 0.5rem;
+}
+.list-group .btn-group.w-100 .btn {
+    flex: 1 1 0;
+    width: auto;
+}
+
+/* mantén el aspecto outline pero evita sombras/padding diferentes */
+.list-group .btn-outline-secondary,
+.list-group .btn-outline-danger {
+    padding: 0.32rem 0.6rem;
+    font-weight: 600;
 }
