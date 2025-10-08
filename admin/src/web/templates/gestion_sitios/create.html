@@ -50,44 +50,41 @@
 
         <!-- Provincia -->
         <div class="mb-3">
-                        {% set provincias = [
-            "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
-            "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
-            "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
-            "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
+            {% set provincias = [
+                "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
+                "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
+                "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
+                "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
             ] %}
-
-            <label for="Provincia" class="form-label">Provincia</label>
-            
-            <select name="provincia" class="form-select">
-            <option value="">Todas las provincias</option>
-            {% for provincia in provincias %}
-                <option value="{{ provincia }}">
-                {{ provincia }}
-                </option>
-            {% endfor %}
+            <label for="provincia" class="form-label">Provincia</label>
+            <select id="provincia" name="provincia" class="form-select" required>
+                <option value="">Seleccionar provincia</option>
+                {% for provincia in provincias %}
+                    <option value="{{ provincia }}">{{ provincia }}</option>
+                {% endfor %}
             </select>
-        </div>
-
-        <!-- Mapa para seleccionar coordenadas -->
-        <div class="mb-3">
-            <label class="form-label">Selecciona la ubicación en el mapa</label>
-            <div id="map"></div>
-        </div>
-
-        <!-- Latitud -->
-        <div class="mb-3">
-            <label for="latitud" class="form-label">Latitud</label>
-            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required min="-90" max="90">
-            <div class="error-msg" id="error-latitud">
+            <div class="error-msg" id="error-provincia">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
         </div>
 
-        <!-- Longitud -->
+        <!-- Mapa -->
+        <div class="mb-3">
+            <label class="form-label">Selecciona la ubicación en el mapa</label>
+            <div id="map" style="height: 300px;"></div>
+        </div>
+
+        <!-- Latitud / Longitud -->
+        <div class="mb-3">
+            <label for="latitud" class="form-label">Latitud</label>
+            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required min="-90" max="90" value="-34.6083">
+            <div class="error-msg" id="error-latitud">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
         <div class="mb-3">
             <label for="longitud" class="form-label">Longitud</label>
-            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required min="-180" max="180">
+            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required min="-180" max="180" value="-58.3712">
             <div class="error-msg" id="error-longitud">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -154,8 +151,8 @@
     <span id="alert-text"></span>
 </div>
 
-<!-- Leaflet JS -->
-<!-- Los siguientes scripts se encargan del mapa y de la validación del formulario -->
+<!-- Leaflet y JS -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/mapa.js') }}"></script>
 {% endblock %}

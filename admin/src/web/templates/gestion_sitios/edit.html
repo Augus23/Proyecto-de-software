@@ -20,6 +20,11 @@
         </a>
     </div>
 
+    <!-- Mensaje central -->
+    <div id="alert-central" class="alert-central">
+        <span id="alert-text"></span>
+    </div>
+
     <form id="form-sitio" action="{{ url_for('gestion_sitios.edit_confirm', id=sitio.id) }}" method="POST" novalidate>
         <!-- Nombre -->
         <div class="mb-3">
@@ -59,26 +64,29 @@
 
         <!-- Provincia -->
         <div class="mb-3">
-                        {% set provincias = [
+            {% set provincias = [
             "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
             "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
             "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
             "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
             ] %}
 
-            <label for="Provincia" class="form-label">Provincia</label>
+            <label for="provincia" class="form-label">Provincia</label>
             
-            <select name="provincia" class="form-select">
-            <option value="">Todas las provincias</option>
-            {% for provincia in provincias %}
-                <option value="{{ provincia }}" {% if sitio.provincia == provincia %}selected{% endif %}>
-                    {{ provincia }}
-                </option>
-            {% endfor %}
+            <select id="provincia" name="provincia" class="form-select">
+                <option value="">Todas las provincias</option>
+                {% for provincia in provincias %}
+                    <option value="{{ provincia }}" {% if sitio.provincia == provincia %}selected{% endif %}>
+                        {{ provincia }}
+                    </option>
+                {% endfor %}
             </select>
+            <div class="error-msg" id="error-provincia">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
         </div>
 
-                <!-- Mapa para seleccionar coordenadas -->
+        <!-- Mapa para seleccionar coordenadas -->
         <div class="mb-3">
             <label class="form-label">Ubicación en el mapa</label>
             <div id="map" style="height: 350px; border-radius: 8px; margin-top: 8px;"></div>
@@ -159,6 +167,8 @@
         <button type="submit" class="btn btn-primary">Guardar cambios</button>
     </form>
 </div>
+
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/mapa.js') }}"></script>
 {% endblock %}
