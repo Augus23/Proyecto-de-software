@@ -19,7 +19,6 @@ def toggle_flag(flag_id):
     flag = board.get_flag_by_id(flag_id)
 
     new_value = True if request.form.get("value_switch") == "1" else False
-
     message = (request.form.get("message") or "").strip()
 
     # Si se intenta activar, el mensaje es obligatorio
@@ -27,10 +26,14 @@ def toggle_flag(flag_id):
         flash('Debe ingresar un mensaje antes de activar el modo de mantenimiento.', 'error')
         return redirect(url_for('flags.flags_index'))
 
-    # Persistir cambios (si corresponde)
+    # Si se intenta guardar un mensaje sin activar el modo y antes también estaba inactivo
+    if not new_value and not flag.value and message:
+        flash('No puede ingresar un mensaje si no está activando el modo de mantenimiento.', 'error')
+        return redirect(url_for('flags.flags_index'))
+    # Persistir cambios
     flag.value = new_value
     flag.updated_by_id = session.get("user_id")
-    flag.message = message if new_value else ""
+    flag.message = message if new_value else ""  # lo limpia al desactivar
     board.update_flag(flag)
 
     flash('Flag actualizado correctamente.', 'success')
