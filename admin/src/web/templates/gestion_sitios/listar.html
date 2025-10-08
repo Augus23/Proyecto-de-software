@@ -11,11 +11,11 @@
 
 <!-- Filtros -->
 {% include "gestion_sitios/partials/_filtros_sitios.html" %}
-
 <div class="sitios-crear-container">
     <a href="{{ url_for('gestion_sitios.create') }}" class="btn-crear">Crear sitio histórico</a>
-    
+    {% if has_permission('site_export') %}
     <a href="{{ url_for('gestion_sitios.exportar_csv', **request.args) }}" class="btn-crear btn-exportar">Exportar CSV</a>
+    {% endif %}
 </div>
 
 {% if total_pages > 0 %}

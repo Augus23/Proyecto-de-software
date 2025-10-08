@@ -3,6 +3,9 @@ from src.core.database import db
 from src.core.auth.user import User
 from src.core.auth.rol import Role
 from src.core.auth.rol_perm import RolePermission
+from src.core import auth
+from flask import session
+
 
 def list_users(order, limit, offset, **kwargs):
     order_fn = User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
@@ -65,3 +68,10 @@ def permission(rol_id, permiso_code: str) -> bool:
     ).exists()
     return db.session.query(subq).scalar()
 
+def has_permission_code(permiso_code):
+    user = auth.get_user_by_id(session.get("user_id"))
+    if not user:
+        return False
+    if getattr(user, "is_admin", False):
+        return True
+    return auth.permission(user.role_id, permiso_code)
