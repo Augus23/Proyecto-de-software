@@ -15,8 +15,9 @@
     <nav class="navbar bg-body-tertiary">
         <div class="container-fluid">
             <a class="navbar-brand" href="{{ url_for('home') }}">
-                <img src="/docs/5.3/assets/brand/bootstrap-logo.svg" alt="Logo" width="30" height="24"
-                    class="d-inline-block align-text-top">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" 
+                     alt="Logo"
+                    class="logo-img d-inline-block align-text-top">
             </a>
 
             <!-- botón hamburguesa solo en pantallas pequeñas -->

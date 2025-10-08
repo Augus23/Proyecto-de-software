@@ -7,9 +7,14 @@ from src.core import auth
 from flask import session
 
 
-def list_users(order, limit, offset, **kwargs):
+def list_users(order=None, limit=None, offset=None, **kwargs):
     order_fn = User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
-    return db.session.query(User).filter_by(**kwargs).order_by(order_fn).limit(limit).offset(offset).all()
+    query =  db.session.query(User).filter_by(**kwargs).order_by(order_fn)
+    if limit:
+        query = query.limit(limit)
+    if offset:
+        query = query.offset(offset)
+    return query.all()
 
 def count_users_filtrados(**kwargs):
     return db.session.query(User).filter_by(**kwargs).count()
@@ -69,9 +74,9 @@ def permission(rol_id, permiso_code: str) -> bool:
     return db.session.query(subq).scalar()
 
 def has_permission_code(permiso_code):
-    user = auth.get_user_by_id(session.get("user_id"))
+    user = get_user_by_id(session.get("user_id"))
     if not user:
         return False
     if getattr(user, "is_admin", False):
         return True
-    return auth.permission(user.role_id, permiso_code)
+    return permission(user.role_id, permiso_code)

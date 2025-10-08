@@ -284,4 +284,29 @@ a:focus, button:focus {
     text-overflow: unset;
 }
 
+
 /* End of additions */
+
+/* Logo image in navbar */
+.logo-img {
+    height: 80px;             
+    width: auto;              
+    max-height: 10vh;         
+    transition: transform 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    .logo-img {
+        height: 60px;          
+    }
+}
+
+@media (max-width: 480px) {
+    .logo-img {
+        height: 50px;          
+    }
+}
+
+.logo-img:hover {
+    transform: scale(1.05);    
+}
