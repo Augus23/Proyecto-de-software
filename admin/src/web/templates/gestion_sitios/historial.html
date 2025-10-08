@@ -13,7 +13,7 @@
     ← Volver a la edición del sitio
 </a>
 
-<form method="get" class="historial-filtros">
+<form method="get" id="historial-filtros" class="historial-filtros">
     <div>
         <label for="usuario_id">Usuario:</label>
         <select name="usuario_id" id="usuario_id">
@@ -107,5 +107,5 @@
     {% endif %}
 </div>
 {% endif %}
-<script src="{{ url_for('static', filename='archivos_js/sitios/validate_sitios.js') }}"></script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/validate_dates_historial.js') }}"></script>
 {% endblock %}
