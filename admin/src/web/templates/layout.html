@@ -12,12 +12,20 @@
 
 <body>
     <nav class="navbar bg-body-tertiary">
+        <div class="container-fluid">
             <a class="navbar-brand" href="{{ url_for('home') }}">
                 <img src="/docs/5.3/assets/brand/bootstrap-logo.svg" alt="Logo" width="30" height="24"
                     class="d-inline-block align-text-top">
             </a>
+
+            <!-- botón hamburguesa solo en pantallas pequeñas -->
+            <button class="btn btn-outline-secondary d-md-none me-2" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Abrir menú">
+                ☰
+            </button>
+
             {% if is_authenticated(session) %}
-            <div class="dropdown">
+            <div class="dropdown ms-auto d-none d-md-block">
                 <a class="btn btn-secondary dropdown-toggle" role="button" data-bs-toggle="dropdown"
                     aria-expanded="false">
                     Mi cuenta
@@ -29,6 +37,8 @@
                     <li><a class="dropdown-item" href="{{ url_for('login.logout') }}">Cerrar sesión</a></li>
                 </ul>
             </div>
+
+            <!-- en móvil mostrar el botón de cuenta dentro del offcanvas, por eso ocultamos aquí -->
             {% else %}
             <div class="d-flex ms-auto">
                 <a href="{{ url_for('login.formulario') }}" class="btn btn-secondary">Iniciar sesión</a>
@@ -37,11 +47,49 @@
         </div>
     </nav>
 
+    <!-- Offcanvas para el menú en móviles -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
+      <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="mobileMenuLabel">Menú</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+      </div>
+      <div class="offcanvas-body p-0">
+        <div class="list-group list-group-flush">
+            <a href="{{ url_for('gestion_sitios.listar_sitios') }}"
+                class="list-group-item list-group-item-action list-group-item-primary">Gestión de sitios históricos</a>
+            <a href="{{ url_for('validacion_propuestas') }}"
+                class="list-group-item list-group-item-action list-group-item-primary">Validación de propuestas</a>
+            <a href="{{ url_for('moderacion_resenas') }}"
+                class="list-group-item list-group-item-action list-group-item-primary">Moderación de reseñas</a>
+            {% if has_permission('user_index') %}
+            <a href="{{ url_for('usuarios.listar_usuarios') }}"
+                class="list-group-item list-group-item-action list-group-item-primary">Gestión de usuarios</a>
+            {% endif %}
+            <a href="{{ url_for('tags.listar_tags') }}"
+                class="list-group-item list-group-item-action list-group-item-primary">Gestión de tags</a>
+            {% if has_permission('admin') %}
+            <a href="{{ url_for('flags.flags_index') }}"
+                class="list-group-item list-group-item-action list-group-item-primary">Feature Flags</a>
+            {% endif %}
+
+            <!-- si el usuario está autenticado añadimos links de cuenta dentro del offcanvas -->
+            {% if is_authenticated(session) %}
+            <div class="border-top mt-2"></div>
+            <a href="{{ url_for('perfil.mostrar_perfil') }}" class="list-group-item list-group-item-action">Ver perfil</a>
+            <a href="{{ url_for('login.logout') }}" class="list-group-item list-group-item-action">Cerrar sesión</a>
+            {% else %}
+            <a href="{{ url_for('login.formulario') }}" class="list-group-item list-group-item-action">Iniciar sesión</a>
+            {% endif %}
+        </div>
+      </div>
+    </div>
+
     <main class="main-layout">
         <div class="container-fluid">
             <div class="row">
                 {% if is_authenticated(session) %}
-                <aside class="col-12 col-md-3 col-lg-2 bg-light vh-100 p-3">
+                <!-- aside visible solo en md+ -->
+                <aside class="d-none d-md-block col-md-3 col-lg-2 bg-light vh-100 p-3">
                     <div class="list-group">
                         <a href="{{ url_for('gestion_sitios.listar_sitios') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Gestión de sitios
@@ -52,7 +100,7 @@
                         <a href="{{ url_for('moderacion_resenas') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Moderación de
                             reseñas</a>
-                        {% if has_permission( 'user_index') %}
+                        {% if has_permission('user_index') %}
                         <a href="{{ url_for('usuarios.listar_usuarios') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Gestión
                             de usuarios</a>
@@ -66,7 +114,7 @@
                         {% endif %}
                     </div>
                 </aside>
-                                {% set section_class = "col-12 col-md-9 col-lg-10 content p-4" %}
+                {% set section_class = "col-12 col-md-9 col-lg-10 content p-4" %}
                     {% else %}
                         {% set section_class = "col-12 content p-4" %}
                     {% endif %}

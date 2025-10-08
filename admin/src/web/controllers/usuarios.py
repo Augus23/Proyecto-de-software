@@ -1,7 +1,9 @@
+import math
 from flask import Blueprint, render_template, session, request, redirect, url_for, flash
 from src.core import auth
 from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
+from src.web.config import PER_PAGE
 import re
 
 bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
@@ -11,11 +13,28 @@ bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 @has_permission(permiso_code='user_index')
 def listar_usuarios():
     filtros = request.args.to_dict()
+    page = filtros.pop('page', 1) 
+    page = int(page)
+    offset = (page - 1) * PER_PAGE
+
     order = filtros.pop('order', 'asc')
     filtros = {k: v for k, v in filtros.items() if v != ''}
-    usuarios = auth.list_users(order, **filtros)
+    usuarios = auth.list_users(order, limit=PER_PAGE, 
+        offset=offset, **filtros)
     roles = auth.list_roles()
-    return render_template('/usuarios/usuarios.html', usuarios=usuarios, roles=roles)
+
+    total = auth.count_users_filtrados(**filtros)
+    total_pages = math.ceil(total / PER_PAGE)
+
+    return render_template(
+        '/usuarios/usuarios.html', 
+        usuarios=usuarios, 
+        roles=roles,
+        page=page,
+        total_pages=total_pages,
+        total=total,
+        filtros=filtros
+        )
 
 @bp.get('/crear')
 @login_required

@@ -7,9 +7,12 @@ from src.core import auth
 from flask import session
 
 
-def list_users(order='asc', **kwargs):
+def list_users(order, limit, offset, **kwargs):
     order_fn = User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
-    return db.session.query(User).filter_by(**kwargs).order_by(order_fn).all()
+    return db.session.query(User).filter_by(**kwargs).order_by(order_fn).limit(limit).offset(offset).all()
+
+def count_users_filtrados(**kwargs):
+    return db.session.query(User).filter_by(**kwargs).count()
     
 def create_user(**kwargs):
     user = User(**kwargs)

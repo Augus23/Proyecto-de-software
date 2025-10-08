@@ -18,11 +18,13 @@
     {% endif %}
 </div>
 
+{% if total_pages > 0 %}
 <!-- Tabla de sitios -->
 {% include "gestion_sitios/partials/_tabla_sitios.html" %}
 
 <!-- Paginación -->
 {% include "gestion_sitios/partials/_paginacion.html" %}
+{% endif %}
 
 <!-- Resultados -->
 {% include "gestion_sitios/partials/_resultados.html" %}

@@ -26,6 +26,7 @@ class Sitio(Base):
     categoria: Mapped[str] = mapped_column(nullable=False)
     fecha_registro: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     visible: Mapped[bool] = mapped_column(default=False)
+    eliminado: Mapped[bool] = mapped_column(default=False)
     
     # Relación hacia la tabla intermedia
     sitio_tags = relationship("SitioTag", back_populates="sitio", cascade="all, delete-orphan")

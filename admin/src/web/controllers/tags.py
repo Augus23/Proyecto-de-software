@@ -1,7 +1,9 @@
+import math
 from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
 from src.core import board
 from src.web.handlers.auth import login_required
 from src.web.handlers.auth import has_permission
+from src.web.config import PER_PAGE
     
 bp = Blueprint('tags', __name__, url_prefix='/tags')
 
@@ -11,14 +13,29 @@ bp = Blueprint('tags', __name__, url_prefix='/tags')
 @has_permission(permiso_code='tag_index')
 def listar_tags():
     filtros = request.args.to_dict()
+    page = filtros.pop('page', 1) 
+    page = int(page)
+    offset = (page - 1) * PER_PAGE
+    
 
     sort_by = filtros.pop('sort_by', 'nombre')
     order = filtros.pop('order', 'asc')
 
     filtros = {k: v for k, v in filtros.items() if v != ''}
+    tags = board.list_tags(limit=PER_PAGE, offset=offset, sort_by=sort_by, order=order, **filtros)
 
-    tags = board.list_tags(sort_by, order, **filtros)
-    return render_template('tags/index.html', tags=tags)
+    nombre = filtros.get('nombre')
+    total = board.count_tags_filtrados(nombre) if nombre else board.count_tags_filtrados()  # Sin filtro, cuenta todos
+    total_pages = math.ceil(total / PER_PAGE)
+
+    return render_template(
+        'tags/index.html', 
+        tags=tags, 
+        page=page,
+        total_pages=total_pages,
+        total=total,
+        filtros=filtros
+    )
 
 
 @bp.get('/crear')
@@ -83,12 +100,13 @@ def editar_post(tag_id):
 @has_permission(permiso_code='tag_destroy')
 def eliminar(tag_id):
     tag = board.get_tag_by_id(tag_id)
-    # Si el tag está asociado a al menos un sitio, no se elimina
-    if tag.sitios:
-        flash('No se puede eliminar un tag asociado a sitios.', 'error')
+    # Verifica si el tag está asociado a algún sitio NO eliminado
+    sitios_activos = [s for s in tag.sitios if not getattr(s, "eliminado", False)]
+    if sitios_activos:
+        flash('No se puede eliminar un tag asociado a sitios activos.', 'error')
         return redirect(url_for('tags.listar_tags'))
 
-    # Si no tiene asociaciones, se puede eliminar
+    # Si no tiene asociaciones activas, se puede eliminar
     board.delete_tag(tag)
     flash('Tag eliminado exitosamente.', 'success')
     return redirect(url_for('tags.listar_tags'))
