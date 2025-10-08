@@ -70,7 +70,7 @@
     border-bottom: none;
 }
 
-/* Paginación (copiado de sitios-paginacion y renombrado) */
+/* Paginación (copiado de sitios-paginacion y renombrado) 
 .historial-paginacion {
     display: flex;
     justify-content: center;
@@ -94,6 +94,86 @@
 .historial-paginacion .pagina-actual {
     font-weight: 500;
     color: #007bff;
+}*/
+
+/* Paginación sitios */
+.historial-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 18px 0;
+    flex-wrap: wrap;
 }
 
-/* Enlace a users.css */
+.historial-paginacion .btn-page {
+    background: #f4f7fa;
+    color: #357ab8;
+    border: 1.5px solid #e1e7ef;
+    border-radius: 5px;
+    padding: 8px 18px;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background 0.18s, color 0.18s, border 0.18s;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.historial-paginacion .btn-page:hover,
+.historial-paginacion .btn-page:focus {
+    background: #4a90e2;
+    color: #fff;
+    border-color: #4a90e2;
+}
+
+.historial-paginacion .pagina-actual {
+    background: #357ab8;
+    color: #fff;
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1.5px solid #357ab8;
+    min-width: 120px;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 500px) {
+    .historial-paginacion .btn-page,
+    .historial-paginacion .pagina-actual {
+        font-size: 0.98rem;
+        padding: 7px 8px;
+        min-width: unset;
+    }
+    .historial-paginacion {
+        gap: 4px;
+    }
+}
+
+.resultados {
+    background: #f4f7fa;
+    border: 1.5px solid #e1e7ef;
+    border-radius: 7px;
+    padding: 14px 22px;
+    margin: 18px auto 0 auto;
+    max-width: 600px;
+    font-size: 1.08rem;
+    color: #2a3b4d;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(74,144,226,0.04);
+}
+
+.resultados p {
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+@media (max-width: 700px) {
+    .resultados {
+        padding: 10px 6vw;
+        font-size: 1rem;
+    }
+}

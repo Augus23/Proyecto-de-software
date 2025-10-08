@@ -73,19 +73,25 @@
         {% endfor %}
         {% if historial|length == 0 %}
         <tr>
-            <td colspan="4">No hay registros para los filtros seleccionados.</td>
+            <td colspan="4">No hay registros disponibles.</td>
         </tr>
         {% endif %}
     </tbody>
 </table>
 
+{% if total_pages > 0 %}
 <div class="historial-paginacion">
     {% if page > 1 %}
-        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page-1, **filtros) }}" class="btn-page">« Anterior</a>
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page-1, **filtros) }}" class="btn btn-page">« Anterior</a>
     {% endif %}
+
+
     <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
+
     {% if page < total_pages %}
-        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page+1, **filtros) }}" class="btn-page">Siguiente »</a>
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
     {% endif %}
 </div>
+{% endif %}
+
 {% endblock %}
