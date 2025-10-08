@@ -62,13 +62,13 @@
 
 <div class="sitios-paginacion">
     {% if page > 1 %}
-        <a href="{{ url_for('tags.listar_tags', page=page-1, **filtros ) }}" class="btn btn-page">« Anterior</a>
+        <a href="{{ url_for('tags.listar_tags', page=page-1, order=request.args.get('order', 'asc'), **filtros ) }}" class="btn btn-page">« Anterior</a>
     {% endif %}
 
     <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
 
     {% if page < total_pages %}
-        <a href="{{ url_for('tags.listar_tags', page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
+        <a href="{{ url_for('tags.listar_tags', page=page+1, order=request.args.get('order', 'asc'), **filtros) }}" class="btn btn-page">Siguiente »</a>
     {% endif %}
 </div>
 {% else %}

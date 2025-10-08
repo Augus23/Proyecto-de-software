@@ -117,30 +117,33 @@ def create_tag(**kwargs):
     return tag
 
 def list_tags(limit=None, offset=None, sort_by="nombre", order="asc", **kwargs):
-    # Determinar columna de ordenamiento
+    query = db.session.query(Tag)
+
+    # 🔍 Filtro case-insensitive por nombre (u otros campos)
+    for campo, valor in kwargs.items():
+        if hasattr(Tag, campo) and valor.strip() != "":
+            query = query.filter(func.lower(getattr(Tag, campo)).like(f"%{valor.lower()}%"))
+
+    # 🔸 Determinar columna de ordenamiento
     if sort_by == "fecha_creacion":
         column = Tag.fecha_creacion
     else:
         column = Tag.nombre
 
-    # Dirección de ordenamiento
-    order_func = column.asc() if order == "asc" else column.desc()
+    # 🔸 Aplicar orden (ascendente o descendente)
+    if order == "desc":
+        query = query.order_by(column.desc())
+    else:
+        query = query.order_by(column.asc())
 
-    # Construir query
-    query = db.session.query(Tag)
-
-    query = query.order_by(Tag.id)  # Orden por defecto para consistencia
-    # Aplicar filtros case-insensitive
-    for campo, valor in kwargs.items():
-        if hasattr(Tag, campo) and valor.strip() != "":
-            query = query.filter(func.lower(getattr(Tag, campo)).like(f"%{valor.lower()}%"))
-
+    # 🔸 Paginación
     if limit:
         query = query.limit(limit)
     if offset:
         query = query.offset(offset)
 
-    return query
+    # ✅ Importante: ejecutar la query
+    return query.all()
 
 
 def get_tag_by_id(id):
