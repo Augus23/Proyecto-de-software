@@ -94,7 +94,7 @@ form.addEventListener('submit', function(e){
     if(hayErrores){
         alertText.innerText = "Algunos campos tienen errores. Por favor revisa los campos en rojo.";
         alertCentral.style.display = 'block';
-        setTimeout(() => { alertCentral.style.display = 'none'; }, 3000);
+        setTimeout(() => { alertCentral.style.display = 'none'; }, 1500);
         e.preventDefault();
     }
 });
