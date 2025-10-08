@@ -31,8 +31,9 @@
     </select>
     <button type="submit">Filtrar</button>
 </form>
-
-<a href="{{ url_for('usuarios.crear_usuario_form') }}" class="btn-crear">Crear Nuevo Usuario</a>
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('usuarios.crear_usuario_form') }}" class="btn-crear">Crear Nuevo Usuario</a>
+    </div>
 
 {% if total_pages > 0 %}
 <!-- Tabla -->
