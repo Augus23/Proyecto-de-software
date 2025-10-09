@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% block title %}Editar Tag{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-6">
+            <h1 class="h4 mb-3">Editar tag</h1>
+
+            <form action="{{ url_for('tags.editar_post', tag_id=tag.id) }}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="nombre" class="form-label">Nombre</label>
+                    <input id="nombre" name="nombre" type="text" class="form-control" required
+                        value="{{ tag.nombre if tag.nombre is defined else tag.name }}" maxlength="100" autofocus />
+                </div>
+
+                <!-- campo oculto que será enviado como 'slug' -->
+                <input type="hidden" id="slug" name="slug" value="{{ tag.slug if tag.slug is defined else '' }}">
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a href="{{ url_for('tags.listar_tags') }}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+<script>
+    // Genera un slug a partir del nombre: minúsculas, trim, reemplaza espacios por '_' y elimina caracteres inválidos
+    (function () {
+        const nombre = document.getElementById('nombre');
+        const hidden = document.getElementById('slug');
+
+        function makeSlug(text) {
+            return text
+                .toString()
+                .normalize('NFKD')               // normalizar acentos
+                .replace(/[\u0300-\u036f]/g, '') // quitar diacríticos
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9\s_]/g, '')    // quitar caracteres no permitidos (permito underscore)
+                .replace(/\s+/g, '_')            // espacios -> guiones bajos
+                .replace(/_+/g, '_');            // colapsar múltiples guiones bajos
+        }
+
+        // Actualiza el campo oculto slug en cada input sin mostrar preview
+        nombre.addEventListener('input', function (e) {
+            const s = makeSlug(e.target.value || '');
+            hidden.value = s;
+        });
+
+        // Al cargar la página, asegurar que el hidden tenga el slug correcto si ya hay nombre o slug
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!hidden.value && nombre.value) {
+                hidden.value = makeSlug(nombre.value);
+            } else if (hidden.value && !nombre.value) {
+                // opcional: sincronizar nombre con slug (no obligatorio)
+                // nombre.value = hidden.value.replace(/_/g, ' ');
+            }
+        });
+    })();
+</script>
+{% endblock %}

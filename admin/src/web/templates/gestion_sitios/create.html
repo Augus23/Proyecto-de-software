@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block title %}Crear Sitio{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='sitios_css/form.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Registrar nuevo Sitio Histórico</h2>
+
+    <form id="form-sitio" action="{{ url_for('gestion_sitios.store') }}" method="POST" novalidate>
+        <!-- Nombre -->
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input type="text" id="nombre" name="nombre" class="form-control" required minlength="3" maxlength="100">
+            <div class="error-msg" id="error-nombre">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Descripción breve -->
+        <div class="mb-3">
+            <label for="descripcion_breve" class="form-label">Descripción breve</label>
+            <input type="text" id="descripcion_breve" name="descripcion_breve" class="form-control" required minlength="5" maxlength="255">
+            <div class="error-msg" id="error-descripcion_breve">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Descripción completa -->
+        <div class="mb-3">
+            <label for="descripcion_completa" class="form-label">Descripción completa</label>
+            <textarea id="descripcion_completa" name="descripcion_completa" class="form-control" rows="4" required minlength="10"></textarea>
+            <div class="error-msg" id="error-descripcion_completa">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Ciudad -->
+        <div class="mb-3">
+            <label for="ciudad" class="form-label">Ciudad</label>
+            <input type="text" id="ciudad" name="ciudad" class="form-control" required maxlength="100">
+            <div class="error-msg" id="error-ciudad">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Provincia -->
+        <div class="mb-3">
+            {% set provincias = [
+                "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
+                "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
+                "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
+                "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
+            ] %}
+            <label for="provincia" class="form-label">Provincia</label>
+            <select id="provincia" name="provincia" class="form-select" required>
+                <option value="">Seleccionar provincia</option>
+                {% for provincia in provincias %}
+                    <option value="{{ provincia }}">{{ provincia }}</option>
+                {% endfor %}
+            </select>
+            <div class="error-msg" id="error-provincia">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Mapa -->
+        <div class="mb-3">
+            <label class="form-label">Selecciona la ubicación en el mapa</label>
+            <div id="map" style="height: 300px;"></div>
+        </div>
+
+        <!-- Latitud / Longitud -->
+        <div class="mb-3">
+            <label for="latitud" class="form-label">Latitud</label>
+            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required min="-90" max="90" value="-34.6083">
+            <div class="error-msg" id="error-latitud">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="longitud" class="form-label">Longitud</label>
+            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required min="-180" max="180" value="-58.3712">
+            <div class="error-msg" id="error-longitud">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Estado de conservación -->
+        <div class="mb-3">
+            <label for="estado_conservacion" class="form-label">Estado de conservación</label>
+            <select id="estado_conservacion" name="estado_conservacion" class="form-select" required>
+                <option value="">Seleccionar estado</option>
+                <option value="Bueno">Bueno</option>
+                <option value="Regular">Regular</option>
+                <option value="Malo">Malo</option>
+            </select>
+            <div class="error-msg" id="error-estado_conservacion">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Año de inauguración -->
+        <div class="mb-3">
+            <label for="anio_inauguracion" class="form-label">Año de inauguración</label>
+            <input type="number" id="anio_inauguracion" name="anio_inauguracion" class="form-control" required min="1000" max="2100">
+            <div class="error-msg" id="error-anio_inauguracion">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Categoría -->
+        <div class="mb-3">
+            <label for="categoria" class="form-label">Categoría</label>
+            <input type="text" id="categoria" name="categoria" class="form-control" required minlength="3" maxlength="100">
+            <div class="error-msg" id="error-categoria">
+                <span class="error-icon">⚠️</span><span class="error-text"></span>
+            </div>
+        </div>
+
+        <!-- Visible -->
+        <div class="mb-3 form-check">
+            <input type="checkbox" id="visible" name="visible" class="form-check-input">
+            <label for="visible" class="form-check-label">¿Visible públicamente?</label>
+        </div>
+
+        <!-- Tags -->
+        <div class="mb-3">
+            <label class="form-label">Tags</label>
+            <div>
+                {% for tag in tags %}
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="tag_{{ tag.id }}" name="tags" value="{{ tag.id }}">
+                        <label class="form-check-label" for="tag_{{ tag.id }}">{{ tag.nombre }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+            <small class="form-text text-muted">Selecciona uno o más tags.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Crear sitio</button>
+    </form>
+</div>
+
+<!-- Mensaje central -->
+<div id="alert-central" class="alert-central">
+    <span id="alert-text"></span>
+</div>
+
+<!-- Leaflet y JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
+<script src="{{ url_for('static', filename='archivos_js/sitios/mapa.js') }}"></script>
+{% endblock %}

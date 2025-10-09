@@ -1,0 +1,136 @@
+{% extends "layout.html" %}
+
+{% block title %}Listado de Usuarios{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='users.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2 class="mb-4 text-center">Listado de Usuarios</h2>
+
+    <!-- Filtros -->
+    <form method="get" class="row g-3 align-items-end mb-4">
+        <div class="col-sm-6 col-md-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="text" id="email" name="email" class="form-control" placeholder="Buscar por email" value="{{ request.args.get('email','') }}">
+        </div>
+
+        <div class="col-sm-6 col-md-2">
+            <label for="active" class="form-label">Estado</label>
+            <select id="active" name="active" class="form-select">
+                <option value="">-- Estado --</option>
+                <option value="true" {% if request.args.get('active') == 'true' %}selected{% endif %}>Activo</option>
+                <option value="false" {% if request.args.get('active') == 'false' %}selected{% endif %}>Bloqueado</option>
+            </select>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <label for="role_id" class="form-label">Rol</label>
+            <select id="role_id" name="role_id" class="form-select">
+                <option value="">-- Rol --</option>
+                {% for role in roles %}
+                <option value="{{ role.id }}" {% if request.args.get('role_id') == role.id|string %}selected{% endif %}>
+                    {{ role.name|capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-sm-6 col-md-2">
+            <label for="order" class="form-label">Orden</label>
+            <select id="order" name="order" class="form-select">
+                <option value="asc" {% if request.args.get('order','asc') == 'asc' %}selected{% endif %}>Ascendente</option>
+                <option value="desc" {% if request.args.get('order') == 'desc' %}selected{% endif %}>Descendente</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        </div>
+    </form>
+
+    <div class="text-center mb-4">
+        <a href="{{ url_for('usuarios.crear_usuario_form') }}" class="btn btn-success">Crear Nuevo Usuario</a>
+    </div>
+
+    {% if total_pages > 0 %}
+    <!-- Tabla responsive -->
+    <div class="usuarios-card">
+        <table class="usuarios-tabla">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Activo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in usuarios %}
+                <tr>
+                    <td data-label="Nombre">{{ user.name }}</td>
+                    <td data-label="Apellido">{{ user.surname }}</td>
+                    <td data-label="Email">{{ user.email }}</td>
+                    <td data-label="Rol">{{ user.role.name|capitalize }}</td>
+                    <td data-label="Activo">{{ 'Sí' if user.active else 'No' }}</td>
+                    <td data-label="Acciones" class="acciones-cell">
+                      <div class="d-flex flex-wrap justify-content-end align-items-center gap-2">
+                        <a href="{{ url_for('usuarios.editar', user_id=user.id) }}"
+                           class="btn btn-warning btn-sm">Editar</a>
+
+                        <form action="{{ url_for('usuarios.eliminar', user_id=user.id) }}"
+                              method="post" class="d-inline m-0">
+                          <button type="submit" class="btn btn-danger btn-sm"
+                                  onclick="return confirm('¿Seguro que quieres eliminar este usuario?')">
+                            Eliminar
+                          </button>
+                        </form>
+
+                        {% if user.active %}
+                          {% if not (user.role.name == "admin") and not (user.is_admin == true) %}
+                          <form action="{{ url_for('usuarios.bloquear_usuario', user_id=user.id) }}"
+                                method="post" class="d-inline m-0">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Bloquear</button>
+                          </form>
+                          {% endif %}
+                        {% else %}
+                          <form action="{{ url_for('usuarios.desbloquear_usuario', user_id=user.id) }}"
+                                method="post" class="d-inline m-0">
+                            <button type="submit" class="btn btn-outline-success btn-sm">Desbloquear</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+     <!-- Paginación -->
+     <div class="usuarios-paginacion">
+        {% if page > 1 %}
+            <a href="{{ url_for('usuarios.listar_usuarios', page=page-1,  order=request.args.get('order', 'asc'),**filtros ) }}" class="btn btn-outline-primary">« Anterior</a>
+        {% else %}
+            <span></span>
+        {% endif %}
+
+        <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
+
+        {% if page < total_pages %}
+            <a href="{{ url_for('usuarios.listar_usuarios', page=page+1,  order=request.args.get('order', 'asc'),**filtros) }}" class="btn btn-outline-primary">Siguiente »</a>
+        {% else %}
+            <span></span>
+        {% endif %}
+    </div>
+
+    {% else %}
+    <div class="alert alert-info text-center mt-4">
+        No se encontraron resultados para los filtros seleccionados.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

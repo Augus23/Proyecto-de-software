@@ -1,0 +1,127 @@
+from src.core import auth 
+from src.core import board
+from datetime import datetime, timezone
+
+def run():
+    # Flags
+    flag_admin = board.create_flag(
+            code="admin_maintenance_mode",
+            name="Modo mantenimiento de administración",
+            description="Deshabilita el sitio de administración excepto login. System Admins pueden entrar. Muestra mensaje en el login.",
+            value=False,
+            message=None
+        )
+    flag_portal = board.create_flag(
+            code="portal_maintenance_mode",
+            name="Modo mantenimiento de portal web",
+            description="Pone el portal público en mantenimiento. Muestra un mensaje distinto al de administración.",
+            value=False,
+            message=None
+        )
+    flag_reviews = board.create_flag(
+            code="reviews_enabled",
+            name="Reseñas habilitadas",
+            description="Permite la creación y visualización de reseñas en el portal.",
+            value=True,
+            message=None
+        )
+    # Crear permiso
+    user_index = auth.create_permiso("user_index") #ver listado
+    user_new = auth.create_permiso("user_new")
+    user_update = auth.create_permiso("user_update")
+    user_destroy = auth.create_permiso("user_destroy")
+    site_index = auth.create_permiso("site_index")
+    site_new = auth.create_permiso("site_new")
+    site_update = auth.create_permiso("site_update")
+    site_destroy = auth.create_permiso("site_destroy")
+    site_history_view = auth.create_permiso("site_history_view")
+    site_export = auth.create_permiso("site_export")
+
+    tag_index = auth.create_permiso("tag_index")
+    tag_new = auth.create_permiso("tag_new")
+    tag_update = auth.create_permiso("tag_update")
+    tag_destroy = auth.create_permiso("tag_destroy")
+    # Crear roles base
+    public_role = auth.create_rol("public")
+    editor_role = auth.create_rol("editor")
+    admin_role = auth.create_rol("admin")
+    # Asignar permisos a roles
+    # Rol public: permisos básicos
+    auth.asignar_permiso_a_rol(admin_role, user_index)
+    auth.asignar_permiso_a_rol(admin_role, user_destroy)
+    auth.asignar_permiso_a_rol(admin_role, user_update)
+    auth.asignar_permiso_a_rol(admin_role, user_new)
+    auth.asignar_permiso_a_rol(editor_role, site_index)
+    auth.asignar_permiso_a_rol(editor_role, site_new)
+    auth.asignar_permiso_a_rol(editor_role, site_update)
+    auth.asignar_permiso_a_rol(editor_role, site_history_view)
+    auth.asignar_permiso_a_rol(admin_role, site_index)
+    auth.asignar_permiso_a_rol(admin_role, site_new)
+    auth.asignar_permiso_a_rol(admin_role, site_update)
+    auth.asignar_permiso_a_rol(admin_role, site_destroy)
+    auth.asignar_permiso_a_rol(admin_role, site_history_view)
+    auth.asignar_permiso_a_rol(admin_role, site_export)
+    auth.asignar_permiso_a_rol(editor_role, tag_index)
+    auth.asignar_permiso_a_rol(editor_role, tag_new)
+    auth.asignar_permiso_a_rol(editor_role, tag_update)
+    auth.asignar_permiso_a_rol(editor_role, tag_destroy)
+    auth.asignar_permiso_a_rol(admin_role, tag_index)
+    auth.asignar_permiso_a_rol(admin_role, tag_new)
+    auth.asignar_permiso_a_rol(admin_role, tag_update)
+    auth.asignar_permiso_a_rol(admin_role, tag_destroy)
+    # Crea usuarios, usando role_id
+    user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123", role_id=public_role.id)
+    user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role_id=editor_role.id)
+    user3 = auth.create_user(surname="Moe", name="Jim", email="example3@a.com", password="123", role_id=admin_role.id)
+    user4 = auth.create_user(surname="Smith", name="Will", email="example4@a.com", password="123", is_admin=True,role_id=public_role.id)
+
+    sitio1 = board.create_sitio(
+        nombre="Casa Rosada",
+        descripcion_breve="Sede del Gobierno argentino.",
+        descripcion_completa="La Casa Rosada es la sede del Poder Ejecutivo Nacional y uno de los edificios más emblemáticos de Buenos Aires.",
+        ciudad="Buenos Aires",
+        provincia="Buenos Aires",
+        latitud=-34.6083,
+        longitud=-58.3700,
+        estado_conservacion="Bueno",
+        anio_inauguracion=1898,
+        categoria="Edificio histórico",
+        fecha_registro=datetime.now(timezone.utc),
+        visible=True
+    )
+
+    sitio2 = board.create_sitio(
+        nombre="Obelisco",
+        descripcion_breve="Símbolo de la Ciudad de Buenos Aires.",
+        descripcion_completa="El Obelisco es un monumento histórico erigido en 1936 en conmemoración del cuarto centenario de la primera fundación de la ciudad.",
+        ciudad="Buenos Aires",
+        provincia="Buenos Aires",
+        latitud=-34.6037,
+        longitud=-58.3816,
+        estado_conservacion="Regular",
+        anio_inauguracion=1936,
+        categoria="Monumento",
+        fecha_registro=datetime.now(timezone.utc),
+        visible=True
+    )
+
+    sitio3 = board.create_sitio(
+        nombre="Teatro Colón",
+        descripcion_breve="Principal teatro de ópera de Argentina.",
+        descripcion_completa="El Teatro Colón es considerado uno de los mejores teatros de ópera del mundo, inaugurado en 1908 y ubicado en el centro de Buenos Aires.",
+        ciudad="Buenos Aires",
+        provincia="Buenos Aires",
+        latitud=-34.6019,
+        longitud=-58.3831,
+        estado_conservacion="Bueno",
+        anio_inauguracion=1908,
+        categoria="Teatro",
+        fecha_registro=datetime.now(timezone.utc),
+        visible=False
+    )
+
+    tag1 = board.create_tag(nombre="Histórico", slug="historico")
+    tag2 = board.create_tag(nombre="Cultural", slug="cultural")
+    tag3 = board.create_tag(nombre="Arquitectura",slug="arquitectura")
+
+    

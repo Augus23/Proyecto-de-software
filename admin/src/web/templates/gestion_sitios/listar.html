@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block title %}Listado de Sitios{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='users.css') }}">
+{% endblock %}
+
+{% block content %}
+<h2 class="sitios-titulo">Listado de Sitios Históricos</h2>
+
+<!-- Filtros -->
+{% include "gestion_sitios/partials/_filtros_sitios.html" %}
+<div class="sitios-crear-container">
+    <a href="{{ url_for('gestion_sitios.create') }}" class="btn-crear">Crear sitio histórico</a>
+    {% if has_permission('site_export') %}
+    <a href="{{ url_for('gestion_sitios.exportar_csv', **request.args) }}" class="btn-crear btn-exportar">Exportar CSV</a>
+    {% endif %}
+</div>
+
+{% if total_pages > 0 %}
+<!-- Tabla de sitios -->
+{% include "gestion_sitios/partials/_tabla_sitios.html" %}
+
+<!-- Paginación -->
+{% include "gestion_sitios/partials/_paginacion.html" %}
+{% endif %}
+
+<!-- Resultados -->
+{% include "gestion_sitios/partials/_resultados.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='archivos_js/sitios/validate_dates.js') }}"></script>
+{% endblock %}

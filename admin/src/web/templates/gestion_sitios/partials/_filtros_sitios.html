@@ -1,0 +1,88 @@
+<form id="form-filtros" class="filtros-form" method="GET" action="{{ url_for('gestion_sitios.listar_sitios') }}">
+  <div class="filtros-row">
+    <div class="filtro-group">
+      <label for="texto">Buscar por texto</label>
+      <input type="text" id="texto" name="texto" placeholder="Nombre, descripción..." value="{{ filtros.texto }}">
+    </div>
+    <div class="filtro-group">
+      <label for="ciudad">Ciudad</label>
+      <input type="text" id="ciudad" name="ciudad" placeholder="Ciudad" value="{{ filtros.ciudad }}">
+    </div>
+    <div class="filtro-group">
+      <label for="provincia">Provincia</label>
+      <select id="provincia" name="provincia">
+        <option value="">Todas las provincias</option>
+        {% set provincias = [
+          "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
+          "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
+          "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
+          "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
+        ] %}
+        {% for provincia in provincias %}
+          <option value="{{ provincia }}" {% if filtros.provincia == provincia %}selected{% endif %}>{{ provincia }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filtro-group">
+      <label for="estado">Estado</label>
+      <select id="estado" name="estado">
+        <option value="">Todos los estados</option>
+        <option value="Bueno" {% if filtros.estado == "Bueno" %}selected{% endif %}>Bueno</option>
+        <option value="Regular" {% if filtros.estado == "Regular" %}selected{% endif %}>Regular</option>
+        <option value="Malo" {% if filtros.estado == "Malo" %}selected{% endif %}>Malo</option>
+      </select>
+    </div>
+    <div class="filtro-group">
+      <label for="fecha_desde">Fecha desde</label>
+      <input type="date" id="fecha_desde" name="fecha_desde" value="{{ filtros.fecha_desde }}">
+    </div>
+    <div class="filtro-group">
+      <label for="fecha_hasta">Fecha hasta</label>
+      <input type="date" id="fecha_hasta" name="fecha_hasta" value="{{ filtros.fecha_hasta }}">
+    </div>
+    <div class="filtro-group filtro-checkbox">
+      <label>
+        <input type="checkbox" name="visible" {% if filtros.visible == "on" %}checked{% endif %}>
+        Solo visibles
+      </label>
+    </div>
+  </div>
+
+  <div class="filtros-row">
+    <fieldset class="sitios-filtros-tags">
+      <legend>Tags:</legend>
+      <div class="tags-list">
+        {% for tag in tags_disponibles %}
+          <label>
+            <input type="checkbox" name="tags" value="{{ tag.id }}"
+              {% if filtros.tags and (tag.id|string) in filtros.tags %}checked{% endif %}>
+            {{ tag.nombre }}
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="filtros-row">
+    <div class="filtro-group">
+      <label for="orden_campo">Ordenar por</label>
+      <select id="orden_campo" name="orden_campo">
+        <option value="fecha_registro" {% if filtros.orden_campo == "fecha_registro" %}selected{% endif %}>Fecha de registro</option>
+        <option value="nombre" {% if filtros.orden_campo == "nombre" %}selected{% endif %}>Nombre</option>
+        <option value="ciudad" {% if filtros.orden_campo == "ciudad" %}selected{% endif %}>Ciudad</option>
+      </select>
+    </div>
+    <div class="filtro-group">
+      <label for="orden_direccion">Dirección</label>
+      <select id="orden_direccion" name="orden_direccion">
+        <option value="asc" {% if filtros.orden_direccion == "asc" %}selected{% endif %}>Ascendente</option>
+        <option value="desc" {% if filtros.orden_direccion == "desc" %}selected{% endif %}>Descendente</option>
+      </select>
+    </div>
+    <div class="sitios-filtros-botones">
+      <button type="submit" class="btn btn-primary">Buscar</button>
+      <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">Limpiar</a>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='archivos_js/sitios/validate_dates.js') }}"></script>
+</form>
