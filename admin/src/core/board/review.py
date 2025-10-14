@@ -1,5 +1,5 @@
 from src.core.database import Base
-from sqlalchemy import DateTime, Integer, Text, Enum, Boolean, ForeignKey, CheckConstraint, UniqueConstraint
+from sqlalchemy import DateTime, Integer, Text, ForeignKey, Enum as SQLEnum, Boolean, CheckConstraint, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
@@ -8,7 +8,6 @@ import enum
 if TYPE_CHECKING:
     from src.core.auth.user import User
     from src.core.board.sitios import Sitio
-
 
 class ReviewStatus(enum.Enum):
     Pendiente = "Pendiente"
@@ -22,7 +21,7 @@ class Review(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     puntuacion: Mapped[int] = mapped_column(Integer, nullable=False)
     texto: Mapped[str] = mapped_column(Text, nullable=False)
-    estado: Mapped[ReviewStatus] = mapped_column(Enum(ReviewStatus), default=ReviewStatus.Pendiente, nullable=False)
+    estado: Mapped[ReviewStatus] = mapped_column(SQLEnum(ReviewStatus), default=ReviewStatus.Pendiente, nullable=False)
     eliminada: Mapped[bool] = mapped_column(Boolean, default=False)
     inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
 

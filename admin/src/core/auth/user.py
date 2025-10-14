@@ -23,8 +23,13 @@ class User(Base):
     role: Mapped["Role"] = relationship("Role",back_populates="users", lazy="joined")
     inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     
-    # Relaciones
-    reviews: Mapped[list["Review"]] = relationship("Review", back_populates="user", cascade="all, delete-orphan")
+    # relación con reviews (usa nombre de clase simple para evitar resolución prematura)
+    reviews: Mapped[list["Review"]] = relationship(
+        "Review",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
     
     # Setter que hash la contraseña
     @property

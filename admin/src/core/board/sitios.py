@@ -38,6 +38,14 @@ class Sitio(Base):
     # Relación a reseñas
     reviews: Mapped[list["Review"]] = relationship("Review", back_populates="sitio", cascade="all, delete-orphan")
 
+    # relación con reviews (referencia por nombre)
+    reviews: Mapped[list["Review"]] = relationship(
+        "Review",
+        back_populates="sitio",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
+
     def __repr__(self) -> str:
         tags_str = ", ".join([tag.nombre for tag in self.tags]) if self.tags else "Sin tags"
         return (
