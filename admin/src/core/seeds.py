@@ -124,4 +124,6 @@ def run():
     tag2 = board.create_tag(nombre="Cultural", slug="cultural")
     tag3 = board.create_tag(nombre="Arquitectura",slug="arquitectura")
 
-    
+    review1 = board.create_review(user_id=user1.id, sitio_id=sitio1.id, puntuacion=5, texto="Impresionante lugar lleno de historia.")
+    review2 = board.create_review(user_id=user1.id, sitio_id=sitio2.id, puntuacion=4, texto="Un ícono de la ciudad, aunque un poco concurrido.")
+    review3 = board.create_review(user_id=user2.id, sitio_id=sitio1.id, puntuacion=3, texto="Interesante, pero esperaba más.")
