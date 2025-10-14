@@ -34,6 +34,8 @@ class Sitio(Base):
     # Proxy para acceder directamente a los tags
     tags = association_proxy("sitio_tags", "tag")
 
+    # Relación a reseñas
+    reviews = relationship("Review", back_populates="sitio", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         tags_str = ", ".join([tag.nombre for tag in self.tags]) if self.tags else "Sin tags"

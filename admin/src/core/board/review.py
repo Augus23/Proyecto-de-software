@@ -1,0 +1,41 @@
+from src.core.database import Base
+from sqlalchemy import DateTime, Integer, Text, Enum, Boolean, ForeignKey, CheckConstraint, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from datetime import datetime, timezone
+from typing import TYPE_CHECKING
+import enum
+
+if TYPE_CHECKING:
+    from src.core.auth.user import User
+    from src.core.board.sitios import Sitio
+
+
+class ReviewStatus(enum.Enum):
+    Pendiente = "Pendiente"
+    Aprobada = "Aprobada"
+    Rechazada = "Rechazada"
+
+
+class Review(Base):
+    __tablename__ = "reviews"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    puntuacion: Mapped[int] = mapped_column(Integer, nullable=False)
+    texto: Mapped[str] = mapped_column(Text, nullable=False)
+    estado: Mapped[ReviewStatus] = mapped_column(Enum(ReviewStatus), default=ReviewStatus.Pendiente, nullable=False)
+    eliminada: Mapped[bool] = mapped_column(Boolean, default=False)
+    inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    sitio_id: Mapped[int] = mapped_column(ForeignKey("sitios.id"), nullable=False)
+
+    user: Mapped["User"] = relationship("User", back_populates="reviews", lazy="joined")
+    sitio: Mapped["Sitio"] = relationship("Sitio", back_populates="reviews", lazy="joined")
+
+    __table_args__ = (
+        CheckConstraint('puntuacion >= 1 AND puntuacion <= 5', name='ck_puntuacion_range'),
+        UniqueConstraint('user_id', 'sitio_id', name='uq_user_sitio_review'),
+    )
+
+    def __repr__(self) -> str:
+        return f"Review(id={self.id}, user_id={self.user_id}, sitio_id={self.sitio_id}, puntuacion={self.puntuacion}, estado={self.estado.value})"
