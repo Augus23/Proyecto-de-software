@@ -8,6 +8,8 @@ from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
 from sqlalchemy import func   
 from src.core.board.flags import Flag
+# Asegura que los modelos del package board se importen (registra mappers)
+from src.core.board.review import Review
 
 def get_all_sitios():
     return db.session.query(Sitio).filter(Sitio.eliminado.is_(False)).all()
@@ -54,7 +56,7 @@ def delete_sitio(sitio):
 
 
 def build_sitios_query(filtros):
-    # Arma la query con los filtros necesarios
+    # Arma la query with los filtros necesarios
     query = db.session.query(Sitio)
     query = query.filter(Sitio.eliminado.is_(False))
 

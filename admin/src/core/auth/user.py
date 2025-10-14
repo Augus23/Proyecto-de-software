@@ -7,6 +7,7 @@ from werkzeug.security import generate_password_hash , check_password_hash
 
 if TYPE_CHECKING:
     from src.core.auth.rol import Role
+    from src.core.board.review import Review
 
 class User(Base):
     __tablename__ = 'users'
@@ -22,6 +23,14 @@ class User(Base):
     role: Mapped["Role"] = relationship("Role",back_populates="users", lazy="joined")
     inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     
+    # relación con reviews (usa nombre de clase simple para evitar resolución prematura)
+    reviews: Mapped[list["Review"]] = relationship(
+        "Review",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select"
+    )
+
     # Setter que hash la contraseña
     @property
     def password(self):
