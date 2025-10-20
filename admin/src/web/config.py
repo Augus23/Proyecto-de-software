@@ -12,6 +12,11 @@ class Config:
         'pool_pre_ping': True
     }
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+    MINIO_ENDPOINT = environ.get("MINIO_ENDPOINT", "localhost:9000")
+    MINIO_ACCESS_KEY = environ.get("MINIO_ACCESS_KEY", "minioadmin")
+    MINIO_SECRET_KEY = environ.get("MINIO_SECRET_KEY", "minioadmin")
+    MINIO_SECURE = environ.get("MINIO_SECURE", "false").lower() in ("1", "true", "yes")
+    MINIO_BUCKET = environ.get("MINIO_BUCKET", "sitios")
 
 class ProductionConfig(Config):
     SQLALCHEMY_ENGINES = { "default": environ.get("DATABASE_URL") }

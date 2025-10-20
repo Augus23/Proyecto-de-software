@@ -31,6 +31,8 @@ class Sitio(Base):
     # Relación hacia la tabla intermedia
     sitio_tags = relationship("SitioTag", back_populates="sitio", cascade="all, delete-orphan")
 
+    imagenes = relationship("ImageSite", back_populates="sitio", cascade="all, delete-orphan")
+
     # Proxy para acceder directamente a los tags
     tags = association_proxy("sitio_tags", "tag")
 
