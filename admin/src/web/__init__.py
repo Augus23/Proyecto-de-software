@@ -1,9 +1,9 @@
 from flask import Flask, render_template, session
 from flask_session import Session
 from src.core import database
-from src.core import minio
 from src.web.handlers import error
 from src.web.config import config
+from src.web.storage import storage
 from src.core import seeds
 from src.web.controllers.sitio_controller import bp as sitio_bp
 from src.web.controllers.login import bp as login_bp 
@@ -30,7 +30,8 @@ def create_app(env="development" , static_folder="../../static"):
     # Initialize database
     database.init_app(app)  
     # Initialize Minio
-    minio.init_app(app)
+    storage.init_app(app)
+
     
     # Flags for maintenance mode
     register_middlewares(app)
