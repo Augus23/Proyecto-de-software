@@ -1,4 +1,4 @@
-from core.database import Base
+from src.core.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import DateTime, func, ForeignKey
 from datetime import datetime, timezone

@@ -8,6 +8,7 @@ from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
 from sqlalchemy import func   
 from src.core.board.flags import Flag
+from src.core.board.imagen import ImageSite 
 
 def get_all_sitios():
     return db.session.query(Sitio).filter(Sitio.eliminado.is_(False)).all()

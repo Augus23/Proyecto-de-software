@@ -8,7 +8,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 if TYPE_CHECKING:
     from src.core.board.tag import Tag
     from src.core.board.sitio_tag import SitioTag
-
+    from src.core.board.imagen import ImageSite
 
 class Sitio(Base):
     __tablename__ = "sitios"
@@ -27,6 +27,7 @@ class Sitio(Base):
     fecha_registro: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     visible: Mapped[bool] = mapped_column(default=False)
     eliminado: Mapped[bool] = mapped_column(default=False)
+    portrait: Mapped[str] = mapped_column(nullable=True)
     
     # Relación hacia la tabla intermedia
     sitio_tags = relationship("SitioTag", back_populates="sitio", cascade="all, delete-orphan")
