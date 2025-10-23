@@ -67,20 +67,20 @@
                     {{ r.sitio_id }}
                 {% endif %}
             </td>
-            <td>{{ r.usuario_email or r.usuario_alias }}</td>
+            <td>{{ r.user.email or (r.user.name ~ ' ' ~ r.user.surname) }}</td>
             <td>{{ r.puntuacion }}</td>
             <td class="text-truncate" style="max-width:360px;">{{ r.texto }}</td>
-            <td>{{ r.estado }}</td>
+            <td>{{ r.estado.value }}</td>
             <td class="text-end">
                 <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('gestion_reviews.ver_review', review_id=r.id) }}">Ver</a>
 
-                {% if has_permission('review_approve') and r.estado == 'Pendiente' %}
+                {% if has_permission('review_approve') and r.estado.value == 'Pendiente' %}
                 <form style="display:inline;" method="post" action="{{ url_for('gestion_reviews.aprobar_review', review_id=r.id) }}">
                     <button class="btn btn-sm btn-success" type="submit">Aprobar</button>
                 </form>
                 {% endif %}
 
-                {% if has_permission('review_reject') and r.estado == 'Pendiente' %}
+                {% if has_permission('review_reject') and r.estado.value == 'Pendiente' %}
                 <a class="btn btn-sm btn-warning" href="{{ url_for('gestion_reviews.form_rechazar', review_id=r.id) }}">Rechazar</a>
                 {% endif %}
 

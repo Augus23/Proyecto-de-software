@@ -10,7 +10,7 @@
 
             <div class="row mb-2">
                 <div class="col-12 col-md-6"><strong>Fecha:</strong> {{ review.inserted_at.strftime('%d/%m/%Y %H:%M') if review.inserted_at else '-' }}</div>
-                <div class="col-12 col-md-6"><strong>Estado:</strong> {{ review.estado }}</div>
+                <div class="col-12 col-md-6"><strong>Estado:</strong> {{ review.estado.value }}</div>
             </div>
 
             <div class="row mb-2">
@@ -21,7 +21,7 @@
                         {{ review.sitio_id }}
                     {% endif %}
                 </div>
-                <div class="col-12 col-md-6"><strong>Usuario:</strong> {{ review.usuario_email or review.usuario_alias }}</div>
+                <div class="col-12 col-md-6"><strong>Usuario:</strong> {{ review.user.email or (review.user.name ~ ' ' ~ review.user.surname) }}</div>
             </div>
 
             <div class="mb-3"><strong>Puntuación:</strong> {{ review.puntuacion }}</div>
@@ -41,13 +41,13 @@
             <div class="d-flex flex-column flex-sm-row gap-2 mt-3">
                 <a href="{{ url_for('gestion_reviews.listar_reviews') }}" class="btn btn-secondary">Volver al listado</a>
 
-                {% if has_permission('review_approve') and review.estado == 'Pendiente' %}
+                {% if has_permission('review_approve') and review.estado.value == 'Pendiente' %}
                 <form method="post" action="{{ url_for('gestion_reviews.aprobar_review', review_id=review.id) }}" style="display:inline;">
                     <button class="btn btn-success">Aprobar</button>
                 </form>
                 {% endif %}
 
-                {% if has_permission('review_reject') and review.estado == 'Pendiente' %}
+                {% if has_permission('review_reject') and review.estado.value == 'Pendiente' %}
                 <a class="btn btn-warning" href="{{ url_for('gestion_reviews.form_rechazar', review_id=review.id) }}">Rechazar</a>
                 {% endif %}
 

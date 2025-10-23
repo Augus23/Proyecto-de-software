@@ -44,17 +44,6 @@ def run():
     review_reject = auth.create_permiso("review_reject")  # rechazar reseña
     review_destroy = auth.create_permiso("review_destroy")# eliminar reseña
 
-    # Asignar permisos de reseñas a roles
-    # Permisos de consulta mínimos a editor. Ver si agregar
-    auth.asignar_permiso_a_rol(editor_role, review_index)
-    auth.asignar_permiso_a_rol(editor_role, review_view)
-    # Permisos de moderación a admin
-    auth.asignar_permiso_a_rol(admin_role, review_index)
-    auth.asignar_permiso_a_rol(admin_role, review_view)
-    auth.asignar_permiso_a_rol(admin_role, review_approve)
-    auth.asignar_permiso_a_rol(admin_role, review_reject)
-    auth.asignar_permiso_a_rol(admin_role, review_destroy)
-
     tag_index = auth.create_permiso("tag_index")
     tag_new = auth.create_permiso("tag_new")
     tag_update = auth.create_permiso("tag_update")
@@ -87,6 +76,18 @@ def run():
     auth.asignar_permiso_a_rol(admin_role, tag_new)
     auth.asignar_permiso_a_rol(admin_role, tag_update)
     auth.asignar_permiso_a_rol(admin_role, tag_destroy)
+
+    # Asignar permisos de reseñas a roles
+    # Permisos de consulta mínimos a editor. Ver si agregar
+    auth.asignar_permiso_a_rol(editor_role, review_index)
+    auth.asignar_permiso_a_rol(editor_role, review_view)
+    # Permisos de moderación a admin
+    auth.asignar_permiso_a_rol(admin_role, review_index)
+    auth.asignar_permiso_a_rol(admin_role, review_view)
+    auth.asignar_permiso_a_rol(admin_role, review_approve)
+    auth.asignar_permiso_a_rol(admin_role, review_reject)
+    auth.asignar_permiso_a_rol(admin_role, review_destroy)
+
     # Crea usuarios, usando role_id
     user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123", role_id=public_role.id)
     user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role_id=editor_role.id)

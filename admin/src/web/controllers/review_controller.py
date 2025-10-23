@@ -32,7 +32,7 @@ def listar_reviews():
     estados = board.review_states()
 
     return render_template(
-        "gestion_reviews/listar.html",
+        "review/listar.html",
         reviews=items,
         page=page,
         total_pages=total_pages,
@@ -49,7 +49,7 @@ def ver_review(review_id):
     if not review:
         flash("Reseña no encontrada", "error")
         return redirect(url_for("gestion_reviews.listar_reviews"))
-    return render_template("gestion_reviews/ver.html", review=review)
+    return render_template("review/show.html", review=review)
 
 @bp.post("/aprobar/<int:review_id>")
 @login_required
@@ -70,7 +70,7 @@ def form_rechazar(review_id):
     if not review:
         flash("Reseña no encontrada", "error")
         return redirect(url_for("gestion_reviews.listar_reviews"))
-    return render_template("gestion_reviews/rechazar.html", review=review)
+    return render_template("review/rechazar.html", review=review)
 
 @bp.post("/rechazar/<int:review_id>")
 @login_required
