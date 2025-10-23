@@ -37,6 +37,24 @@ def run():
     site_history_view = auth.create_permiso("site_history_view")
     site_export = auth.create_permiso("site_export")
 
+    # Permisos para reseñas (admin UI)
+    review_index = auth.create_permiso("review_index")    # ver listado en admin
+    review_view = auth.create_permiso("review_view")      # ver detalle
+    review_approve = auth.create_permiso("review_approve")# aprobar reseña
+    review_reject = auth.create_permiso("review_reject")  # rechazar reseña
+    review_destroy = auth.create_permiso("review_destroy")# eliminar reseña
+
+    # Asignar permisos de reseñas a roles
+    # Permisos de consulta mínimos a editor. Ver si agregar
+    auth.asignar_permiso_a_rol(editor_role, review_index)
+    auth.asignar_permiso_a_rol(editor_role, review_view)
+    # Permisos de moderación a admin
+    auth.asignar_permiso_a_rol(admin_role, review_index)
+    auth.asignar_permiso_a_rol(admin_role, review_view)
+    auth.asignar_permiso_a_rol(admin_role, review_approve)
+    auth.asignar_permiso_a_rol(admin_role, review_reject)
+    auth.asignar_permiso_a_rol(admin_role, review_destroy)
+
     tag_index = auth.create_permiso("tag_index")
     tag_new = auth.create_permiso("tag_new")
     tag_update = auth.create_permiso("tag_update")
