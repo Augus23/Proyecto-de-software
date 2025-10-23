@@ -244,3 +244,9 @@ def get_flag_by_id(id):
 
 def get_flag_by_code(code):
     return db.session.query(Flag).filter(Flag.code == code).first()
+
+def create_image(**kwargs):
+    image_site = ImageSite(**kwargs)
+    db.session.add(image_site)
+    db.session.commit()
+    return image_site

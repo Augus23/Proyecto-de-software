@@ -1,9 +1,11 @@
-from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for, session
+from os import fstat
+from flask import Flask, current_app, render_template, Blueprint, request, flash, redirect, url_for, session
 from src.core import board
 import math
 from src.core.board import validaciones
 from src.core.board.tag import Tag
 from src.core.board.sitios_historial import SiteHistory
+from src.core.board.imagen import ImageSite
 import csv
 from io import StringIO
 from src.core.board import export_sitios
@@ -159,7 +161,46 @@ def edit_confirm(id):
             details=f"Tag '{tag.nombre}' removido del sitio."
         )
 
-    data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios  
+    data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios 
+    data.pop("imagenes", None)  # Elimina 'imagenes' porque no es columna de la tabla sitios
+    archivos = request.files.getlist("imagenes")
+    portada_index = request.form.get("portada")
+    FORMATOS_VALIDOS = ["image/jpeg", "image/png", "image/webp"]
+
+    if len(archivos) > 10:
+        flash("Solo se permiten subir hasta 10 imágenes por sitio.", "error")
+        return redirect(request.url)
+
+    for i, archivo in enumerate(archivos):
+        if not archivo or archivo.filename == "":
+            continue
+
+        if archivo.mimetype not in FORMATOS_VALIDOS:
+            flash("Formato de imagen no permitido.", "error")
+            return redirect(request.url)
+
+        size = fstat(archivo.fileno()).st_size
+        bucket_name = current_app.config["MINIO_BUCKET"]
+        object_name = f"sitios/{sitio.id}/{archivo.filename}"
+
+        client = current_app.storage
+        client.put_object(
+            bucket_name=bucket_name,
+            object_name=object_name,
+            data=archivo,
+            length=size,
+            content_type=archivo.content_type
+        )
+
+        # Guardar en base de datos
+        board.create_image(url=object_name,
+            title=archivo.filename,
+            sitio_id=sitio.id,
+            order=i,
+            portrait=(portada_index == str(i))
+        )
+        if portada_index == str(i):
+            data["portrait"] = object_name
 
     modificado = False
     for key, value in data.items():
