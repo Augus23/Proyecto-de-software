@@ -304,7 +304,7 @@ def upload_images(id):
     sitio = board.get_sitio_by_id(id)
     archivos = request.files.getlist("images")
 
-    FORMATOS_VALIDOS = ["image/jpeg", "image/png", "image/webp"]
+    FORMATOS_VALIDOS = ["image/jpg", "image/png", "image/webp"]
     # Cantidad de imágenes ya cargadas
     cantidad_actual = len(sitio.imagenes)
     cantidad_nueva = len([f for f in archivos if f and f.filename != ""])
@@ -366,7 +366,7 @@ def update_image(id):
         description=data.get("description"),
         portrait=bool(data.get("portada"))
     )
-    
+
     flash("Imagen actualizada correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
 
