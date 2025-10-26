@@ -1,4 +1,5 @@
 from os import fstat
+import os
 from flask import Flask, current_app, render_template, Blueprint, request, flash, redirect, url_for, session
 from src.core import board
 import math
@@ -14,6 +15,9 @@ from flask import make_response
 from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
 from src.web.config import PER_PAGE
+import io
+from uuid import uuid4
+from werkzeug.utils import secure_filename
 
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
@@ -113,7 +117,6 @@ def edit(id):
     sitio = board.get_sitio_by_id(id)
     return render_template("gestion_sitios/edit.html", sitio=sitio, tags=tags)
 
-
 @bp.post("/actualizar_sitio/<int:id>")
 @login_required
 @has_permission(permiso_code='site_update')
@@ -138,13 +141,14 @@ def edit_confirm(id):
 
     # Actualización real
     sitio = board.get_sitio_by_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "error")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
 
-    # Tags actuales
+    # Tags actuales / nuevos
     tags_actuales = set(sitio.tags)
-    # Tags seleccionados en el formulario
     tags_nuevos = set(tags)
 
-    # Obtener el usuario logueado
     user_id = session.get("user_id")
 
     # Agregar los que faltan
@@ -161,60 +165,24 @@ def edit_confirm(id):
             details=f"Tag '{tag.nombre}' removido del sitio."
         )
 
-    data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios 
-    data.pop("imagenes", None)  # Elimina 'imagenes' porque no es columna de la tabla sitios
-    archivos = request.files.getlist("imagenes")
-    portada_index = request.form.get("portada")
-    FORMATOS_VALIDOS = ["image/jpeg", "image/png", "image/webp"]
+    # Limpiamos claves que no son columnas
+    data.pop("tags", None)
 
-    if len(archivos) > 10:
-        flash("Solo se permiten subir hasta 10 imágenes por sitio.", "error")
-        return redirect(request.url)
-
-    for i, archivo in enumerate(archivos):
-        if not archivo or archivo.filename == "":
-            continue
-
-        if archivo.mimetype not in FORMATOS_VALIDOS:
-            flash("Formato de imagen no permitido.", "error")
-            return redirect(request.url)
-
-        size = fstat(archivo.fileno()).st_size
-        bucket_name = current_app.config["MINIO_BUCKET"]
-        object_name = f"sitios/{sitio.id}/{archivo.filename}"
-
-        client = current_app.storage
-        client.put_object(
-            bucket_name=bucket_name,
-            object_name=object_name,
-            data=archivo,
-            length=size,
-            content_type=archivo.content_type
-        )
-
-        # Guardar en base de datos
-        board.create_image(url=object_name,
-            title=archivo.filename,
-            sitio_id=sitio.id,
-            order=i,
-            portrait=(portada_index == str(i))
-        )
-        if portada_index == str(i):
-            data["portrait"] = object_name
-
+    # Actualizar otras propiedades del sitio
     modificado = False
     for key, value in data.items():
         if hasattr(sitio, key) and getattr(sitio, key) != value:
             modificado = True
             break
 
-    board.update_sitio(id, **data)  
+    board.update_sitio(id, **data)
 
     if modificado:
-        board.registrar_historial(sitio.id, user_id, "Edición")  
+        board.registrar_historial(sitio.id, user_id, "Edición")
 
     flash("El sitio ha sido actualizado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
+
 
 @bp.post('/eliminar/<int:id>')
 @login_required
@@ -317,3 +285,99 @@ def show(id):
         flash("Sitio no encontrado", "error")
         return redirect(url_for("gestion_sitios.listar_sitios"))
     return render_template("gestion_sitios/show.html", sitio=sitio)
+
+@bp.get("/agregar_imagenes/<int:id>")
+@login_required
+@has_permission(permiso_code='site_update')
+def add_images(id):
+    # renderiza una página simple con formulario para subir imágenes al sitio
+    sitio = board.get_sitio_by_id(id)
+    if sitio is None:
+        flash("Sitio no encontrado.", "error")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
+    return render_template("gestion_sitios/images.html", sitio=sitio)
+
+@bp.post("/sitios/<int:id>/imagenes")
+@login_required
+@has_permission(permiso_code='site_update')
+def upload_images(id):
+    sitio = board.get_sitio_by_id(id)
+    archivos = request.files.getlist("images")
+
+    FORMATOS_VALIDOS = ["image/jpeg", "image/png", "image/webp"]
+    # Cantidad de imágenes ya cargadas
+    cantidad_actual = len(sitio.imagenes)
+    cantidad_nueva = len([f for f in archivos if f and f.filename != ""])
+
+    if cantidad_actual + cantidad_nueva > 10:
+        flash(f"No se pueden subir {cantidad_nueva} imágenes. "
+            f"Actualmente el sitio tiene {cantidad_actual} imágenes y el máximo es 10.", "error")
+        return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
+
+    client = current_app.storage
+    bucket_name = current_app.config["MINIO_BUCKET"]
+
+    for archivo in archivos:
+        if not archivo or archivo.filename == "":
+            continue
+        if archivo.mimetype not in FORMATOS_VALIDOS:
+            flash("Formato de imagen no permitido.", "error")
+            continue
+
+        archivo.seek(0, os.SEEK_END)
+        size = archivo.tell()
+        archivo.seek(0)
+
+        object_name = f"sitios/{sitio.id}/{archivo.filename}"
+        client.put_object(
+            bucket_name=bucket_name,
+            object_name=object_name,
+            data=archivo,
+            length=size,
+            content_type=archivo.content_type
+        )
+
+        board.create_image(
+            url=object_name,
+            title=archivo.filename,
+            sitio_id=sitio.id
+        )
+
+    flash("Imágenes subidas correctamente.", "success")
+    return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
+
+@bp.post("/imagenes/<int:id>/update")
+@login_required
+@has_permission(permiso_code='site_update')
+def update_image(id):
+    data = request.form
+
+    if data.get("portada"):
+        # Si se marca como portada, desmarcar las otras
+        img = board.get_image_by_id(id)
+        sitio = board.get_sitio_by_id(img.sitio_id)
+        for imagen in sitio.imagenes:
+            if imagen.portrait and imagen.id != id:
+                imagen.portrait = False
+    
+    img = board.update_image(
+        id=id,
+        title=data.get("title"),
+        description=data.get("description"),
+        portrait=bool(data.get("portada"))
+    )
+    
+    flash("Imagen actualizada correctamente.", "success")
+    return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
+
+@bp.post("/imagenes/<int:id>/delete")
+@login_required
+@has_permission(permiso_code='site_update')
+def delete_image(id):
+    img = board.get_image_by_id(id)
+    if img.portrait:
+        flash("No se puede eliminar la imagen portada del sitio. Cambie la imagen portada antes de eliminar esta.", "error")
+        return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
+    board.delete_image(id)
+    flash("Imagen eliminada correctamente.", "success")
+    return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))

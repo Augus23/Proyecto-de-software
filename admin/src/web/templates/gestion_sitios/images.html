@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+
+{% block title %}Agregar Imágenes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Agregar imágenes a: {{ sitio.nombre }}</h3>
+
+    <form method="post" action="{{ url_for('gestion_sitios.upload_images', id=sitio.id) }}"
+        enctype="multipart/form-data" class="mb-4">
+        <div class="mb-3">
+            <label for="images" class="form-label">Seleccionar imágenes (máx 10)</label>
+            <input type="file" id="images" name="images" accept="image/*" multiple class="form-control">
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Subir imágenes</button>
+            <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn btn-secondary">Volver</a>
+        </div>
+    </form>
+    <hr>
+
+    <h5>Imágenes actuales</h5>
+    <div class="row">
+        {% for img in sitio.imagenes %}
+        <div class="col-md-3 mb-4 text-center">
+            <div class="card h-100">
+                <img src="{{ minio_url(img.url) }}" alt="{{ img.title }}" class="card-img-top"
+                    style="object-fit: cover; height: 150px;">
+                <div class="card-body d-flex flex-column">
+                    <form method="post" action="{{ url_for('gestion_sitios.update_image', id=img.id) }}"
+                        class="flex-grow-1">
+                        <input type="text" name="title" class="form-control mb-2" placeholder="Título"
+                            value="{{ img.title }}" required>
+                        <input type="text" name="description" class="form-control mb-2"
+                            placeholder="Descripción (opcional)" value="{{ img.description }}">
+
+                        <div class="form-check mb-2 text-start">
+                            <input class="form-check-input" type="radio" id="portada-{{ img.id }}" name="portada"
+                                value="{{ img.id }}" {% if img.portrait %}checked{% endif %}>
+                            <label class="form-check-label" for="portada-{{ img.id }}">Portada</label>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-auto">
+                            <button type="submit" class="btn btn-success btn-sm w-100">Guardar</button>
+                        </div>
+                    </form>
+
+                    <!-- Formulario separado para eliminar imagen -->
+                    <form method="post" action="{{ url_for('gestion_sitios.delete_image', id=img.id) }}" class="mt-2">
+                        <button type="submit" class="btn btn-danger btn-sm w-100">Eliminar</button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

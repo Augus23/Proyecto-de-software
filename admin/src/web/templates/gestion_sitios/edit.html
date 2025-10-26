@@ -18,6 +18,9 @@
             class="btn btn-secondary historial-btn">
             Historial de cambios
         </a>
+        <a href="{{ url_for('gestion_sitios.add_images', id=sitio.id) }}" class="btn btn-secondary historial-btn">
+            Agregar imágenes
+        </a>
     </div>
 
     <!-- Mensaje central -->
@@ -25,8 +28,7 @@
         <span id="alert-text"></span>
     </div>
 
-    <form id="form-sitio" action="{{ url_for('gestion_sitios.edit_confirm', id=sitio.id) }}" method="POST"
-        enctype="multipart/form-data" novalidate>
+    <form id="form-sitio" action="{{ url_for('gestion_sitios.edit_confirm', id=sitio.id) }}" method="POST" novalidate>
         <!-- Nombre -->
         <div class="mb-3">
             <label for="nombre" class="form-label">Nombre</label>
@@ -174,17 +176,6 @@
             </div>
             <small class="form-text text-muted">Selecciona uno o más tags.</small>
         </div>
-        <div class="mb-4">
-            <label class="form-label">Imágenes del sitio</label>
-            <div id="drop-area" class="image-upload-container">
-                <p>Arrastrá tus imágenes aquí o hacé clic para seleccionarlas</p>
-                <input type="file" id="imagenes" name="imagenes" accept=".jpg,.png,.webp" multiple hidden>
-                <button type="button" class="btn btn-outline-primary" id="btn-seleccionar">Seleccionar imágenes</button>
-                <div id="preview" class="image-preview"></div>
-                <div id="error-imagenes" class="text-danger mt-2" style="display:none;"></div>
-            </div>
-        </div>
-        <input type="hidden" id="portada_index" name="portada_index" value="">
 
         <button type="submit" class="btn btn-primary">Guardar cambios</button>
     </form>
@@ -193,160 +184,5 @@
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/mapa.js') }}"></script>
-<script>
-    const dropArea = document.getElementById("drop-area");
-    const inputImagenes = document.getElementById("imagenes");
-    const preview = document.getElementById("preview");
-    const btnSeleccionar = document.getElementById("btn-seleccionar");
-    const errorDiv = document.getElementById("error-imagenes");
-
-    const MAX_IMAGENES = 10;
-    const FORMATOS_VALIDOS = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-    let imagenesSeleccionadas = []; // { file, esPortada: bool }
-
-    btnSeleccionar.addEventListener("click", () => inputImagenes.click());
-
-    ["dragenter", "dragover"].forEach(event => {
-        dropArea.addEventListener(event, e => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropArea.classList.add("dragover");
-        });
-    });
-
-    ["dragleave", "drop"].forEach(event => {
-        dropArea.addEventListener(event, e => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropArea.classList.remove("dragover");
-        });
-    });
-
-    dropArea.addEventListener("drop", e => manejarArchivos(e.dataTransfer.files));
-    inputImagenes.addEventListener("change", e => {
-        manejarArchivos(e.target.files);
-        inputImagenes.value = "";
-    });
-
-    function manejarArchivos(files) {
-        const nuevosArchivos = Array.from(files);
-        errorDiv.style.display = "none";
-        errorDiv.textContent = "";
-
-        const invalidos = nuevosArchivos.filter(f => !FORMATOS_VALIDOS.includes(f.type));
-        if (invalidos.length > 0) {
-            mostrarError("Formato inválido. Solo se permiten imágenes JPG, PNG o WEBP.");
-            return;
-        }
-
-        if (imagenesSeleccionadas.length + nuevosArchivos.length > MAX_IMAGENES) {
-            mostrarError(`Solo se pueden subir hasta ${MAX_IMAGENES} imágenes en total.`);
-            return;
-        }
-
-        const nuevasConFlag = nuevosArchivos.map(f => ({ file: f, esPortada: false }));
-        imagenesSeleccionadas = [...imagenesSeleccionadas, ...nuevasConFlag];
-        mostrarPreview();
-    }
-
-    function mostrarPreview() {
-        preview.innerHTML = "";
-        imagenesSeleccionadas.forEach((imgObj, index) => {
-            const reader = new FileReader();
-            reader.onload = e => {
-                const div = document.createElement("div");
-                div.classList.add("position-relative");
-
-                const img = document.createElement("img");
-                img.src = e.target.result;
-                img.classList.add("img-thumbnail");
-                img.style.objectFit = "cover";
-                img.style.width = "150px";
-                img.style.height = "150px";
-                if (imgObj.esPortada) {
-                    img.style.border = "3px solid gold";
-                }
-
-                const btnEliminar = document.createElement("button");
-                btnEliminar.textContent = "×";
-                btnEliminar.classList.add("btn", "btn-sm", "btn-danger", "position-absolute");
-                btnEliminar.style.top = "5px";
-                btnEliminar.style.right = "5px";
-                btnEliminar.style.borderRadius = "50%";
-                btnEliminar.addEventListener("click", () => eliminarImagen(index));
-
-                const btnPortada = document.createElement("button");
-                btnPortada.textContent = "⭐";
-                btnPortada.classList.add("btn", "btn-sm", "btn-warning", "position-absolute");
-                btnPortada.style.bottom = "5px";
-                btnPortada.style.right = "5px";
-                btnPortada.style.borderRadius = "50%";
-                btnPortada.addEventListener("click", () => marcarComoPortada(index));
-
-                div.appendChild(img);
-                div.appendChild(btnEliminar);
-                div.appendChild(btnPortada);
-                preview.appendChild(div);
-            };
-            reader.readAsDataURL(imgObj.file);
-        });
-    }
-
-    function marcarComoPortada(index) {
-        imagenesSeleccionadas.forEach((img, i) => {
-            img.esPortada = i === index;
-        });
-        document.getElementById("portada_index").value = index;
-        mostrarPreview();
-    }
-
-    function eliminarImagen(index) {
-        imagenesSeleccionadas.splice(index, 1);
-        mostrarPreview();
-    }
-
-    function marcarComoPortada(index) {
-        imagenesSeleccionadas.forEach((img, i) => {
-            img.esPortada = i === index;
-        });
-        mostrarPreview();
-    }
-
-    function mostrarError(mensaje) {
-        errorDiv.textContent = mensaje;
-        errorDiv.style.display = "block";
-    }
-    document.getElementById("form-sitio").addEventListener("submit", async function (e) {
-        e.preventDefault();
-
-        const formData = new FormData(this);
-
-        // Adjuntamos las imágenes una por una
-        imagenesSeleccionadas.forEach((imgObj, index) => {
-            formData.append("imagenes", imgObj.file);
-            if (imgObj.esPortada) {
-                formData.append("portada", index);
-            }
-        });
-
-        try {
-            const response = await fetch(this.action, {
-                method: "POST",
-                body: formData,
-            });
-
-            if (response.ok) {
-                window.location.href = "{{ url_for('gestion_sitios.listar_sitios') }}";
-            } else {
-                const errorText = await response.text();
-                console.error("Error en el envío:", errorText);
-                alert("Ocurrió un error al guardar los cambios.");
-            }
-        } catch (err) {
-            console.error("Error de red:", err);
-            alert("No se pudo enviar el formulario.");
-        }
-    });
-</script>
 
 {% endblock %}

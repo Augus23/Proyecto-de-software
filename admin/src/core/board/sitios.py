@@ -27,12 +27,11 @@ class Sitio(Base):
     fecha_registro: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     visible: Mapped[bool] = mapped_column(default=False)
     eliminado: Mapped[bool] = mapped_column(default=False)
-    portrait: Mapped[str] = mapped_column(nullable=True)
     
     # Relación hacia la tabla intermedia
     sitio_tags = relationship("SitioTag", back_populates="sitio", cascade="all, delete-orphan")
 
-    imagenes = relationship("ImageSite", back_populates="sitio", cascade="all, delete-orphan")
+    imagenes = relationship("ImageSite", back_populates="sitio", cascade="all, delete-orphan", order_by="ImageSite.order")
 
     # Proxy para acceder directamente a los tags
     tags = association_proxy("sitio_tags", "tag")
