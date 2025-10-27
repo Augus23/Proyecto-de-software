@@ -15,6 +15,7 @@ from src.web.controllers.middlewares import register_middlewares
 from src.web.handlers.auth import is_authenticated
 from src.web.handlers.auth import has_permission
 from src.core.auth import has_permission_code
+from src.web.controllers.api.sitios.listar import sites_api
 
 session = Session()
 
@@ -45,6 +46,7 @@ def create_app(env="development" , static_folder="../../static"):
     app.register_blueprint(usuarios_bp)
     app.register_blueprint(tags_bp)
     app.register_blueprint(flags_bp)
+    app.register_blueprint(sites_api)
 
     @app.route('/moderacion_resenas')
     def moderacion_resenas(): 
