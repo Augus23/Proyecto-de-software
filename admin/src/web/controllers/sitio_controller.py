@@ -327,6 +327,10 @@ def upload_images(id):
         archivo.seek(0, os.SEEK_END)
         size = archivo.tell()
         archivo.seek(0)
+        
+        if size > 5 * 1024 * 1024:  # más de 5 MB
+            flash(f"La imagen {archivo.filename} supera el tamaño máximo permitido.", "error")
+            continue
 
         object_name = f"sitios/{sitio.id}/{archivo.filename}"
         client.put_object(
@@ -351,7 +355,6 @@ def upload_images(id):
 @has_permission(permiso_code='site_update')
 def update_image(id):
     data = request.form
-
     if data.get("portada"):
         # Si se marca como portada, desmarcar las otras
         img = board.get_image_by_id(id)
