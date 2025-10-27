@@ -16,6 +16,7 @@ from src.web.handlers.auth import is_authenticated
 from src.web.handlers.auth import has_permission
 from src.core.auth import has_permission_code
 from src.web.controllers.api.sitios.listar import sites_api
+from flask_cors import CORS
 
 session = Session()
 
@@ -33,6 +34,8 @@ def create_app(env="development" , static_folder="../../static"):
 
     # Flags for maintenance mode
     register_middlewares(app)
+
+    CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}}, supports_credentials=True)
 
     @app.route('/')
     def home(): 
