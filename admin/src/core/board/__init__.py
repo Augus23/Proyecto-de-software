@@ -8,6 +8,9 @@ from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
 from sqlalchemy import func   
 from src.core.board.flags import Flag
+# Asegura que los modelos del package board se importen (registra mappers)
+from src.core.board.review import Review, ReviewStatus
+from sqlalchemy.orm import contains_eager
 
 def get_all_sitios():
     return db.session.query(Sitio).filter(Sitio.eliminado.is_(False)).all()
@@ -54,7 +57,7 @@ def delete_sitio(sitio):
 
 
 def build_sitios_query(filtros):
-    # Arma la query con los filtros necesarios
+    # Arma la query with los filtros necesarios
     query = db.session.query(Sitio)
     query = query.filter(Sitio.eliminado.is_(False))
 
@@ -243,3 +246,131 @@ def get_flag_by_id(id):
 
 def get_flag_by_code(code):
     return db.session.query(Flag).filter(Flag.code == code).first()
+
+def create_review(**kwargs):
+    review = Review(**kwargs)
+    db.session.add(review)
+    db.session.commit()
+    return review
+
+def get_review_by_id(id):
+    return db.session.query(Review).filter(Review.id == id, Review.eliminada.is_(False)).first()
+
+def approve_review(review_id):
+    review = get_review_by_id(review_id)
+    if not review:
+        raise ValueError("Review no encontrada")
+    review.estado = ReviewStatus.Aprobada
+    db.session.commit()
+    return review
+
+def reject_review(review_id: int, motivo: str, actor_user_id: int | None = None):
+    if not motivo or not motivo.strip():
+        raise ValueError("Motivo de rechazo obligatorio")
+    motivo = motivo.strip()
+    if len(motivo) > 200:
+        raise ValueError("Motivo demasiado largo (máx. 200 caracteres)")
+    review = get_review_by_id(review_id)
+    if not review:
+        raise ValueError("Review no encontrada")
+    review.estado = ReviewStatus.Rechazada
+    review.motivo_rechazo = motivo
+    db.session.commit()
+    return review
+
+def delete_review(review_id):
+    review = get_review_by_id(review_id)
+    if not review:
+        raise ValueError("Review no encontrada")
+    review.eliminada = True
+    db.session.commit()
+    return review
+
+def list_reviews(filtros: dict, limit: int, offset: int):
+    """
+    Devuelve (items, total)
+    filtros esperados (opcionales): estado, sitio_id, usuario, calificacion, puntuacion_min, puntuacion_max,
+    fecha_inicio, fecha_fin, orden_campo, orden_direccion
+    """
+    q = db.session.query(Review)
+    q = q.filter(Review.eliminada.is_(False))
+    q = q.join(Review.user).join(Review.sitio)
+
+    # filtros
+    if filtros.get("estado"):
+        try:
+            q = q.filter(Review.estado == ReviewStatus(filtros["estado"]))
+        except Exception:
+            if filtros["estado"] in ReviewStatus.__members__:
+                q = q.filter(Review.estado == ReviewStatus[filtros["estado"]])
+
+    if filtros.get("sitio_id"):
+        try:
+            q = q.filter(Review.sitio_id == int(filtros["sitio_id"]))
+        except ValueError:
+            pass
+
+    if filtros.get("usuario"):
+        txt = f"%{filtros['usuario']}%"
+        q = q.filter(User.email.ilike(txt) | User.name.ilike(txt) | User.surname.ilike(txt))
+
+    # calificación: exacta o rango
+    if filtros.get("calificacion"):
+        try:
+            q = q.filter(Review.puntuacion == int(filtros["calificacion"]))
+        except ValueError:
+            pass
+    if filtros.get("puntuacion_min"):
+        try:
+            q = q.filter(Review.puntuacion >= int(filtros["puntuacion_min"]))
+        except ValueError:
+            pass
+    if filtros.get("puntuacion_max"):
+        try:
+            q = q.filter(Review.puntuacion <= int(filtros["puntuacion_max"]))
+        except ValueError:
+            pass
+
+    # rango de fechas (se asume que filtros ya pasan datetime o ISO-strings convertidos en la capa que llama)
+    if filtros.get("fecha_inicio"):
+        q = q.filter(Review.inserted_at >= filtros["fecha_inicio"])
+    if filtros.get("fecha_fin"):
+        q = q.filter(Review.inserted_at <= filtros["fecha_fin"])
+
+    # indicar a SQLAlchemy que rellene las relaciones desde el JOIN
+    q = q.options(contains_eager(Review.user), contains_eager(Review.sitio))
+
+    # orden
+    if filtros.get("orden_campo") == "puntuacion":
+        orden = Review.puntuacion.desc() if filtros.get("orden_direccion", "desc") == "desc" else Review.puntuacion.asc()
+    else:
+        orden = Review.inserted_at.desc() if filtros.get("orden_direccion", "desc") == "desc" else Review.inserted_at.asc()
+
+    # total (misma lógica que en historial: count sobre la query con filtros aplicados)
+    total = q.count()
+
+    items = q.order_by(orden).limit(limit).offset(offset).all()
+    return items, total
+
+#Esta función es para la API. La tenemos que adaptar una vez desarrollada la api:
+
+def serialize_review(review: Review):
+    """Convierte Review a dict para vista/API."""
+    return {
+        "id": review.id,
+        "sitio_id": review.sitio_id,
+        "sitio_nombre": getattr(review.sitio, "nombre", None),
+        "usuario_id": review.user_id,
+        "usuario_email": getattr(review.user, "email", None),
+        "usuario_alias": ((getattr(review.user, "name", "") or "") + " " + (getattr(review.user, "surname", "") or "")).strip(),
+        "puntuacion": review.puntuacion,
+        "texto": review.texto,
+        "estado": review.estado.value if review.estado else None,
+        "motivo_rechazo": review.motivo_rechazo,
+        "inserted_at": review.inserted_at.isoformat() if review.inserted_at else None,
+    }
+
+#Esto es para obtener más fácilmente los estados en la UI. Si no lo uso sacar
+def review_states():
+    """Devuelve lista de estados para select en UI: [{'key': 'Pendiente','label':'Pendiente'}, ...]"""
+    return [{"key": s.name, "label": s.value} for s in ReviewStatus]

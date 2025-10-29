@@ -37,6 +37,13 @@ def run():
     site_history_view = auth.create_permiso("site_history_view")
     site_export = auth.create_permiso("site_export")
 
+    # Permisos para reseñas (admin UI)
+    review_index = auth.create_permiso("review_index")    # ver listado en admin
+    review_view = auth.create_permiso("review_view")      # ver detalle
+    review_approve = auth.create_permiso("review_approve")# aprobar reseña
+    review_reject = auth.create_permiso("review_reject")  # rechazar reseña
+    review_destroy = auth.create_permiso("review_destroy")# eliminar reseña
+
     tag_index = auth.create_permiso("tag_index")
     tag_new = auth.create_permiso("tag_new")
     tag_update = auth.create_permiso("tag_update")
@@ -69,6 +76,18 @@ def run():
     auth.asignar_permiso_a_rol(admin_role, tag_new)
     auth.asignar_permiso_a_rol(admin_role, tag_update)
     auth.asignar_permiso_a_rol(admin_role, tag_destroy)
+
+    # Asignar permisos de reseñas a roles
+    # Permisos de consulta mínimos a editor. Ver si agregar
+    auth.asignar_permiso_a_rol(editor_role, review_index)
+    auth.asignar_permiso_a_rol(editor_role, review_view)
+    # Permisos de moderación a admin
+    auth.asignar_permiso_a_rol(admin_role, review_index)
+    auth.asignar_permiso_a_rol(admin_role, review_view)
+    auth.asignar_permiso_a_rol(admin_role, review_approve)
+    auth.asignar_permiso_a_rol(admin_role, review_reject)
+    auth.asignar_permiso_a_rol(admin_role, review_destroy)
+
     # Crea usuarios, usando role_id
     user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123", role_id=public_role.id)
     user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role_id=editor_role.id)
@@ -124,4 +143,6 @@ def run():
     tag2 = board.create_tag(nombre="Cultural", slug="cultural")
     tag3 = board.create_tag(nombre="Arquitectura",slug="arquitectura")
 
-    
+    review1 = board.create_review(user_id=user1.id, sitio_id=sitio1.id, puntuacion=5, texto="Impresionante lugar lleno de historia.")
+    review2 = board.create_review(user_id=user1.id, sitio_id=sitio2.id, puntuacion=4, texto="Un ícono de la ciudad, aunque un poco concurrido.")
+    review3 = board.create_review(user_id=user2.id, sitio_id=sitio1.id, puntuacion=3, texto="Interesante, pero esperaba más.")

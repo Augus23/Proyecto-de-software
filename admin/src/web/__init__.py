@@ -17,6 +17,7 @@ from src.web.handlers.auth import has_permission
 from src.core.auth import has_permission_code
 from src.web.controllers.api.sitios.listar import sites_api
 from flask_cors import CORS
+from src.web.controllers.review_controller import bp as reviews_bp
 
 session = Session()
 
@@ -50,6 +51,7 @@ def create_app(env="development" , static_folder="../../static"):
     app.register_blueprint(tags_bp)
     app.register_blueprint(flags_bp)
     app.register_blueprint(sites_api)
+    app.register_blueprint(reviews_bp)
 
     @app.route('/moderacion_resenas')
     def moderacion_resenas(): 

@@ -61,8 +61,10 @@
                 class="list-group-item list-group-item-action list-group-item-primary">Gestión de sitios históricos</a>
             <a href="{{ url_for('validacion_propuestas') }}"
                 class="list-group-item list-group-item-action list-group-item-primary">Validación de propuestas</a>
-            <a href="{{ url_for('moderacion_resenas') }}"
+            {% if has_permission('review_index') %}
+            <a href="{{ url_for('gestion_reviews.listar_reviews') }}"
                 class="list-group-item list-group-item-action list-group-item-primary">Moderación de reseñas</a>
+            {% endif %}
             {% if has_permission('user_index') %}
             <a href="{{ url_for('usuarios.listar_usuarios') }}"
                 class="list-group-item list-group-item-action list-group-item-primary">Gestión de usuarios</a>
@@ -99,9 +101,11 @@
                         <a href="{{ url_for('validacion_propuestas') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Validación
                             de propuestas</a>
-                        <a href="{{ url_for('moderacion_resenas') }}"
+                        {% if has_permission('review_index') %}
+                        <a href="{{ url_for('gestion_reviews.listar_reviews') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Moderación de
                             reseñas</a>
+                        {% endif %}
                         {% if has_permission('user_index') %}
                         <a href="{{ url_for('usuarios.listar_usuarios') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Gestión

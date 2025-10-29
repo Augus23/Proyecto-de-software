@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+
+{% block title %}Rechazar Reseña{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width:720px;">
+    <div class="card">
+        <div class="card-body">
+            <h3 class="card-title">Rechazar reseña #{{ review.id }}</h3>
+
+            <div class="mb-3">
+                <strong>Usuario:</strong> {{ review.user.email if review.user else review.user_id }}<br>
+                <strong>Sitio:</strong>
+                {% if review.sitio %}
+                    <a href="{{ url_for('gestion_sitios.show', id=review.sitio.id) }}">{{ review.sitio.nombre }}</a>
+                {% else %}
+                    {{ review.sitio_id }}
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <strong>Texto de la reseña:</strong>
+                <p>{{ review.texto }}</p>
+            </div>
+
+            <form method="post" action="{{ url_for('gestion_reviews.rechazar_review', review_id=review.id) }}">
+                <div class="mb-3">
+                    <label for="motivo" class="form-label">Motivo de rechazo <small class="text-muted">(máx. 200 caracteres)</small></label>
+                    <textarea id="motivo" name="motivo" class="form-control" rows="4" maxlength="200" required></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-danger" type="submit">Rechazar reseña</button>
+                    <a class="btn btn-secondary" href="{{ url_for('gestion_reviews.ver_review', review_id=review.id) }}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
