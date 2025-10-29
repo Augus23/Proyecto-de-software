@@ -68,7 +68,10 @@
                             <button type="submit" class="btn btn-success btn-sm w-100">Guardar</button>
                         </div>
                     </form>
-
+                    <form method="post" action="{{ url_for('gestion_sitios.replace_image',id_sitio=sitio.id ,id_image=img.id) }}" class="mt-2" enctype="multipart/form-data">
+                        <input type="file" id="file-{{ img.id }}" name="new_image" class="d-none" accept="image/jpg,image/webp,image/png,image/jpeg">
+                        <button type="button" class="btn btn-primary btn-sm w-100" onclick="document.getElementById('file-{{ img.id }}').click();">Reemplazar</button>
+                    </form>    
                     <!-- Formulario separado para eliminar imagen -->
                      {% if not img.portrait %}
                     <form method="post" action="{{ url_for('gestion_sitios.delete_image', id=img.id) }}" class="mt-2">
