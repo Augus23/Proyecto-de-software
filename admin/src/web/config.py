@@ -24,9 +24,9 @@ class ProductionConfig(Config):
 class DevelopmentConfig(Config):
     SECRET_KEY = 'your_development_secret_key'
 
-    MINIO_SERVER = 'localhost:9000'
-    MINIO_ACCESS_KEY = 'minioadmin'
-    MINIO_SECRET_KEY = 'minioadmin'
+    MINIO_SERVER = 'minio.proyecto2025.linti.unlp.edu.ar'
+    MINIO_ACCESS_KEY = '45TdezHMYBTmZSX81xpI'
+    MINIO_SECRET_KEY = 'xIJ45RTN9WkJnQzAdlSSVxyipSDe7CrQWB3Qs2uJ'
     MINIO_SECURE = False
     MINIO_BUCKET = 'grupo07'
     

@@ -304,7 +304,7 @@ def upload_images(id):
     sitio = board.get_sitio_by_id(id)
     archivos = request.files.getlist("images")
 
-    FORMATOS_VALIDOS = ["image/jpg", "image/png", "image/webp"]
+    FORMATOS_VALIDOS = ["image/jpeg","image/jpg", "image/png", "image/webp"]
     # Cantidad de imágenes ya cargadas
     cantidad_actual = len(sitio.imagenes)
     cantidad_nueva = len([f for f in archivos if f and f.filename != ""])
@@ -341,10 +341,14 @@ def upload_images(id):
             content_type=archivo.content_type
         )
 
+        orden_actual_max = max((img.order for img in sitio.imagenes), default=-1)
+        nuevo_orden = orden_actual_max + 1
+
         board.create_image(
             url=object_name,
             title=archivo.filename,
-            sitio_id=sitio.id
+            sitio_id=sitio.id,
+            order=nuevo_orden
         )
 
     flash("Imágenes subidas correctamente.", "success")

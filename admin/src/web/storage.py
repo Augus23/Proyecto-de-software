@@ -31,4 +31,5 @@ class Storage:
         bucket = current_app.config["MINIO_BUCKET"]
 
         return self._client.presigned_get_object(bucket, path, expires=timedelta(hours=1))
+    
 storage = Storage()
