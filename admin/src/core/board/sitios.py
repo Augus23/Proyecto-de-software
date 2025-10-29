@@ -1,3 +1,4 @@
+
 from src.core.database import Base
 from sqlalchemy import DateTime, Float
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -28,6 +29,7 @@ class Sitio(Base):
     fecha_registro: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     visible: Mapped[bool] = mapped_column(default=False)
     eliminado: Mapped[bool] = mapped_column(default=False)
+    visitas: Mapped[int] = mapped_column(default= 0, nullable=False)
     
     # Relación hacia la tabla intermedia
     sitio_tags = relationship("SitioTag", back_populates="sitio", cascade="all, delete-orphan")

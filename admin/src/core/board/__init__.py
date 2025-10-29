@@ -107,10 +107,24 @@ def build_sitios_query(filtros):
 
 
 def get_sitios_filtrados(filtros, limit, offset):
+    """
+    Soporta filtros normales y además filtros['order_by'] == 'popular'
+    que ordena por Sitio.visitas descendente.
+    """
+    # Si piden popular: usar la columna visitas como métrica
+    if filtros.get("order_by") == "popular":
+        q = build_sitios_query(filtros)
+        q = q.order_by(Sitio.visitas.desc(), Sitio.fecha_registro.desc())
+        return q.limit(limit).offset(offset).all()
+
+    # fallback: comportamiento anterior
     return build_sitios_query(filtros).limit(limit).offset(offset).all()
 
 
 def count_sitios_filtrados(filtros):
+    """
+    Devuelve el total (común para todos los modos; build_sitios_query aplica los filtros).
+    """
     return build_sitios_query(filtros).count()
 
 def create_tag(**kwargs):

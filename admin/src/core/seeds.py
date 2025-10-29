@@ -106,7 +106,8 @@ def run():
         anio_inauguracion=1898,
         categoria="Edificio histórico",
         fecha_registro=datetime.now(timezone.utc),
-        visible=True
+        visible=True,
+        visitas=2
     )
 
     sitio2 = board.create_sitio(
@@ -121,7 +122,8 @@ def run():
         anio_inauguracion=1936,
         categoria="Monumento",
         fecha_registro=datetime.now(timezone.utc),
-        visible=True
+        visible=True,
+        visitas=5
     )
 
     sitio3 = board.create_sitio(
@@ -136,7 +138,8 @@ def run():
         anio_inauguracion=1908,
         categoria="Teatro",
         fecha_registro=datetime.now(timezone.utc),
-        visible=False
+        visible=False,
+        visitas=10
     )
 
     tag1 = board.create_tag(nombre="Histórico", slug="historico")

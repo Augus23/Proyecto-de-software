@@ -35,7 +35,7 @@ def list_sites():
         city = request.args.get("city", type=str)
         province = request.args.get("province", type=str)
         tags = request.args.get("tags", type=str)  # coma-separados
-        order_by = request.args.get("order_by", "latest")
+        order_by = request.args.get("order_by", "latest", "popular")
         lat = request.args.get("lat", type=float)
         longi = request.args.get("long", request.args.get("lng"), type=float)
         radius = request.args.get("radius", type=float)
@@ -56,6 +56,7 @@ def list_sites():
             "orden_campo": "fecha_registro",
             "orden_direccion": "desc",
             "tags": [],
+            "order_by": order_by,
         }
 
         # Combinar name + description en el filtro texto (sitio_controller usa 'texto')
