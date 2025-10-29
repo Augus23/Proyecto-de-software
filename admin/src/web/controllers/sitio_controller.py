@@ -302,56 +302,57 @@ def add_images(id):
 @has_permission(permiso_code='site_update')
 def upload_images(id):
     sitio = board.get_sitio_by_id(id)
-    archivos = request.files.getlist("images")
+    image = request.files.get("images")
+    data = request.form.to_dict()
+    length = len(sitio.imagenes)
+    print ("la cant de imagenes es", length)
+    FORMATOS_VALIDOS = ["image/jpg", "image/png", "image/webp", "image/jpeg"]
 
-    FORMATOS_VALIDOS = ["image/jpeg","image/jpg", "image/png", "image/webp"]
-    # Cantidad de imágenes ya cargadas
-    cantidad_actual = len(sitio.imagenes)
-    cantidad_nueva = len([f for f in archivos if f and f.filename != ""])
+    if not image:
+        flash("Debe seleccionar una imagen.", "error")
+        return redirect(url_for("gestion_sitios.add_images", id=id))
 
-    if cantidad_actual + cantidad_nueva > 10:
-        flash(f"No se pueden subir {cantidad_nueva} imágenes. "
-            f"Actualmente el sitio tiene {cantidad_actual} imágenes y el máximo es 10.", "error")
+    if length >= 10:
+        flash(f"Supera el máximo de 10 imágenes por sitio.", "error")
+        return redirect(url_for("gestion_sitios.add_images", id=id))
+        
+    if image.mimetype not in FORMATOS_VALIDOS:      
+        flash("Formato no válido. Se acepta .jpg, .png, .webp, .jpeg ", "error")
+        return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
+    
+    image.seek(0, os.SEEK_END)
+    size = image.tell()
+    image.seek(0)
+
+    if size > 5 * 1024 * 1024:
+        flash("El tamaño máximo es 5MB.", "error")
         return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
 
-    client = current_app.storage
-    bucket_name = current_app.config["MINIO_BUCKET"]
-
-    for archivo in archivos:
-        if not archivo or archivo.filename == "":
-            continue
-        if archivo.mimetype not in FORMATOS_VALIDOS:
-            flash("Formato de imagen no permitido.", "error")
-            continue
-
-        archivo.seek(0, os.SEEK_END)
-        size = archivo.tell()
-        archivo.seek(0)
+    try:
+        order = int(data.get("orden")) if data.get("orden") else length + 1
+    except ValueError:
+        order = length + 1  # si el input esta mal o viene sin nada
+    if 1 <= order <= length:
+        for img in sitio.imagenes:
+            if img.order >= order:
+                img.order += 1
+    else:
+        order = length + 1 
         
-        if size > 5 * 1024 * 1024:  # más de 5 MB
-            flash(f"La imagen {archivo.filename} supera el tamaño máximo permitido.", "error")
-            continue
+    client = current_app.storage
+    bucket = current_app.config["MINIO_BUCKET"]
 
-        object_name = f"sitios/{sitio.id}/{archivo.filename}"
-        client.put_object(
-            bucket_name=bucket_name,
-            object_name=object_name,
-            data=archivo,
-            length=size,
-            content_type=archivo.content_type
-        )
+        
+    object_name = f"sitios/{sitio.id}/{image.filename}"
+    try:
+        client.put_object(bucket, object_name, image, size, content_type=image.content_type)
+        board.create_image(url=object_name, title = data.get("title"), description = data.get("description",""),order = order,  sitio_id=sitio.id)
+    except :
+        flash( "Error al subir la imagen.")
+        return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
 
-        orden_actual_max = max((img.order for img in sitio.imagenes), default=-1)
-        nuevo_orden = orden_actual_max + 1
+    flash("Imagen subidas correctamente.", "success")
 
-        board.create_image(
-            url=object_name,
-            title=archivo.filename,
-            sitio_id=sitio.id,
-            order=nuevo_orden
-        )
-
-    flash("Imágenes subidas correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
 
 @bp.post("/imagenes/<int:id>/update")
@@ -384,7 +385,12 @@ def delete_image(id):
     img = board.get_image_by_id(id)
     if img.portrait:
         flash("No se puede eliminar la imagen portada del sitio. Cambie la imagen portada antes de eliminar esta.", "error")
-        return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
+        return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id)) 
+    sitio =img.sitio
+    if img.order < len(sitio.imagenes):
+        for imagen in sitio.imagenes:
+            if imagen.order > img.order:
+                imagen.order -= 1
     board.delete_image(id)
     flash("Imagen eliminada correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))

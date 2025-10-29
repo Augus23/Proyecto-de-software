@@ -9,13 +9,35 @@
     <form method="post" action="{{ url_for('gestion_sitios.upload_images', id=sitio.id) }}"
         enctype="multipart/form-data" class="mb-4">
         <div class="mb-3">
-            <label for="images" class="form-label">Seleccionar imágenes (máx 10)</label>
-            <input type="file" id="images" name="images" accept="image/jpg,image/jpeg,image/webp,image/png" multiple
-                class="form-control">
+            <label for="images" class="form-label">Seleccionar imagen (máx 10)</label>
+            <input type="file" id="images" name="images" accept="image/jpg,image/webp,image/png,image/jpeg" 
+            class="form-control" required>
+        </div>
+        <!-- Formulario -->
+        <div id="metadata-fields" style="display: none;">
+            <div class="mb-3">
+                <label for="title" class="form-label">Título</label>
+                <input type="text" id="title" name="title" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Descripción (opcional)</label>
+                <textarea id="description" name="description" class="form-control" rows="2"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="orden" class="form-label">Orden (1 al {{ sitio.imagenes|length + 1}})</label>
+                <input type="number" id="orden" name="orden" class="form-control" min="1" max="{{ sitio.imagenes|length + 1 }}">
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="portada" name="portada" value="true">
+                <label class="form-check-label" for="portada">Usar como portada</label>
+            </div>
         </div>
 
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Subir imágenes</button>
+            <button type="submit" class="btn btn-primary">Subir imagen</button>
             <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn btn-secondary">Volver</a>
         </div>
     </form>
@@ -48,9 +70,11 @@
                     </form>
 
                     <!-- Formulario separado para eliminar imagen -->
+                     {% if not img.portrait %}
                     <form method="post" action="{{ url_for('gestion_sitios.delete_image', id=img.id) }}" class="mt-2">
                         <button type="submit" class="btn btn-danger btn-sm w-100">Eliminar</button>
                     </form>
+                    {% endif %}
 
                 </div>
             </div>
@@ -59,4 +83,37 @@
     </div>
 
 </div>
+<script>
+document.getElementById('images').addEventListener('change', function (event) {
+    const fileInput = event.target;
+    const metadataFields = document.getElementById('metadata-fields');
+    const titleInput = document.getElementById('title');
+
+    if (fileInput.files.length > 0) {
+        const fileName = fileInput.files[0].name;
+        const baseName = fileName.substring(0, fileName.lastIndexOf('.')) || fileName;
+        titleInput.value = baseName; // título por defecto = nombre del archivo
+        metadataFields.style.display = 'block';
+    } else {
+        metadataFields.style.display = 'none';
+    }
+});
+document.querySelectorAll('[name="orden"]').forEach(function(input) {
+    input.addEventListener('input', function() {
+        let order = parseInt(input.value);
+        let cards = document.querySelectorAll('.card');
+        cards = Array.from(cards);
+
+        // Reordenar imágenes si el número de orden es válido
+        if (order >= 1 && order <= cards.length) {
+            cards.forEach(function(card) {
+                let imgOrder = parseInt(card.getAttribute('data-order'));
+                if (imgOrder >= order) {
+                    card.style.order = imgOrder + 1;
+                }
+            });
+        }
+    });
+});
+</script>
 {% endblock %}
