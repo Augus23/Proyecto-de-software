@@ -9,7 +9,14 @@
         title="Recientes"
         :sites="sites"
         :loading="loading"
-        @view-all="goToList"
+        @view-all="goToList('latest')"
+      />
+
+      <SectionGrid
+        title="Más visitados"
+        :sites="popularSites"
+        :loading="loadingPopular"
+        @view-all="goToList('popular')"
       />
     </main>
   </div>
@@ -28,6 +35,10 @@ const loading = ref(false);
 const page = ref(1);
 const perPage = 6;
 
+// sección "Más visitados"
+const popularSites = ref([]);
+const loadingPopular = ref(false);
+
 async function loadSites({ pageNum = 1, q = null } = {}) {
   loading.value = true;
   try {
@@ -38,19 +49,33 @@ async function loadSites({ pageNum = 1, q = null } = {}) {
   }
 }
 
+async function loadPopular() {
+  loadingPopular.value = true;
+  try {
+    // "popular" debe soportarlo el backend; si no, usa el order_by que exponga (ej: most_visited)
+    popularSites.value = await fetchSites({ page: 1, perPage, orderBy: "popular" });
+  } finally {
+    loadingPopular.value = false;
+  }
+}
+
 function onSearch(term) {
-  // busca por nombre en la API
   page.value = 1;
   loadSites({ pageNum: 1, q: term });
 }
 
-function goToList() {
-  // redirige al listado público, ajusta la ruta si la tienes diferente
-  router.push({ name: "SitesList" });
+function goToList(orderBy) {
+  return () => {
+    const q = {};
+    if (orderBy) q.order_by = orderBy;
+    router.push({ name: "SitesList", query: q });
+  };
 }
 
 onMounted(() => {
   loadSites({ pageNum: page.value });
+  // carga perezosa de "Más visitados"
+  setTimeout(loadPopular, 250);
 });
 </script>
 

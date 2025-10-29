@@ -1,36 +1,30 @@
 // src/services/sitesService.js
 
-const API_URL = "http://127.0.0.1:5000/api/sites"; 
-// 👆 reemplazá XX por el número de tu grupo
+const API_URL = "http://127.0.0.1:5000/api/sites";
 
-export async function fetchSites({ page = 1, perPage = 6, orderBy = "latest", name } = {}) {
+function buildUrl(paramsObj = {}) {
   const params = new URLSearchParams();
-  params.append("page", page);
-  params.append("per_page", perPage);
-  params.append("order_by", orderBy);
-  if (name) params.append("name", name);
+  Object.entries(paramsObj).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") params.append(k, v);
+  });
+  return `${API_URL}?${params.toString()}`;
+}
 
-  const url = `${API_URL}?${params.toString()}`;
-
+export async function fetchSites({ page = 1, perPage = 6, orderBy = "latest", name, province } = {}) {
+  const url = buildUrl({ page, per_page: perPage, order_by: orderBy, name, province });
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}`);
-    }
+    console.debug("[fetchSites] GET", url);
+    const resp = await fetch(url, { mode: "cors" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    console.debug("[fetchSites] data", data);
 
-    const data = await response.json();
-
-    // Normalizar distintas formas de respuesta:
-    // - API propia: { meta: ..., items: [...] }
-    // - servicio anterior: { data: [...] }
-    // - o la API que devuelve directamente un array
     if (Array.isArray(data)) return data;
-    if (Array.isArray(data.items)) return data.items;
-    if (Array.isArray(data.data)) return data.data;
-
+    if (data && Array.isArray(data.items)) return data.items;
+    if (data && Array.isArray(data.data)) return data.data;
     return [];
-  } catch (error) {
-    console.error("Error al obtener los sitios:", error);
+  } catch (err) {
+    console.error("[fetchSites] error", err);
     return [];
   }
 }

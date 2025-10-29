@@ -6,8 +6,8 @@
       class="site-image"
     />
     <div class="site-info">
-      <h3 class="site-title">{{ site.name }}</h3>
-      <p class="site-meta">{{ site.city }} - {{ site.province }}</p>
+      <h3 class="site-title">{{ site.nombre }}</h3>
+      <p class="site-meta">{{ site.ciudad }} - {{ site.provincia }}</p>
       <p v-if="site.rating" class="site-rating">⭐ {{ site.rating }}</p>
     </div>
   </div>
