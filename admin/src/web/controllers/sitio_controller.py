@@ -106,7 +106,13 @@ def store():
         board.asociar_tag_sitio(sitio, tag, user_id) 
 
     flash("El sitio ha sido creado exitosamente", "success")
-    return redirect(url_for("gestion_sitios.listar_sitios"))
+    return redirect(url_for('gestion_sitios.confirmar_imagen', sitio_id=sitio.id))
+
+@bp.route("/confirmar_imagen/<int:sitio_id>", methods=["GET"])
+@login_required
+def confirmar_imagen(sitio_id):
+    sitio = board.get_sitio_by_id(sitio_id)
+    return render_template('gestion_sitios/confirmar_imagen.html', sitio=sitio)
 
 
 @bp.get("/editar_sitio/<int:id>")

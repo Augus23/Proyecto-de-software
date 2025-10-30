@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+
+{% block title %}Confirmar Imágenes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>¡Sitio creado exitosamente!</h3>
+    <p>¿Deseas agregar imágenes al sitio <strong>{{ sitio.nombre }}</strong>?</p>
+
+    <div class="d-flex gap-2">
+        <!-- Si el usuario quiere agregar una imagen, lo redirige a la vista de agregar imágenes -->
+        <a href="{{ url_for('gestion_sitios.add_images', id=sitio.id) }}" class="btn btn-primary">Sí, agregar imágenes</a>
+        
+        <!-- Si el usuario no quiere agregar imagen, lo redirige a la lista de sitios -->
+        <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-secondary">No, volver a la lista</a>
+    </div>
+</div>
+{% endblock %}
