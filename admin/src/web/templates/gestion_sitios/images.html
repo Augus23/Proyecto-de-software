@@ -68,15 +68,26 @@
                             <button type="submit" class="btn btn-success btn-sm w-100">Guardar</button>
                         </div>
                     </form>
-                    <form method="post" action="{{ url_for('gestion_sitios.replace_image',id_sitio=sitio.id ,id_image=img.id) }}" class="mt-2" enctype="multipart/form-data">
-                        <input type="file" id="file-{{ img.id }}" name="new_image" class="d-none" accept="image/jpg,image/webp,image/png,image/jpeg">
-                        <button type="button" class="btn btn-primary btn-sm w-100" onclick="document.getElementById('file-{{ img.id }}').click();">Reemplazar</button>
-                    </form>    
+                    <form id="form-{{ img.id }}" method="post" 
+                        action="{{ url_for('gestion_sitios.replace_image', id_image=img.id) }}" 
+                        class="mt-2"
+                        enctype="multipart/form-data">
+                        <input type="file" id="file-{{ img.id }}" name="new_image" class="d-none replace-input"
+                            accept="image/jpg,image/webp,image/png,image/jpeg"
+                            onchange="document.getElementById('form-{{ img.id }}').submit();">
+                        <span class="file-name text-muted small"></span>
+                        <button type="button" class="btn btn-primary btn-sm w-100"
+                            onclick="document.getElementById('file-{{ img.id }}').click();">
+                                Reemplazar
+                        </button>
+                    </form>                           
                     <!-- Formulario separado para eliminar imagen -->
                      {% if not img.portrait %}
                     <form method="post" action="{{ url_for('gestion_sitios.delete_image', id=img.id) }}" class="mt-2">
                         <button type="submit" class="btn btn-danger btn-sm w-100">Eliminar</button>
                     </form>
+                    {% else %}
+                    <div style="height: 38px;"></div>
                     {% endif %}
 
                 </div>
@@ -115,6 +126,13 @@ document.querySelectorAll('[name="orden"]').forEach(function(input) {
                     card.style.order = imgOrder + 1;
                 }
             });
+        }
+    });
+});
+document.querySelectorAll('.replace-input').forEach(input => {
+    input.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            this.closest('form').submit();
         }
     });
 });

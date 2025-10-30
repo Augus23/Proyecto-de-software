@@ -357,7 +357,7 @@ def upload_images(id):
         desmarcar_otra_portada(sitio, None)
     
     subidaImagen(portrait,image,sitio,size,order,data) 
-    flash("Imagen subidas correctamente.", "success")
+    flash("Imagen subida correctamente.", "success")
 
     return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
 
@@ -403,23 +403,22 @@ def delete_image(id):
     flash("Imagen eliminada correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
     
-@bp.post("sitios/<int:id_sitio>/imagenes/<int:id_image>/replace/")
+@bp.post("/imagenes/<int:id_image>/replace")
 @login_required
 @has_permission(permiso_code='site_update')
-def replace_image(id_sitio,id_image):
-    flash("Entró al controlador de reemplazo", "info")  # Para probar si entra
-    print(f"Reemplazando imagen en sitio {id_sitio}, imagen {id_image}")
-    sitio = board.get_sitio_by_id(id_sitio)
+def replace_image(id_image):
     image_to_replace = board.get_image_by_id(id_image)
+    sitio = board.get_sitio_by_id(image_to_replace.sitio_id)
     new_image = request.files.get("new_image")
     size = validarImagen(new_image,sitio)
     portrait = image_to_replace.portrait
     order = image_to_replace.order
+    base_title = os.path.splitext(new_image.filename)[0]
     data = {
-        "title":image_to_replace.title ,
+        "title":base_title, 
         "description":""
     }
     subidaImagen(portrait,new_image,sitio,size,order,data)
     board.delete_image(id_image)
     flash("Imagen reemplazada correctamente.", "success")
-    return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
+    return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
