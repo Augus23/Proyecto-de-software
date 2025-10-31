@@ -43,8 +43,8 @@
 </form>
 
 {% if reviews %}
-<div class="table-responsive">
-<table class="table table-striped align-middle">
+<div class="table-responsive usuarios-card">
+<table class="usuarios-tabla">
     <thead>
         <tr>
             <th>Fecha</th>
@@ -59,36 +59,38 @@
     <tbody>
         {% for r in reviews %}
         <tr>
-            <td>{{ r.inserted_at.strftime('%d/%m/%Y %H:%M') if r.inserted_at else '-' }}</td>
-            <td>
+            <td data-label="Fecha">{{ r.inserted_at.strftime('%d/%m/%Y %H:%M') if r.inserted_at else '-' }}</td>
+            <td data-label="Sitio">
                 {% if r.sitio_nombre %}
                     <a href="{{ url_for('gestion_sitios.show', id=r.sitio_id) }}">{{ r.sitio_nombre }}</a>
                 {% else %}
                     {{ r.sitio_id }}
                 {% endif %}
             </td>
-            <td>{{ r.user.email or (r.user.name ~ ' ' ~ r.user.surname) }}</td>
-            <td>{{ r.puntuacion }}</td>
-            <td class="text-truncate" style="max-width:360px;">{{ r.texto }}</td>
-            <td>{{ r.estado.value }}</td>
-            <td class="text-end">
-                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('gestion_reviews.ver_review', review_id=r.id) }}">Ver</a>
+            <td data-label="Usuario">{{ r.user.email or (r.user.name ~ ' ' ~ r.user.surname) }}</td>
+            <td data-label="Puntuación">{{ r.puntuacion }}</td>
+            <td data-label="Texto" class="text-truncate" style="max-width:360px;">{{ r.texto }}</td>
+            <td data-label="Estado">{{ r.estado.value }}</td>
+            <td class="text-end" data-label="Acciones">
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a class="btn-ver" href="{{ url_for('gestion_reviews.ver_review', review_id=r.id) }}">Ver</a>
 
-                {% if has_permission('review_approve') and r.estado.value == 'Pendiente' %}
-                <form style="display:inline;" method="post" action="{{ url_for('gestion_reviews.aprobar_review', review_id=r.id) }}">
-                    <button class="btn btn-sm btn-success" type="submit">Aprobar</button>
-                </form>
-                {% endif %}
+                    {% if has_permission('review_approve') and r.estado.value == 'Pendiente' %}
+                    <form class="m-0" method="post" action="{{ url_for('gestion_reviews.aprobar_review', review_id=r.id) }}">
+                        <button class="btn-ver" type="submit">Aprobar</button>
+                    </form>
+                    {% endif %}
 
-                {% if has_permission('review_reject') and r.estado.value == 'Pendiente' %}
-                <a class="btn btn-sm btn-warning" href="{{ url_for('gestion_reviews.form_rechazar', review_id=r.id) }}">Rechazar</a>
-                {% endif %}
+                    {% if has_permission('review_reject') and r.estado.value == 'Pendiente' %}
+                    <a class="btn-editar" href="{{ url_for('gestion_reviews.form_rechazar', review_id=r.id) }}">Rechazar</a>
+                    {% endif %}
 
-                {% if has_permission('review_destroy') %}
-                <form style="display:inline;" method="post" action="{{ url_for('gestion_reviews.eliminar_review', review_id=r.id) }}" onsubmit="return confirm('Eliminar reseña?');">
-                    <button class="btn btn-sm btn-danger" type="submit">Eliminar</button>
-                </form>
-                {% endif %}
+                    {% if has_permission('review_destroy') %}
+                    <form class="m-0" method="post" action="{{ url_for('gestion_reviews.eliminar_review', review_id=r.id) }}" onsubmit="return confirm('Eliminar reseña?');">
+                        <button class="btn-eliminar" type="submit">Eliminar</button>
+                    </form>
+                    {% endif %}
+                </div>
             </td>
         </tr>
         {% endfor %}
@@ -97,23 +99,17 @@
 </div>
 
 {% if total_pages and total_pages > 1 %}
-<nav class="d-flex justify-content-center" aria-label="Paginación reseñas">
-    <ul class="pagination">
-        {% if page > 1 %}
-        <li class="page-item"><a class="page-link" href="{{ url_for('gestion_reviews.listar_reviews', page=page-1, **filtros) }}">« Anterior</a></li>
-        {% else %}
-        <li class="page-item disabled"><span class="page-link">« Anterior</span></li>
-        {% endif %}
+<div class="sitios-paginacion">
+    {% if page > 1 %}
+        <a href="{{ url_for('gestion_reviews.listar_reviews', page=page-1, **filtros) }}" class="btn btn-page">« Anterior</a>
+    {% endif %}
 
-        <li class="page-item disabled"><span class="page-link">Página {{ page }} de {{ total_pages }}</span></li>
+    <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
 
-        {% if page < total_pages %}
-        <li class="page-item"><a class="page-link" href="{{ url_for('gestion_reviews.listar_reviews', page=page+1, **filtros) }}">Siguiente »</a></li>
-        {% else %}
-        <li class="page-item disabled"><span class="page-link">Siguiente »</span></li>
-        {% endif %}
-    </ul>
-</nav>
+    {% if page < total_pages %}
+        <a href="{{ url_for('gestion_reviews.listar_reviews', page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
+    {% endif %}
+</div>
 {% endif %}
 
 {% else %}
