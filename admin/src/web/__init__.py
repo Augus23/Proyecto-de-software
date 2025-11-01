@@ -15,6 +15,9 @@ from src.web.controllers.middlewares import register_middlewares
 from src.web.handlers.auth import is_authenticated
 from src.web.handlers.auth import has_permission
 from src.core.auth import has_permission_code
+from src.web.controllers.api.sitios.listar import sites_api
+from src.web.controllers.api.favoritos.listar import favorites
+from flask_cors import CORS
 from src.web.controllers.review_controller import bp as reviews_bp
 
 session = Session()
@@ -34,6 +37,8 @@ def create_app(env="development" , static_folder="../../static"):
     # Flags for maintenance mode
     register_middlewares(app)
 
+    CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}}, supports_credentials=True)
+
     @app.route('/')
     def home(): 
         return render_template('home.html')
@@ -46,6 +51,8 @@ def create_app(env="development" , static_folder="../../static"):
     app.register_blueprint(usuarios_bp)
     app.register_blueprint(tags_bp)
     app.register_blueprint(flags_bp)
+    app.register_blueprint(sites_api)
+    app.register_blueprint(favorites)
     app.register_blueprint(reviews_bp)
 
     @app.route('/moderacion_resenas')

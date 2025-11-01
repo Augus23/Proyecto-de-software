@@ -6,6 +6,7 @@ class Config:
     TESTING = False
     SECRET_KEY = 'your_secret_key_here'
     SESSION_TYPE = 'filesystem'
+    CORS_ORIGINS = ['*']
     SQLALCHEMY_ENGINE_OPTIONS = { 
         'pool_size': 10,
         'pool_recycle': 60,
@@ -14,6 +15,7 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
 
 class ProductionConfig(Config):
+    CORS_ORIGINS = ['https://admin-grupo07.proyecto2025.linti.unlp.edu.ar']
     SQLALCHEMY_ENGINES = { "default": environ.get("DATABASE_URL") }
 
 class DevelopmentConfig(Config):

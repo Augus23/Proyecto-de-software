@@ -6,7 +6,7 @@ from src.core.board.tag import Tag
 from src.core.board.sitios_historial import SiteHistory
 from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
-from sqlalchemy import func   
+from sqlalchemy import func
 from src.core.board.flags import Flag
 # Asegura que los modelos del package board se importen (registra mappers)
 from src.core.board.review import Review, ReviewStatus
@@ -107,11 +107,34 @@ def build_sitios_query(filtros):
 
 
 def get_sitios_filtrados(filtros, limit, offset):
-    return build_sitios_query(filtros).limit(limit).offset(offset).all()
+    """
+    Construye la query aplicando todos los filtros y ordena según filtros['order_by']:
+      - 'popular' -> ordenar por visitas (NULL -> 0) desc, luego fecha_registro desc
+      - 'latest'  -> fecha_registro desc
+    Limpia cualquier ORDER BY previo para asegurarse de que el criterio pedido tenga prioridad.
+    """
+    q = build_sitios_query(filtros)
+
+    order_by = (filtros.get("order_by") or "latest").lower()
+
+    if order_by == "popular":
+        # limpiar ORDER BY previo (si existiera) y aplicar ordering por visitas
+        q = q.order_by(None)
+        q = q.order_by(func.coalesce(Sitio.visitas, 0).desc(), Sitio.fecha_registro.desc())
+    else:
+        # limpiar ORDER BY previo y aplicar latest por defecto
+        q = q.order_by(None)
+        q = q.order_by(Sitio.fecha_registro.desc())
+
+    return q.limit(limit).offset(offset).all()
 
 
 def count_sitios_filtrados(filtros):
-    return build_sitios_query(filtros).count()
+    """
+    Devuelve el total de resultados que cumplen los filtros (sin agrupar).
+    """
+    q = build_sitios_query(filtros)
+    return q.count()
 
 def create_tag(**kwargs):
     tag = Tag(**kwargs)

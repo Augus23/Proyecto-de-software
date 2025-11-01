@@ -2,23 +2,93 @@
   <section class="section">
     <div class="section-header">
       <h2 class="section-title">{{ title }}</h2>
-      <button class="view-all" @click="$emit('view-all')">Ver todos</button>
+      <div class="actions">
+        <button class="btn-icon" @click="scrollPrev" :aria-label="`Anterior ${title}`">‹</button>
+        <button class="btn-icon" @click="scrollNext" :aria-label="`Siguiente ${title}`">›</button>
+      </div>
     </div>
 
     <div v-if="loading" class="loading">Cargando...</div>
-    <div v-else-if="sites.length === 0" class="empty">No hay sitios disponibles.</div>
-    <div v-else class="grid-container">
-      <SiteCard v-for="s in sites" :key="s.id" :site="s" />
+    <div v-else-if="!sites || sites.length === 0" class="empty">No hay sitios disponibles.</div>
+
+    <div v-else class="carousel" ref="track" @scroll="onScroll">
+      <div class="carousel-track">
+        <SiteCard v-for="s in sites" :key="s.id ?? s._id" :site="s" class="carousel-item" />
+      </div>
+    </div>
+
+    <div class="dots" v-if="sites && sites.length > 0">
+      <button
+        v-for="(dot, i) in pages"
+        :key="i"
+        :class="['dot', { active: i === currentPage }]"
+        @click="goToPage(i)"
+        :aria-label="`Ir a página ${i + 1} de ${title}`"
+      />
     </div>
   </section>
 </template>
 
 <script setup>
+import { ref, computed, watch, onMounted, nextTick } from "vue";
 import SiteCard from "@/components/SiteCard.vue";
-defineProps({
-  title: String,
-  sites: Array,
-  loading: Boolean,
+
+const props = defineProps({
+  title: { type: String, default: "" },
+  sites: { type: Array, default: () => [] },
+  loading: { type: Boolean, default: false },
+});
+
+const track = ref(null);
+const currentPage = ref(0);
+
+// Scroll helpers
+function scrollNext() {
+  if (!track.value) return;
+  const w = track.value.clientWidth || 1;
+  track.value.scrollBy({ left: w, behavior: "smooth" });
+}
+function scrollPrev() {
+  if (!track.value) return;
+  const w = track.value.clientWidth || 1;
+  track.value.scrollBy({ left: -w, behavior: "smooth" });
+}
+
+function onScroll() {
+  if (!track.value) return;
+  const w = track.value.clientWidth || 1;
+  const page = Math.round((track.value.scrollLeft || 0) / w);
+  currentPage.value = page;
+}
+
+const pages = computed(() => {
+  const items = Array.isArray(props.sites) ? props.sites.length : 0;
+  const visible = window.innerWidth >= 640 ? 3 : 2; // coincide con CSS
+  return Math.max(1, Math.ceil(items / visible));
+});
+
+function goToPage(i) {
+  if (!track.value) return;
+  const w = track.value.clientWidth || 1;
+  track.value.scrollTo({ left: i * w, behavior: "smooth" });
+  currentPage.value = i;
+}
+
+// cuando cambian los sitios, recalcular layout
+watch(
+  () => props.sites,
+  async () => {
+    await nextTick();
+    // pequeña espera para que el DOM se estabilice
+    setTimeout(() => onScroll(), 50);
+  },
+  { immediate: true }
+);
+
+onMounted(() => {
+  // recalcular al montar y al redimensionar
+  setTimeout(() => onScroll(), 50);
+  window.addEventListener("resize", onScroll);
 });
 </script>
 
@@ -38,30 +108,67 @@ defineProps({
   margin: 0;
   color: #0f172a;
 }
-.view-all {
-  background: transparent;
-  border: none;
-  color: #2563eb;
-  font-weight: 600;
+.actions {
+  display: flex;
+  gap: 0.4rem;
+}
+.btn-icon {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  color: #111827;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
   cursor: pointer;
-  padding: 0.25rem 0.5rem;
+  font-size: 18px;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
-.view-all:hover {
-  text-decoration: underline;
-}
+.btn-icon:hover { background:#f3f4f6; }
+
 .loading, .empty {
   color: #374151;
   padding: 0.75rem 0;
 }
-.grid-container {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+
+/* Carousel */
+.carousel {
+  overflow: hidden;
+  width: 100%;
+}
+.carousel-track {
+  display: flex;
   gap: 0.75rem;
+  padding: 0.25rem 0;
+  will-change: transform;
+}
+.carousel-item {
+  flex: 0 0 calc(50% - 0.375rem); /* 2 por fila (móvil) */
+  max-width: calc(50% - 0.375rem);
 }
 @media (min-width: 640px) {
-  .grid-container { grid-template-columns: repeat(3, 1fr); }
+  .carousel-item {
+    flex: 0 0 calc(33.333% - 0.5rem); /* 3 por fila (desktop) */
+    max-width: calc(33.333% - 0.5rem);
+  }
 }
-@media (min-width: 1024px) {
-  .grid-container { grid-template-columns: repeat(4, 1fr); }
+
+/* Puntos / Dots */
+.dots {
+  display:flex;
+  gap:0.5rem;
+  justify-content:center;
+  margin-top:0.6rem;
 }
+.dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#d1d5db;
+  border:none;
+  cursor:pointer;
+}
+.dot.active { background:#2563eb; }
 </style>
