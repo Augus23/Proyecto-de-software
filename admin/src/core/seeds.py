@@ -1,6 +1,6 @@
 from src.core import auth 
 from src.core import board
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 def run():
     # Flags
@@ -105,9 +105,10 @@ def run():
         estado_conservacion="Bueno",
         anio_inauguracion=1898,
         categoria="Edificio histórico",
-        fecha_registro=datetime.now(timezone.utc),
+        fecha_registro=datetime.now() - timedelta(days=10),  # intermedio
         visible=True,
-        visitas=2
+        visitas=2,
+        puntaje_promedio=3.5
     )
 
     sitio2 = board.create_sitio(
@@ -121,9 +122,10 @@ def run():
         estado_conservacion="Regular",
         anio_inauguracion=1936,
         categoria="Monumento",
-        fecha_registro=datetime.now(timezone.utc),
+        fecha_registro=datetime.now() - timedelta(days=7),
         visible=True,
-        visitas=5
+        visitas=5,
+        puntaje_promedio=4.0
     )
 
     sitio3 = board.create_sitio(
@@ -137,9 +139,44 @@ def run():
         estado_conservacion="Bueno",
         anio_inauguracion=1908,
         categoria="Teatro",
-        fecha_registro=datetime.now(timezone.utc),
+        fecha_registro=datetime.now() - timedelta(days=20),
         visible=False,
-        visitas=10
+        visitas=10,
+        puntaje_promedio=4.7
+    )
+
+    sitio4 = board.create_sitio(
+        nombre="Museo Moderno",
+        descripcion_breve="Colección de arte moderno.",
+        descripcion_completa="Museo con exposiciones temporales y colección permanente de artistas contemporáneos.",
+        ciudad="La Plata",
+        provincia="Buenos Aires",
+        latitud=-34.9214,
+        longitud=-57.9545,
+        estado_conservacion="Bueno",
+        anio_inauguracion=1950,
+        categoria="Museo",
+        fecha_registro=datetime.now() - timedelta(days=5),
+        visible=True,
+        visitas=8,
+        puntaje_promedio=4.95  # mejor puntuado
+    )
+
+    sitio5 = board.create_sitio(
+        nombre="Plaza Nueva",
+        descripcion_breve="Plaza céntrica renovada.",
+        descripcion_completa="Recientemente remodelada, ideal para eventos y ferias.",
+        ciudad="Rosario",
+        provincia="Santa Fe",
+        latitud=-32.9468,
+        longitud=-60.6393,
+        estado_conservacion="Regular",
+        anio_inauguracion=2015,
+        categoria="Plaza",
+        fecha_registro=datetime.now() - timedelta(days=1),  # la más reciente
+        visible=True,
+        visitas=1,
+        puntaje_promedio=2.8
     )
 
     tag1 = board.create_tag(nombre="Histórico", slug="historico")

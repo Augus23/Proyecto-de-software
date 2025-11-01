@@ -25,6 +25,7 @@ def _sitio_to_dict(s):
             for t in (getattr(s, "tags", []) or [])
         ],
         "visitas": getattr(s, "visitas", None),
+        "puntaje_promedio": float(getattr(s, "puntaje_promedio", 0) or 0),
     }
 
 

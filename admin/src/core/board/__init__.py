@@ -108,22 +108,25 @@ def build_sitios_query(filtros):
 
 def get_sitios_filtrados(filtros, limit, offset):
     """
-    Construye la query aplicando todos los filtros y ordena según filtros['order_by']:
-      - 'popular' -> ordenar por visitas (NULL -> 0) desc, luego fecha_registro desc
-      - 'latest'  -> fecha_registro desc
-    Limpia cualquier ORDER BY previo para asegurarse de que el criterio pedido tenga prioridad.
+    Aplica los filtros existentes y garantiza que cuando se pide un order_by explícito
+    ('popular','best','latest') se eliminen ORDER BY previos y se aplique el nuevo criterio.
     """
     q = build_sitios_query(filtros)
 
     order_by = (filtros.get("order_by") or "latest").lower()
 
+    # si el front pidió un orden explícito garantizamos que sea el único ORDER BY
+    if order_by in ("popular", "best", "latest"):
+        q = q.order_by(None)
+
     if order_by == "popular":
-        # limpiar ORDER BY previo (si existiera) y aplicar ordering por visitas
-        q = q.order_by(None)
+        # ordenar por visitas (NULL -> 0) desc, tie-breaker fecha
         q = q.order_by(func.coalesce(Sitio.visitas, 0).desc(), Sitio.fecha_registro.desc())
+    elif order_by == "best":
+        # ordenar por puntaje promedio (puntaje_promedio) desc, tie-breaker fecha
+        q = q.order_by(func.coalesce(Sitio.puntaje_promedio, 0).desc(), Sitio.fecha_registro.desc())
     else:
-        # limpiar ORDER BY previo y aplicar latest por defecto
-        q = q.order_by(None)
+        # latest u otro -> por fecha desc
         q = q.order_by(Sitio.fecha_registro.desc())
 
     return q.limit(limit).offset(offset).all()

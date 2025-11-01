@@ -18,6 +18,13 @@
         :loading="loadingPopular"
         @view-all="goToList('popular')"
       />
+
+      <SectionGrid
+        title="Mejor puntuados"
+        :sites="bestSites"
+        :loading="loadingBest"
+        @view-all="goToList('best')"
+      />
     </main>
   </div>
 </template>
@@ -39,6 +46,10 @@ const perPage = 6;
 const popularSites = ref([]);
 const loadingPopular = ref(false);
 
+// nueva sección "Mejor puntuados"
+const bestSites = ref([]);
+const loadingBest = ref(false);
+
 async function loadSites({ pageNum = 1, q = null } = {}) {
   loading.value = true;
   try {
@@ -52,10 +63,18 @@ async function loadSites({ pageNum = 1, q = null } = {}) {
 async function loadPopular() {
   loadingPopular.value = true;
   try {
-    // "popular" debe soportarlo el backend; si no, usa el order_by que exponga (ej: most_visited)
     popularSites.value = await fetchSites({ page: 1, perPage, orderBy: "popular" });
   } finally {
     loadingPopular.value = false;
+  }
+}
+
+async function loadBest() {
+  loadingBest.value = true;
+  try {
+    bestSites.value = await fetchSites({ page: 1, perPage, orderBy: "best" });
+  } finally {
+    loadingBest.value = false;
   }
 }
 
@@ -76,6 +95,7 @@ onMounted(() => {
   loadSites({ pageNum: page.value });
   // carga perezosa de "Más visitados"
   setTimeout(loadPopular, 250);
+  setTimeout(loadBest, 400);
 });
 </script>
 

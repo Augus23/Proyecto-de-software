@@ -1,6 +1,5 @@
-
 from src.core.database import Base
-from sqlalchemy import DateTime, Float
+from sqlalchemy import DateTime, Float, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
@@ -30,6 +29,11 @@ class Sitio(Base):
     visible: Mapped[bool] = mapped_column(default=False)
     eliminado: Mapped[bool] = mapped_column(default=False)
     visitas: Mapped[int] = mapped_column(default= 0, nullable=False)
+    # nuevo: puntaje promedio guardado
+    avg_rating: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    
+    # nuevo campo en español
+    puntaje_promedio: Mapped[float] = mapped_column('puntaje_promedio', Float, default=0.0, nullable=False)
     
     # Relación hacia la tabla intermedia
     sitio_tags = relationship("SitioTag", back_populates="sitio", cascade="all, delete-orphan")
