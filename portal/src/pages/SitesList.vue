@@ -24,9 +24,19 @@
             <option value="Río Negro">Río Negro</option>
           </select>
         </label>
-        <label>Tags (coma-sep)
-          <input v-model="tagsText" placeholder="historico,cultural" />
-        </label>
+
+        <fieldset class="tags-filter" v-if="availableTags.length">
+          <legend>Tags:</legend>
+          <div class="tags-list">
+            <label v-for="t in availableTags" :key="tagKey(t)">
+              <input type="checkbox" :value="tagValue(t)" v-model="selectedTags" />
+              {{ t.nombre || t.name || t.slug || tagValue(t) }}
+            </label>
+          </div>
+        </fieldset>
+
+        <label v-else>Tags (no disponibles aún)</label>
+
         <label>
           <input type="checkbox" v-model="favorites" /> Favoritos
         </label>
@@ -79,7 +89,6 @@ const loading = ref(false);
 const q = ref(route.query.name || route.query.q || "");
 const city = ref(route.query.city || "");
 const province = ref(route.query.province || "");
-const tagsText = ref((route.query.tags && Array.isArray(route.query.tags)) ? route.query.tags.join(",") : (route.query.tags || ""));
 const favorites = ref(route.query.favorites === "1" || route.query.favorites === "true");
 const orderBy = ref(route.query.order_by || "latest");
 const page = ref(parseInt(route.query.page || "1", 10) || 1);
@@ -87,13 +96,50 @@ const perPage = ref(parseInt(route.query.per_page || "12", 10) || 12);
 
 const showFilters = ref(false);
 
-const tags = computed(() => tagsText.value ? tagsText.value.split(",").map(t => t.trim()).filter(Boolean) : []);
+// tags state: availableTags built from API items when no /api/tags endpoint
+const availableTags = ref([]); // array of tag objects {id, nombre, slug} or strings
+const selectedTags = ref(
+  route.query.tags ? String(route.query.tags).split(",").map(s => s.trim()).filter(Boolean) : []
+);
 
+// helpers to normalize tag identity/value
+function tagValue(t) {
+  // prefer id if present, else slug or name
+  return (t.id !== undefined && t.id !== null) ? String(t.id) : (t.slug || t.nombre || t.name || String(t));
+}
+function tagKey(t) {
+  return tagValue(t);
+}
+
+// computed arrays and meta
 const totalPages = computed(() => Math.max(1, Math.ceil((meta.value.total || 0) / meta.value.per_page)));
+const metaText = computed(() => `${meta.value.total || 0} resultados — página ${meta.value.page || 1}`);
 
-const metaText = computed(() => {
-  return `${meta.value.total || 0} resultados — página ${meta.value.page || 1}`;
-});
+// collect tags from items (safe if no /api/tags)
+function collectTagsFromItems(itemsArr) {
+  const map = new Map();
+  for (const s of itemsArr || []) {
+    const tlist = s.tags || s.tag_list || s.tags_list || [];
+    if (!Array.isArray(tlist)) continue;
+    for (const t of tlist) {
+      // t can be string or object
+      const key = (t && (t.id || t.slug || t.nombre)) ? (t.id ? String(t.id) : (t.slug || t.nombre)) : String(t);
+      if (!map.has(key)) {
+        const obj = typeof t === "string" ? { slug: t } : { id: t.id, nombre: t.nombre || t.name, slug: t.slug };
+        map.set(key, obj);
+      }
+    }
+  }
+  // append new tags but preserve previously selected ones
+  const merged = Array.from(map.values());
+  // keep deterministic order: existing availableTags first, then new ones not present
+  const existingKeys = new Set(availableTags.value.map(tagValue));
+  for (const nt of merged) {
+    if (!existingKeys.has(tagValue(nt))) availableTags.value.push(nt);
+  }
+  // if availableTags empty, set to merged
+  if (availableTags.value.length === 0) availableTags.value = merged;
+}
 
 async function load() {
   loading.value = true;
@@ -105,11 +151,13 @@ async function load() {
       name: q.value || undefined,
       city: city.value || undefined,
       province: province.value || undefined,
-      tags: tags.value.length ? tags.value : undefined,
+      tags: selectedTags.value.length ? selectedTags.value : undefined,
       favorites: favorites.value ? true : undefined
     });
     items.value = resp.items;
     meta.value = resp.meta;
+    // build availableTags from returned items if we don't have a global tag list
+    collectTagsFromItems(resp.items || []);
   } catch (err) {
     console.error("fetchSites error", err);
     items.value = [];
@@ -128,7 +176,7 @@ function pushQuery() {
   if (q.value) qp.name = q.value;
   if (city.value) qp.city = city.value;
   if (province.value) qp.province = province.value;
-  if (tags.value.length) qp.tags = tags.value.join(",");
+  if (selectedTags.value.length) qp.tags = selectedTags.value.join(",");
   if (favorites.value) qp.favorites = "1";
   router.replace({ name: route.name || "SitesList", query: qp }).catch(()=>{});
 }
@@ -147,7 +195,7 @@ function resetFilters() {
   q.value = "";
   city.value = "";
   province.value = "";
-  tagsText.value = "";
+  selectedTags.value = [];
   favorites.value = false;
   orderBy.value = "latest";
   page.value = 1;
@@ -162,11 +210,10 @@ function goToPage(p) {
 
 // react to back/forward changes
 watch(() => route.query, (nv) => {
-  // sync local state from query (keeps back button working)
   q.value = nv.name || nv.q || "";
   city.value = nv.city || "";
   province.value = nv.province || "";
-  tagsText.value = nv.tags || "";
+  selectedTags.value = nv.tags ? String(nv.tags).split(",").map(s => s.trim()).filter(Boolean) : [];
   favorites.value = nv.favorites === "1" || nv.favorites === "true";
   orderBy.value = nv.order_by || "latest";
   page.value = parseInt(nv.page || "1", 10) || 1;
@@ -186,6 +233,9 @@ onMounted(() => {
 .search-row input { flex:1; padding:0.5rem; }
 .filters-toggle { display:block; margin-top:0.5rem; }
 .filters-accordion { display:flex; flex-direction:column; gap:0.5rem; margin-top:0.5rem; }
+
+.tags-list { display:flex; gap:0.6rem; flex-wrap:wrap; }
+.tags-list label { display:inline-flex; align-items:center; gap:0.3rem; }
 
 .grid {
   display:grid;
