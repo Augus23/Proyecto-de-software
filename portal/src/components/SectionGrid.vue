@@ -2,9 +2,13 @@
   <section class="section">
     <div class="section-header">
       <h2 class="section-title">{{ title }}</h2>
-      <div class="actions">
-        <button class="btn-icon" @click="scrollPrev" :aria-label="`Anterior ${title}`">‹</button>
-        <button class="btn-icon" @click="scrollNext" :aria-label="`Siguiente ${title}`">›</button>
+
+      <div class="header-right">
+        <button class="btn-view-all" @click="$emit('view-all')">Ver todo</button>
+        <div class="actions">
+          <button class="btn-icon" @click="scrollPrev" :aria-label="`Anterior ${title}`">‹</button>
+          <button class="btn-icon" @click="scrollNext" :aria-label="`Siguiente ${title}`">›</button>
+        </div>
       </div>
     </div>
 
@@ -63,7 +67,7 @@ function onScroll() {
 
 const pages = computed(() => {
   const items = Array.isArray(props.sites) ? props.sites.length : 0;
-  const visible = window.innerWidth >= 640 ? 3 : 2; // coincide con CSS
+  const visible = window.innerWidth >= 640 ? 3 : 2;
   return Math.max(1, Math.ceil(items / visible));
 });
 
@@ -79,14 +83,12 @@ watch(
   () => props.sites,
   async () => {
     await nextTick();
-    // pequeña espera para que el DOM se estabilice
     setTimeout(() => onScroll(), 50);
   },
   { immediate: true }
 );
 
 onMounted(() => {
-  // recalcular al montar y al redimensionar
   setTimeout(() => onScroll(), 50);
   window.addEventListener("resize", onScroll);
 });
@@ -108,6 +110,22 @@ onMounted(() => {
   margin: 0;
   color: #0f172a;
 }
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+}
+.btn-view-all {
+  background: transparent;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+.btn-view-all:hover { background: rgba(37,99,235,0.06); }
+
 .actions {
   display: flex;
   gap: 0.4rem;
@@ -145,12 +163,12 @@ onMounted(() => {
   will-change: transform;
 }
 .carousel-item {
-  flex: 0 0 calc(50% - 0.375rem); /* 2 por fila (móvil) */
+  flex: 0 0 calc(50% - 0.375rem);
   max-width: calc(50% - 0.375rem);
 }
 @media (min-width: 640px) {
   .carousel-item {
-    flex: 0 0 calc(33.333% - 0.5rem); /* 3 por fila (desktop) */
+    flex: 0 0 calc(33.333% - 0.5rem);
     max-width: calc(33.333% - 0.5rem);
   }
 }

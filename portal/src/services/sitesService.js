@@ -3,28 +3,32 @@
 const API_URL = "http://127.0.0.1:5000/api/sites";
 
 function buildUrl(paramsObj = {}) {
-  const params = new URLSearchParams();
-  Object.entries(paramsObj).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== "") params.append(k, v);
-  });
-  return `${API_URL}?${params.toString()}`;
+    const params = new URLSearchParams();
+    if (paramsObj.page) params.set("page", paramsObj.page);
+    if (paramsObj.perPage) params.set("per_page", paramsObj.perPage);
+    if (paramsObj.orderBy) params.set("order_by", paramsObj.orderBy);
+    if (paramsObj.name) params.set("name", paramsObj.name);
+    if (paramsObj.city) params.set("city", paramsObj.city);
+    if (paramsObj.province) params.set("province", paramsObj.province);
+    if (paramsObj.tags && Array.isArray(paramsObj.tags)) params.set("tags", paramsObj.tags.join(","));
+    if (typeof paramsObj.favorites !== "undefined") params.set("favorites", paramsObj.favorites ? "1" : "0");
+    if (paramsObj.lat) params.set("lat", paramsObj.lat);
+    if (paramsObj.long) params.set("long", paramsObj.long);
+    if (paramsObj.radius) params.set("radius", paramsObj.radius);
+    return `${API_URL}?${params.toString()}`;
 }
 
-export async function fetchSites({ page = 1, perPage = 6, orderBy = "latest", name, province } = {}) {
-  const url = buildUrl({ page, per_page: perPage, order_by: orderBy, name, province });
-  try {
-    console.debug("[fetchSites] GET", url);
-    const resp = await fetch(url, { mode: "cors" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-    console.debug("[fetchSites] data", data);
-
-    if (Array.isArray(data)) return data;
-    if (data && Array.isArray(data.items)) return data.items;
-    if (data && Array.isArray(data.data)) return data.data;
-    return [];
-  } catch (err) {
-    console.error("[fetchSites] error", err);
-    return [];
-  }
+export async function fetchSites({ page = 1, perPage = 12, orderBy = "latest", name, city, province, tags, favorites, lat, long, radius } = {}) {
+    const url = buildUrl({ page, perPage, orderBy, name, city, province, tags, favorites, lat, long, radius });
+    const res = await fetch(url, { credentials: "include" });
+    if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`API error ${res.status}: ${text}`);
+    }
+    const json = await res.json();
+    // devolver forma convenient: { items, meta }
+    return {
+        items: json.items || [],
+        meta: json.meta || { page, per_page: perPage, total: 0 }
+    };
 }

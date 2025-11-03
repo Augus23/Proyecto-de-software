@@ -1,15 +1,11 @@
 import { createRouter, createWebHistory } from "vue-router";
-import Home from "@/pages/HomePage.vue";
+import HomePage from "@/pages/HomePage.vue";
+import SitesList from "@/pages/SitesList.vue";
 
 const routes = [
-  { path: "/", name: "Home", component: Home },
-  //{ path: "/listado", name: "Listado", component: () => import("@/pages/Listado.vue") },
-  //{ path: "/sitio/:id", name: "Detalle", component: () => import("@/pages/Detalle.vue") },
+  { path: "/", name: "Home", component: HomePage },
+  { path: "/sitios", name: "SitesList", component: SitesList },
+  { path: "/listado", redirect: { name: "SitesList" } }, // redirect compatible con enlaces existentes
 ];
 
-const router = createRouter({
-  history: createWebHistory(),
-  routes,
-});
-
-export default router;
+export default createRouter({ history: createWebHistory(), routes });
