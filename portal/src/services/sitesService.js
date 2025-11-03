@@ -10,7 +10,16 @@ function buildUrl(paramsObj = {}) {
     if (paramsObj.name) params.set("name", paramsObj.name);
     if (paramsObj.city) params.set("city", paramsObj.city);
     if (paramsObj.province) params.set("province", paramsObj.province);
-    if (paramsObj.tags && Array.isArray(paramsObj.tags)) params.set("tags", paramsObj.tags.join(","));
+
+    // tags: aceptar Array o String (coma-separada)
+    if (paramsObj.tags) {
+        if (Array.isArray(paramsObj.tags)) {
+            if (paramsObj.tags.length) params.set("tags", paramsObj.tags.join(","));
+        } else if (typeof paramsObj.tags === "string" && paramsObj.tags.trim() !== "") {
+            params.set("tags", paramsObj.tags);
+        }
+    }
+
     if (typeof paramsObj.favorites !== "undefined") params.set("favorites", paramsObj.favorites ? "1" : "0");
     if (paramsObj.lat) params.set("lat", paramsObj.lat);
     if (paramsObj.long) params.set("long", paramsObj.long);

@@ -1,9 +1,8 @@
 from datetime import datetime, timezone
-from sqlalchemy import asc, desc, or_
+from sqlalchemy import asc, desc, or_, func
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
-from src.core.board.sitios_historial import SiteHistory
 from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
 from sqlalchemy import func
@@ -57,27 +56,37 @@ def delete_sitio(sitio):
 
 
 def build_sitios_query(filtros):
-    # Arma la query with los filtros necesarios
-    query = db.session.query(Sitio)
-    query = query.filter(Sitio.eliminado.is_(False))
+    """
+    Construye la query base aplicando filtros.
+    - tags: acepta "1,2" ó ["1","cultural"] ó "cultural,historico"
+    - para tags usamos subquery (Sitio.id IN (subq)) para evitar DISTINCT ON vs ORDER BY issues.
+    """
+    query = db.session.query(Sitio).filter(Sitio.eliminado.is_(False))
 
-    if filtros["ciudad"]:
+    # filtros simples
+    if filtros.get("ciudad"):
         query = query.filter(Sitio.ciudad.ilike(f"%{filtros['ciudad']}%"))
-    if filtros["provincia"]:
+    if filtros.get("provincia"):
         query = query.filter(Sitio.provincia == filtros["provincia"])
-    if filtros["estado"]:
+    if filtros.get("estado"):
         query = query.filter(Sitio.estado_conservacion == filtros["estado"])
-    if filtros["fecha_desde"]:
-        fecha_desde = datetime.strptime(filtros["fecha_desde"], "%Y-%m-%d").date()
-        query = query.filter(Sitio.fecha_registro >= fecha_desde)
-    if filtros["fecha_hasta"]:
-        fecha_hasta = datetime.strptime(filtros["fecha_hasta"], "%Y-%m-%d").date()
-        query = query.filter(Sitio.fecha_registro <= fecha_hasta)
-    if filtros["visible"] == "on":
+    if filtros.get("fecha_desde"):
+        try:
+            fecha_desde = datetime.strptime(filtros["fecha_desde"], "%Y-%m-%d").date()
+            query = query.filter(Sitio.fecha_registro >= fecha_desde)
+        except Exception:
+            pass
+    if filtros.get("fecha_hasta"):
+        try:
+            fecha_hasta = datetime.strptime(filtros["fecha_hasta"], "%Y-%m-%d").date()
+            query = query.filter(Sitio.fecha_registro <= fecha_hasta)
+        except Exception:
+            pass
+    if filtros.get("visible") in ("1", "true", "on", True):
         query = query.filter(Sitio.visible.is_(True))
 
-    # Filtro de texto libre en nombre o descripcion breve
-    if filtros["texto"]:
+    # texto libre en nombre o descripcion breve
+    if filtros.get("texto"):
         query = query.filter(
             or_(
                 Sitio.nombre.ilike(f"%{filtros['texto']}%"),
@@ -85,59 +94,72 @@ def build_sitios_query(filtros):
             )
         )
 
-   # --- Filtro por tags ---
-    if filtros["tags"]:
-        query = query.join(Sitio.sitio_tags)  # Usamos la relación Sitio.sitio_tags para hacer el join con la tabla intermedia
-        query = query.join(Tag)  # Join con la tabla Tag
-        query = query.filter(Tag.id.in_(filtros["tags"])).distinct()  # Filtramos por los tags seleccionados
+    # --- tags: construir subquery de sitio_ids para filtrar por Sitio.id IN (subq) ---
+    tags_raw = filtros.get("tags")
+    if tags_raw:
+        # normalizar a lista de strings
+        if isinstance(tags_raw, str):
+            tags_list = [t.strip() for t in tags_raw.split(",") if t.strip()]
+        elif isinstance(tags_raw, (list, tuple)):
+            tags_list = [str(t).strip() for t in tags_raw if str(t).strip()]
+        else:
+            tags_list = []
 
-    # Ordenar segun el campo (nomb/desc) y direccion (asc/desc) 
-    campo = filtros["orden_campo"]
-    direccion = filtros["orden_direccion"]
+        tag_ids = []
+        tag_slugs = []
+        for t in tags_list:
+            if str(t).isdigit():
+                try:
+                    tag_ids.append(int(t))
+                except Exception:
+                    continue
+            else:
+                tag_slugs.append(t)
 
-    if campo == "nombre":
-        orden = asc(Sitio.nombre) if direccion == "asc" else desc(Sitio.nombre)
-    elif campo == "ciudad":
-        orden = asc(Sitio.ciudad) if direccion == "asc" else desc(Sitio.ciudad)
-    else:  # default = fecha_registro
-        orden = asc(Sitio.fecha_registro) if direccion == "asc" else desc(Sitio.fecha_registro)
+        if tag_ids or tag_slugs:
+            subq = db.session.query(SitioTag.sitio_id).join(Tag, Tag.id == SitioTag.tag_id)
+            conds = []
+            if tag_ids:
+                conds.append(Tag.id.in_(tag_ids))
+            if tag_slugs:
+                lower_slugs = [s.lower() for s in tag_slugs]
+                conds.append(func.lower(Tag.slug).in_(lower_slugs))
+                conds.append(func.lower(Tag.nombre).in_(lower_slugs))
+            subq = subq.filter(or_(*conds)).subquery()
+            query = query.filter(Sitio.id.in_(db.session.query(subq.c.sitio_id)))
+    # --- fin tags ---
 
-    query = query.order_by(orden)
+    # Orden por defecto o según filtros['order_by']
+    order_by = (filtros.get("order_by") or filtros.get("orden_campo") or "latest").lower()
+    if order_by == "popular":
+        query = query.order_by(func.coalesce(Sitio.visitas, 0).desc(), Sitio.fecha_registro.desc())
+    elif order_by == "best" or order_by == "mejor":
+        query = query.order_by(func.coalesce(Sitio.puntaje_promedio, 0).desc(), Sitio.fecha_registro.desc())
+    elif order_by == "name_asc":
+        query = query.order_by(asc(Sitio.nombre))
+    elif order_by == "name_desc":
+        query = query.order_by(desc(Sitio.nombre))
+    else:
+        # latest por defecto
+        query = query.order_by(Sitio.fecha_registro.desc())
+
     return query
 
 
-def get_sitios_filtrados(filtros, limit, offset):
-    """
-    Aplica los filtros existentes y garantiza que cuando se pide un order_by explícito
-    ('popular','best','latest') se eliminen ORDER BY previos y se aplique el nuevo criterio.
-    """
+def get_sitios_filtrados(filtros, limit=12, offset=0):
     q = build_sitios_query(filtros)
-
-    order_by = (filtros.get("order_by") or "latest").lower()
-
-    # si el front pidió un orden explícito garantizamos que sea el único ORDER BY
-    if order_by in ("popular", "best", "latest"):
-        q = q.order_by(None)
-
-    if order_by == "popular":
-        # ordenar por visitas (NULL -> 0) desc, tie-breaker fecha
-        q = q.order_by(func.coalesce(Sitio.visitas, 0).desc(), Sitio.fecha_registro.desc())
-    elif order_by == "best":
-        # ordenar por puntaje promedio (puntaje_promedio) desc, tie-breaker fecha
-        q = q.order_by(func.coalesce(Sitio.puntaje_promedio, 0).desc(), Sitio.fecha_registro.desc())
-    else:
-        # latest u otro -> por fecha desc
-        q = q.order_by(Sitio.fecha_registro.desc())
-
     return q.limit(limit).offset(offset).all()
 
 
 def count_sitios_filtrados(filtros):
     """
-    Devuelve el total de resultados que cumplen los filtros (sin agrupar).
+    Cuenta resultados únicos aplicando los mismos filtros.
+    Hacemos una subquery que selecciona los ids y contamos sobre ella para evitar duplicados.
     """
     q = build_sitios_query(filtros)
-    return q.count()
+    sub_ids = q.with_entities(Sitio.id).subquery()
+    total = db.session.query(func.count()).select_from(sub_ids).scalar()
+    return int(total or 0)
 
 def create_tag(**kwargs):
     tag = Tag(**kwargs)
