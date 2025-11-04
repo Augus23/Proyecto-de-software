@@ -310,3 +310,8 @@ a:focus, button:focus {
 .logo-img:hover {
     transform: scale(1.05);    
 }
+.portada-thumb {
+    width: 70px;  
+    height: 60px;  
+    object-fit: cover;  
+}
