@@ -74,8 +74,17 @@ def create():
 @login_required
 @has_permission(permiso_code='site_new')
 def store():
-    data = request.form.to_dict()
-    data["visible"] = "visible" in request.form
+    form = request.form
+    files = request.files.getlist("images")
+
+    campos_sitio = [
+        "nombre", "descripcion_breve", "descripcion_completa", "ciudad",
+        "provincia", "latitud", "longitud", "estado_conservacion",
+        "anio_inauguracion", "categoria"
+    ]
+
+    data = {campo: form.get(campo) for campo in campos_sitio}
+    data["visible"] = "visible" in form
 
     # Procesar tags seleccionados (aunque haya errores)
     tag_ids = request.form.getlist("tags")
@@ -104,6 +113,31 @@ def store():
     board.registrar_historial(sitio.id, user_id, "Creación")
     for tag in tags:
         board.asociar_tag_sitio(sitio, tag, user_id) 
+
+    cover_index = form.get("cover_index", "")
+    for idx, image in enumerate(files):
+        try:
+            title = form.get(f"images_meta-{idx}-title") or os.path.splitext(image.filename)[0]
+            description = form.get(f"images_meta-{idx}-description", "")
+            try:
+                order_raw = int(form.get(f"images_meta-{idx}-order")) \
+                if form.get(f"images_meta-{idx}-order") else len(sitio.imagenes) + 1
+            except ValueError:
+                order_raw = len(sitio.imagenes) + 1
+            size = validarImagen(image, sitio)
+            portrait = (str(idx) == cover_index)
+
+            subidaImagen(
+                portrait,
+                image,
+                sitio,
+                size,
+                order_raw,
+                {"title": title, "description": description}
+            )
+
+        except Exception as e:
+            flash(f"Error al subir la imagen {image.filename}: {e}", "error")
 
     flash("El sitio ha sido creado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))

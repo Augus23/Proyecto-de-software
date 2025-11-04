@@ -11,7 +11,9 @@
 <div class="container mt-4">
     <h2>Registrar nuevo Sitio Histórico</h2>
 
-    <form id="form-sitio" action="{{ url_for('gestion_sitios.store') }}" method="POST" novalidate>
+    <!-- Form: añadí enctype para subir archivos -->
+    <form id="form-sitio" action="{{ url_for('gestion_sitios.store') }}" method="POST" novalidate
+        enctype="multipart/form-data">
         <!-- Nombre -->
         <div class="mb-3">
             <label for="nombre" class="form-label">Nombre</label>
@@ -24,7 +26,8 @@
         <!-- Descripción breve -->
         <div class="mb-3">
             <label for="descripcion_breve" class="form-label">Descripción breve</label>
-            <input type="text" id="descripcion_breve" name="descripcion_breve" class="form-control" required minlength="5" maxlength="255">
+            <input type="text" id="descripcion_breve" name="descripcion_breve" class="form-control" required
+                minlength="5" maxlength="255">
             <div class="error-msg" id="error-descripcion_breve">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -33,7 +36,8 @@
         <!-- Descripción completa -->
         <div class="mb-3">
             <label for="descripcion_completa" class="form-label">Descripción completa</label>
-            <textarea id="descripcion_completa" name="descripcion_completa" class="form-control" rows="4" required minlength="10"></textarea>
+            <textarea id="descripcion_completa" name="descripcion_completa" class="form-control" rows="4" required
+                minlength="10"></textarea>
             <div class="error-msg" id="error-descripcion_completa">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -51,16 +55,16 @@
         <!-- Provincia -->
         <div class="mb-3">
             {% set provincias = [
-                "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
-                "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
-                "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
-                "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
+            "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
+            "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
+            "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
+            "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
             ] %}
             <label for="provincia" class="form-label">Provincia</label>
             <select id="provincia" name="provincia" class="form-select" required>
                 <option value="">Seleccionar provincia</option>
                 {% for provincia in provincias %}
-                    <option value="{{ provincia }}">{{ provincia }}</option>
+                <option value="{{ provincia }}">{{ provincia }}</option>
                 {% endfor %}
             </select>
             <div class="error-msg" id="error-provincia">
@@ -77,14 +81,16 @@
         <!-- Latitud / Longitud -->
         <div class="mb-3">
             <label for="latitud" class="form-label">Latitud</label>
-            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required min="-90" max="90" value="-34.6083">
+            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required min="-90" max="90"
+                value="-34.6083">
             <div class="error-msg" id="error-latitud">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
         </div>
         <div class="mb-3">
             <label for="longitud" class="form-label">Longitud</label>
-            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required min="-180" max="180" value="-58.3712">
+            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required min="-180"
+                max="180" value="-58.3712">
             <div class="error-msg" id="error-longitud">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -107,7 +113,8 @@
         <!-- Año de inauguración -->
         <div class="mb-3">
             <label for="anio_inauguracion" class="form-label">Año de inauguración</label>
-            <input type="number" id="anio_inauguracion" name="anio_inauguracion" class="form-control" required min="1000" max="2100">
+            <input type="number" id="anio_inauguracion" name="anio_inauguracion" class="form-control" required
+                min="1000" max="2100">
             <div class="error-msg" id="error-anio_inauguracion">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -116,7 +123,8 @@
         <!-- Categoría -->
         <div class="mb-3">
             <label for="categoria" class="form-label">Categoría</label>
-            <input type="text" id="categoria" name="categoria" class="form-control" required minlength="3" maxlength="100">
+            <input type="text" id="categoria" name="categoria" class="form-control" required minlength="3"
+                maxlength="100">
             <div class="error-msg" id="error-categoria">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -133,15 +141,34 @@
             <label class="form-label">Tags</label>
             <div>
                 {% for tag in tags %}
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" id="tag_{{ tag.id }}" name="tags" value="{{ tag.id }}">
-                        <label class="form-check-label" for="tag_{{ tag.id }}">{{ tag.nombre }}</label>
-                    </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="tag_{{ tag.id }}" name="tags"
+                        value="{{ tag.id }}">
+                    <label class="form-check-label" for="tag_{{ tag.id }}">{{ tag.nombre }}</label>
+                </div>
                 {% endfor %}
             </div>
             <small class="form-text text-muted">Selecciona uno o más tags.</small>
         </div>
 
+        <!-- --- Sección nueva: agregar múltiples imágenes con cards dinámicas --- -->
+        <hr class="my-4">
+        <h5>Agregar imágenes</h5>
+
+        <div class="mb-3">
+            <label for="images-input" class="form-label">Seleccionar imágenes (máx 10)</label>
+            <input type="file" id="images-input" name="images" accept="image/jpg,image/jpeg,image/png,image/webp"
+                multiple class="form-control">
+            <small class="form-text text-muted">Después de seleccionar las imágenes, podrás editar título, descripción,
+                orden y elegir la portada.</small>
+        </div>
+
+        <!-- contenedor donde se renderizan las cards para cada imagen nueva -->
+        <div id="new-images-cards" class="row g-3 mb-3"></div>
+        <!-- campo oculto opcional para indicar índice de portada (se enviará con el form) -->
+        <input type="hidden" id="cover_index" name="cover_index" value="">
+
+        <!-- botón crear sitio -->
         <button type="submit" class="btn btn-primary">Crear sitio</button>
     </form>
 </div>
@@ -153,6 +180,159 @@
 
 <!-- Leaflet y JS -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Script para renderizar cards de imágenes seleccionadas y metadatos -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const input = document.getElementById('images-input');
+        const cardsContainer = document.getElementById('new-images-cards');
+        const coverHidden = document.getElementById('cover_index');
+        const MAX_FILES = 10;
+
+        // DataTransfer para gestionar input.files dinámicamente
+        let dt = new DataTransfer();
+
+        function renderCards() {
+            cardsContainer.innerHTML = '';
+            Array.from(dt.files).forEach((file, idx) => {
+                const col = document.createElement('div');
+                col.className = 'col-md-3';
+
+                const card = document.createElement('div');
+                card.className = 'card h-100';
+
+                const img = document.createElement('img');
+                img.className = 'card-img-top';
+                img.style.objectFit = 'cover';
+                img.style.height = '150px';
+                img.src = URL.createObjectURL(file);
+                img.onload = () => URL.revokeObjectURL(img.src);
+
+                const body = document.createElement('div');
+                body.className = 'card-body d-flex flex-column';
+
+                // Title
+                const titleInput = document.createElement('input');
+                titleInput.type = 'text';
+                titleInput.name = `images_meta-${idx}-title`;
+                titleInput.placeholder = 'Título';
+                titleInput.className = 'form-control mb-2';
+
+                // Description
+                const descInput = document.createElement('input');
+                descInput.type = 'text';
+                descInput.name = `images_meta-${idx}-description`;
+                descInput.placeholder = 'Descripción (opcional)';
+                descInput.className = 'form-control mb-2';
+
+                // Order
+                const orderInput = document.createElement('input');
+                orderInput.type = 'number';
+                orderInput.name = `images_meta-${idx}-order`;
+                orderInput.placeholder = 'Orden';
+                orderInput.className = 'form-control mb-2';
+                orderInput.min = '0';
+
+                // Radio portada
+                const portadaDiv = document.createElement('div');
+                portadaDiv.className = 'form-check mb-2 text-start';
+                const radio = document.createElement('input');
+                radio.className = 'form-check-input';
+                radio.type = 'radio';
+                radio.name = 'cover_radio';
+                radio.value = String(idx);
+                radio.id = `cover-new-${idx}`;
+                radio.addEventListener('change', () => {
+                    coverHidden.value = String(idx);
+                });
+                const radioLabel = document.createElement('label');
+                radioLabel.className = 'form-check-label';
+                radioLabel.htmlFor = radio.id;
+                radioLabel.textContent = 'Portada';
+                portadaDiv.appendChild(radio);
+                portadaDiv.appendChild(radioLabel);
+
+                // Remove button
+                const btns = document.createElement('div');
+                btns.className = 'd-flex gap-2 mt-auto';
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'btn btn-danger btn-sm';
+                removeBtn.textContent = 'Eliminar';
+                removeBtn.addEventListener('click', () => {
+                    removeFileAtIndex(idx);
+                });
+                btns.appendChild(removeBtn);
+
+                // mount card
+                body.appendChild(titleInput);
+                body.appendChild(descInput);
+                body.appendChild(orderInput);
+                body.appendChild(portadaDiv);
+                body.appendChild(btns);
+
+                card.appendChild(img);
+                card.appendChild(body);
+                col.appendChild(card);
+                cardsContainer.appendChild(col);
+            });
+        }
+
+        function syncInputFiles() {
+            // reasignar input.files desde dt
+            try {
+                input.files = dt.files;
+            } catch (e) {
+                console.warn('No se pudo asignar input.files programáticamente', e);
+            }
+        }
+
+        function rebuildMetaNames() {
+            // re-render para asegurar índices consistentes
+            renderCards();
+        }
+
+        function removeFileAtIndex(removeIdx) {
+            const newDt = new DataTransfer();
+            Array.from(dt.files).forEach((f, i) => {
+                if (i !== removeIdx) newDt.items.add(f);
+            });
+            dt = newDt;
+            syncInputFiles();
+            rebuildMetaNames();
+            // si portada apuntaba a un índice > removed, reajustar; si era el eliminado, limpiar
+            const currentCover = coverHidden.value;
+            if (currentCover !== '') {
+                const ci = parseInt(currentCover, 10);
+                if (isNaN(ci)) { coverHidden.value = ''; }
+                else if (ci === removeIdx) { coverHidden.value = ''; }
+                else if (ci > removeIdx) { coverHidden.value = String(ci - 1); }
+            }
+        }
+
+        input.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files || []);
+            const allowed = files.slice(0, MAX_FILES);
+            const newDt = new DataTransfer();
+            allowed.forEach(f => newDt.items.add(f));
+            dt = newDt;
+            syncInputFiles();
+            rebuildMetaNames();
+            if (files.length > MAX_FILES) {
+                alert(`Se aceptarán solo las primeras ${MAX_FILES} imágenes.`);
+            }
+        });
+
+        // Antes de enviar el form, nos aseguramos que los campos de metadata están presentes y el campo cover_index actualizado
+        const mainForm = document.getElementById('form-sitio');
+        mainForm.addEventListener('submit', function (ev) {
+            // coverHidden ya actualizado cuando se clickea radio
+            // si no se eligió portada explícitamente, mantener cover_index vacío
+            syncInputFiles();
+        });
+    });
+</script>
+
 <script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/mapa.js') }}"></script>
 {% endblock %}
