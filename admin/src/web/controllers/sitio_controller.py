@@ -224,6 +224,55 @@ def historial_sitio(sitio_id):
         acciones=acciones,
         total=total
     )
+
+@bp.get("/historial_eliminados")
+@has_permission(permiso_code='site_history_view')
+def historial_eliminados():
+    """
+    Vista para consultar historial de cambios de sitios eliminados.
+    Permite seleccionar un sitio (eliminado) y luego lista su historial con filtros y paginación.
+    """
+    page = request.args.get('page', 1, type=int)
+    offset = (page - 1) * PER_PAGE
+
+    sitio_id = request.args.get('sitio_id', type=int)
+
+    filtros = {
+        "usuario_id": request.args.get("usuario_id", "").strip(),
+        "action": request.args.get("action", "").strip(),
+        "fecha_inicio": request.args.get("fecha_inicio", "").strip(),
+        "fecha_fin": request.args.get("fecha_fin", "").strip(),
+    }
+
+    historial = []
+    total = 0
+    total_pages = 0
+
+    if sitio_id:
+        historial, total = board.get_historial_filtrado(
+            sitio_id=sitio_id,
+            filtros=filtros,
+            limit=PER_PAGE,
+            offset=offset
+        )
+        total_pages = math.ceil(total / PER_PAGE) if total else 0
+
+    usuarios = board.list_users()
+    acciones = board.list_acciones_historial()
+    sitios_eliminados = board.get_deleted_sitios()
+
+    return render_template(
+        "gestion_sitios/historial_eliminados.html",
+        historial=historial,
+        sitio_id=sitio_id,
+        page=page,
+        total_pages=total_pages,
+        filtros=filtros,
+        usuarios=usuarios,
+        acciones=acciones,
+        total=total,
+        sitios_eliminados=sitios_eliminados
+    )
 @bp.get("/exportar_csv")
 @login_required
 @has_permission(permiso_code='site_export')

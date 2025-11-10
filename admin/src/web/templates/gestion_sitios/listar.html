@@ -16,6 +16,7 @@
     {% if has_permission('site_export') %}
     <a href="{{ url_for('gestion_sitios.exportar_csv', **request.args) }}" class="btn-crear btn-exportar">Exportar CSV</a>
     {% endif %}
+    <a href="{{ url_for('gestion_sitios.historial_eliminados') }}" class="btn-crear">Historial sitios eliminados</a>
 </div>
 
 {% if total_pages > 0 %}

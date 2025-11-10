@@ -15,6 +15,10 @@ from src.core.board.sitios_historial import SiteHistory
 def get_all_sitios():
     return db.session.query(Sitio).filter(Sitio.eliminado.is_(False)).all()
 
+def get_deleted_sitios():
+    """Devuelve todos los sitios marcados como eliminados."""
+    return db.session.query(Sitio).filter(Sitio.eliminado.is_(True)).all()
+
 def registrar_historial(sitio_id, user_id, action, details="------"):
     evento = SiteHistory(
         sitio_id=sitio_id,
