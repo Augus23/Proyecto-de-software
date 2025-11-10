@@ -10,6 +10,8 @@ from src.core.board.flags import Flag
 # Asegura que los modelos del package board se importen (registra mappers)
 from src.core.board.review import Review, ReviewStatus
 from sqlalchemy.orm import contains_eager
+from src.core.board.sitios_historial import SiteHistory
+
 
 def get_all_sitios():
     return db.session.query(Sitio).filter(Sitio.eliminado.is_(False)).all()
