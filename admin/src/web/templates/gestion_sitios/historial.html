@@ -9,8 +9,10 @@
 {% block content %}
 <h2 class="historial-titulo">Historial de modificaciones del sitio</h2>
 
-<a href="{{ url_for('gestion_sitios.edit', id=sitio_id) }}" class="btn btn-outline-secondary historial-volver">
-    ← Volver a la edición del sitio
+{% set destino = request.args.get('back', 'edit') %}
+<a href="{{ url_for('gestion_sitios.edit', id=sitio_id) if destino == 'edit' else url_for('gestion_sitios.show', id=sitio_id) }}"
+   class="btn btn-outline-secondary historial-volver">
+    ← Volver {{ 'al detalle' if destino == 'show' else 'a la edición' }} del sitio
 </a>
 
 <form method="get" id="historial-filtros" class="historial-filtros">
