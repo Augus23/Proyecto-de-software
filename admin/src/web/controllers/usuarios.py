@@ -73,7 +73,7 @@ def eliminar(user_id):
     user = auth.get_user_by_id(user_id)
     if user:
         auth.delete_user(user)
-        flash('Usuario eliminado exitosamente', 'success')
+        flash('Usuario eliminado exitosamente.', 'success')
     else:
         flash('Usuario no encontrado', 'error')
     return redirect(url_for('usuarios.listar_usuarios'))
@@ -83,6 +83,9 @@ def eliminar(user_id):
 @has_permission(permiso_code='user_update')
 def editar(user_id):
     user = auth.get_user_by_id(user_id)
+    if not user:
+        flash('Usuario no encontrado.', 'error')
+        return redirect(url_for('usuarios.listar_usuarios'))
     roles = auth.list_roles()
     return render_template('/usuarios/editar.html', user=user,roles=roles)
 
@@ -91,6 +94,10 @@ def editar(user_id):
 @has_permission(permiso_code='user_update')
 def actualizar(user_id):
     data = request.form.to_dict()
+    user = auth.get_user_by_id(user_id)
+    if not user:
+        flash('Usuario no encontrado.', 'error')
+        return redirect(url_for('usuarios.listar_usuarios'))
     if 'email' in data:
         if not re.match(r"[^@]+@[^@]+\.[^@]+", data['email']):
             flash('El formato del email no es válido.', 'error')
@@ -109,6 +116,9 @@ def actualizar(user_id):
 @has_permission(permiso_code='user_update')
 def bloquear_usuario(user_id):
     user = auth.get_user_by_id(user_id)
+    if not user:
+        flash("Usuario no encontrado.", "error")
+        return redirect(url_for('usuarios.listar_usuarios'))
     user.active = False
     flash("Usuario bloqueado correctamente.", "success")
     auth.editar_usuario(user_id, active=False)
@@ -119,6 +129,9 @@ def bloquear_usuario(user_id):
 @has_permission(permiso_code='user_update')
 def desbloquear_usuario(user_id):
     user = auth.get_user_by_id(user_id)
+    if not user:
+        flash("Usuario no encontrado.", "error")
+        return redirect(url_for('usuarios.listar_usuarios'))
     user.active = True
     auth.editar_usuario(user_id, active=True)
     flash("Usuario desbloqueado correctamente.", "success")
