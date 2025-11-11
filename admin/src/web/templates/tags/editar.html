@@ -14,6 +14,13 @@
                         value="{{ tag.nombre }}" maxlength="100" autofocus />
                 </div>
 
+                <!-- Vista previa del slug (no se envía al server) -->
+                <div class="mb-2">
+                    <label class="form-label">Slug (preview)</label>
+                    <input id="slug-preview" type="text" class="form-control" readonly tabindex="-1" />
+                    <div class="form-text">Vista previa. El slug definitivo se valida en el servidor.</div>
+                </div>
+
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary">Guardar</button>
                     <a href="{{ url_for('tags.listar_tags') }}" class="btn btn-outline-secondary">Cancelar</a>
@@ -23,4 +30,28 @@
         </div>
     </div>
 </div>
+
+<script>
+(function() {
+    const nombreInput = document.getElementById('nombre');
+    const slugPreview = document.getElementById('slug-preview');
+    if (!nombreInput || !slugPreview) return;
+
+    function makeSlug(text) {
+        text = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+        text = text.toLowerCase().trim();
+        text = text.replace(/[^a-z0-9\s-]/g, '');
+        text = text.replace(/\s+/g, '_');
+        text = text.replace(/_+/g, '_');
+        return text;
+    }
+
+    function updatePreview() {
+        slugPreview.value = makeSlug(nombreInput.value);
+    }
+
+    nombreInput.addEventListener('input', updatePreview);
+    updatePreview(); // inicial
+})();
+</script>
 {% endblock %}
