@@ -500,9 +500,11 @@ def serialize_review(review: Review):
         "usuario_id": review.user_id,
         "usuario_email": getattr(review.user, "email", None),
         "usuario_alias": (
-            (getattr(review.user, "name", "") or "")
-            + " "
-            + (getattr(review.user, "surname", "") or "")
+            (
+                (getattr(review.user, "name", "") or "")
+                + " "
+                + (getattr(review.user, "surname", "") or "")
+            )
         ).strip(),
         "puntuacion": review.puntuacion,
         "texto": review.texto,

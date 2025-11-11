@@ -16,15 +16,21 @@ def _sitio_to_dict(s):
         "descripcion_completa": getattr(s, "descripcion_completa", None),
         "ciudad": getattr(s, "ciudad", None),
         "provincia": getattr(s, "provincia", None),
-        "latitud": getattr(s, "latitud", None)
-        or getattr(s, "lat", None)
-        or getattr(s, "latitude", None),
-        "longitud": getattr(s, "longitud", None)
-        or getattr(s, "long", None)
-        or getattr(s, "longitude", None),
+        "latitud": (
+            getattr(s, "latitud", None)
+            or getattr(s, "lat", None)
+            or getattr(s, "latitude", None)
+        ),
+        "longitud": (
+            getattr(s, "longitud", None)
+            or getattr(s, "long", None)
+            or getattr(s, "longitude", None)
+        ),
         "visible": getattr(s, "visible", None),
-        "estado_conservacion": getattr(s, "estado_conservacion", None)
-        or getattr(s, "state_of_conservation", None),
+        "estado_conservacion": (
+            getattr(s, "estado_conservacion", None)
+            or getattr(s, "state_of_conservation", None)
+        ),
         "fecha_registro": (
             s.fecha_registro.isoformat()
             if getattr(s, "fecha_registro", None)

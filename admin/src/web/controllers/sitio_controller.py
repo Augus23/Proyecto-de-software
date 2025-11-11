@@ -277,9 +277,7 @@ def exportar_csv():
             )
 
     except Exception as e:
-        flash(
-            "Ocurrió un error al generar el CSV. Intente nuevamente.", e
-        )
+        flash("Ocurrió un error al generar el CSV. Intente nuevamente.", e)
         return redirect(url_for("gestion_sitios.listar_sitios"))
     # generar CSV en memoria
     output = StringIO()
