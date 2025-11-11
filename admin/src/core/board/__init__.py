@@ -122,6 +122,7 @@ def delete_sitio(sitio):
         sitio (Sitio): Instancia del sitio a eliminar.
     """
     sitio.eliminado = True
+    sitio.tags.clear() # eliminar asociaciones con tags
     db.session.commit()
 
 
