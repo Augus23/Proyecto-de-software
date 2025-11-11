@@ -1,7 +1,8 @@
 from flask import Blueprint, request, jsonify
 from src.core import board
 from datetime import datetime
-import os, traceback
+import os
+import traceback
 
 sites_api = Blueprint("sites_api", __name__, url_prefix="/api/sites")
 
@@ -15,13 +16,32 @@ def _sitio_to_dict(s):
         "descripcion_completa": getattr(s, "descripcion_completa", None),
         "ciudad": getattr(s, "ciudad", None),
         "provincia": getattr(s, "provincia", None),
-        "latitud": getattr(s, "latitud", None) or getattr(s, "lat", None) or getattr(s, "latitude", None),
-        "longitud": getattr(s, "longitud", None) or getattr(s, "long", None) or getattr(s, "longitude", None),
+        "latitud": (
+            getattr(s, "latitud", None)
+            or getattr(s, "lat", None)
+            or getattr(s, "latitude", None)
+        ),
+        "longitud": (
+            getattr(s, "longitud", None)
+            or getattr(s, "long", None)
+            or getattr(s, "longitude", None)
+        ),
         "visible": getattr(s, "visible", None),
-        "estado_conservacion": getattr(s, "estado_conservacion", None) or getattr(s, "state_of_conservation", None),
-        "fecha_registro": (s.fecha_registro.isoformat() if getattr(s, "fecha_registro", None) else None),
+        "estado_conservacion": (
+            getattr(s, "estado_conservacion", None)
+            or getattr(s, "state_of_conservation", None)
+        ),
+        "fecha_registro": (
+            s.fecha_registro.isoformat()
+            if getattr(s, "fecha_registro", None)
+            else None
+        ),
         "tags": [
-            {"id": getattr(t, "id", None), "nombre": getattr(t, "nombre", None), "slug": getattr(t, "slug", None)}
+            {
+                "id": getattr(t, "id", None),
+                "nombre": getattr(t, "nombre", None),
+                "slug": getattr(t, "slug", None),
+            }
             for t in (getattr(s, "tags", []) or [])
         ],
         "visitas": getattr(s, "visitas", None),
@@ -40,9 +60,6 @@ def list_sites():
         tags = request.args.get("tags", type=str)  # coma-separados
         # CORRECCIÓN: sólo pasar default; no pasar un tercer arg
         order_by = request.args.get("order_by", "latest")
-        lat = request.args.get("lat", type=float)
-        longi = request.args.get("long", request.args.get("lng"), type=float)
-        radius = request.args.get("radius", type=float)
         page = max(1, request.args.get("page", 1, type=int))
         per_page = request.args.get("per_page", 20, type=int)
         per_page = max(1, min(25, per_page))
@@ -63,7 +80,8 @@ def list_sites():
             "order_by": order_by,
         }
 
-        # Combinar name + description en el filtro texto (sitio_controller usa 'texto')
+        # Combinar name + description en el filtro texto (sitio_controller usa
+        # 'texto')
         textos = []
         if name:
             textos.append(name.strip())
@@ -73,7 +91,8 @@ def list_sites():
             filtros["texto"] = " ".join(textos)
 
         if tags:
-            # aceptar "a,b,c" o parámetro repetido en query (ya viene como string)
+            # aceptar "a,b,c" o parámetro repetido en query (ya viene como
+            # string)
             filtros["tags"] = [t.strip() for t in tags.split(",") if t.strip()]
 
         # order_by -> mapeo simple (mantenemos mapeos previos)
@@ -89,35 +108,55 @@ def list_sites():
         elif order_by == "city":
             filtros["orden_campo"] = "ciudad"
             filtros["orden_direccion"] = "asc"
-        # Si viene 'popular' lo dejamos en filtros['order_by'] para que board lo interprete.
+        # Si viene 'popular' lo dejamos en filtros['order_by'] para que board
+        # lo interprete.
 
         # LOG para depuración
-        print("[api/sites] filtros:", filtros, "limit:", per_page, "offset:", offset)
+        print(
+            "[api/sites] filtros:",
+            filtros,
+            "limit:",
+            per_page,
+            "offset:",
+            offset,
+        )
 
         # obtener datos usando las funciones ya usadas por el controlador
-        sitios = board.get_sitios_filtrados(filtros=filtros, limit=per_page, offset=offset)
+        sitios = board.get_sitios_filtrados(
+            filtros=filtros, limit=per_page, offset=offset
+        )
         total = board.count_sitios_filtrados(filtros=filtros)
 
         items = [_sitio_to_dict(s) for s in sitios]
 
-        return jsonify({
-            "meta": {
-                "page": page,
-                "per_page": per_page,
-                "total": total,
-                "generated_at": datetime.utcnow().isoformat() + "Z"
-            },
-            "items": items
-        }), 200
+        return (
+            jsonify(
+                {
+                    "meta": {
+                        "page": page,
+                        "per_page": per_page,
+                        "total": total,
+                        "generated_at": datetime.utcnow().isoformat() + "Z",
+                    },
+                    "items": items,
+                }
+            ),
+            200,
+        )
 
     except Exception as e:
         # Mostrar traza solo en desarrollo para poder depurar
         if os.environ.get("FLASK_ENV") == "development":
-            return jsonify({
-                "error": "Error interno del servidor",
-                "exception": str(e),
-                "trace": traceback.format_exc()
-            }), 500
+            return (
+                jsonify(
+                    {
+                        "error": "Error interno del servidor",
+                        "exception": str(e),
+                        "trace": traceback.format_exc(),
+                    }
+                ),
+                500,
+            )
         # en producción mantener mensaje genérico
         print("[api/sites] excepción:", str(e))
         traceback.print_exc()

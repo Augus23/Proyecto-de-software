@@ -1,9 +1,16 @@
-from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for, session
+from flask import (
+    render_template,
+    Blueprint,
+    request,
+    flash,
+    redirect,
+    url_for,
+    session,
+    current_app,
+)
 from src.core import board
 import math
 from src.core.board import validaciones
-from src.core.board.tag import Tag
-from src.core.board.sitios_historial import SiteHistory
 import csv
 from io import StringIO
 from src.core.board import export_sitios
@@ -13,14 +20,33 @@ from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
 from src.web.config import PER_PAGE
 
+"""
+Módulo de gestión de sitios turísticos.
+
+Permite crear, listar, editar, eliminar y exportar sitios registrados en la plataforma.
+También ofrece funcionalidades de filtrado, paginación, asociación de etiquetas (tags),
+y registro histórico de modificaciones.
+"""
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
+
 @bp.route("/")
 @login_required
-@has_permission(permiso_code='site_index')
+@has_permission(permiso_code="site_index")
 def listar_sitios():
-    page = request.args.get('page', 1, type=int)
+    """
+    Lista los sitios registrados con filtros y paginación.
+
+    Permite filtrar por ciudad, provincia, estado, visibilidad, fechas y tags,
+    además de ordenar por campo y dirección. Muestra los resultados paginados.
+
+    Returns:
+        Response: Renderiza la plantilla 'gestion_sitios/listar.html' con los
+        sitios filtrados, los filtros aplicados, los tags disponibles y la
+        información de paginación.
+    """
+    page = request.args.get("page", 1, type=int)
     offset = (page - 1) * PER_PAGE
 
     filtros = {
@@ -31,43 +57,65 @@ def listar_sitios():
         "fecha_hasta": request.args.get("fecha_hasta", "").strip(),
         "visible": request.args.get("visible", "").strip(),
         "texto": request.args.get("texto", "").strip(),
-        "orden_campo": request.args.get("orden_campo", "fecha_registro"),  # default
-        "orden_direccion": request.args.get("orden_direccion", "asc"),     # default
-        "tags": request.args.getlist("tags")
+        "orden_campo": request.args.get(
+            "orden_campo", "fecha_registro"
+        ),  # default
+        "orden_direccion": request.args.get(
+            "orden_direccion", "asc"
+        ),  # default
+        "tags": request.args.getlist("tags"),
     }
 
     sitios = board.get_sitios_filtrados(
-        filtros=filtros,
-        limit=PER_PAGE,
-        offset=offset
+        filtros=filtros, limit=PER_PAGE, offset=offset
     )
 
     total = board.count_sitios_filtrados(filtros=filtros)
     total_pages = math.ceil(total / PER_PAGE)
 
-    tags_disponibles = board.get_tags()  # Lista de los tags de la app para el filtro
+    tags_disponibles = (
+        board.get_tags()
+    )  # Lista de los tags de la app para el filtro
 
     return render_template(
         "gestion_sitios/listar.html",
         sitios=sitios,
         page=page,
         total_pages=total_pages,
-        filtros=filtros, 
+        filtros=filtros,
         total=total,
-        tags_disponibles= tags_disponibles
+        tags_disponibles=tags_disponibles,
     )
+
 
 @bp.get("/crear_sitio")
 @login_required
-@has_permission(permiso_code='site_new')
+@has_permission(permiso_code="site_new")
 def create():
-    tags = board.list_tags()  # Obtén la lista de tags  
+    """
+    Muestra el formulario para crear un nuevo sitio.
+
+    Returns:
+        Response: Renderiza la plantilla 'gestion_sitios/create.html' con la lista
+        de tags disponibles para asociar al nuevo sitio.
+    """
+    tags = board.list_tags()  # Obtén la lista de tags
     return render_template("gestion_sitios/create.html", tags=tags)
+
 
 @bp.post("/")
 @login_required
-@has_permission(permiso_code='site_new')
+@has_permission(permiso_code="site_new")
 def store():
+    """
+    Procesa la creación de un nuevo sitio.
+
+    Valida los datos ingresados, gestiona las asociaciones con tags y registra
+    la creación en el historial del sitio.
+
+    Returns:
+        Response: Redirige a la lista de sitios o vuelve al formulario en caso de error.
+    """
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
 
@@ -84,7 +132,9 @@ def store():
         # Pasamos también los tags como objetos
         sitio = {**data, "tags": tags}
         all_tags = board.list_tags()
-        return render_template("gestion_sitios/create.html", sitio=sitio, tags=all_tags)
+        return render_template(
+            "gestion_sitios/create.html", sitio=sitio, tags=all_tags
+        )
 
     # Elimina 'tags' porque no es columna de la tabla sitios
     if "tags" in data:
@@ -92,12 +142,12 @@ def store():
 
     # Obtener el usuario logueado
     user_id = session.get("user_id")
-    
+
     # Crear el sitio
     sitio = board.create_sitio(**data)
     board.registrar_historial(sitio.id, user_id, "Creación")
     for tag in tags:
-        board.asociar_tag_sitio(sitio, tag, user_id) 
+        board.asociar_tag_sitio(sitio, tag, user_id)
 
     flash("El sitio ha sido creado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
@@ -105,8 +155,18 @@ def store():
 
 @bp.get("/editar_sitio/<int:id>")
 @login_required
-@has_permission(permiso_code='site_update')
+@has_permission(permiso_code="site_update")
 def edit(id):
+    """
+    Muestra el formulario para editar un sitio existente.
+
+    Args:
+        id (int): ID del sitio a editar.
+
+    Returns:
+        Response: Renderiza la plantilla 'gestion_sitios/edit.html' con los datos
+        del sitio y los tags disponibles.
+    """
     tags = board.list_tags()  # todos los tags
     sitio = board.get_sitio_by_id(id)
     return render_template("gestion_sitios/edit.html", sitio=sitio, tags=tags)
@@ -114,8 +174,20 @@ def edit(id):
 
 @bp.post("/actualizar_sitio/<int:id>")
 @login_required
-@has_permission(permiso_code='site_update')
+@has_permission(permiso_code="site_update")
 def edit_confirm(id):
+    """
+    Procesa la actualización de un sitio.
+
+    Valida los campos del formulario, actualiza los tags asociados y registra
+    las modificaciones en el historial.
+
+    Args:
+        id (int): ID del sitio a actualizar.
+
+    Returns:
+        Response: Redirige a la lista de sitios o vuelve al formulario en caso de error.
+    """
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
 
@@ -132,7 +204,9 @@ def edit_confirm(id):
         # Devolvemos sitio con datos del form + tags como objetos
         sitio = {**data, "id": id, "tags": tags}
         all_tags = board.list_tags()
-        return render_template("gestion_sitios/edit.html", sitio=sitio, tags=all_tags)
+        return render_template(
+            "gestion_sitios/edit.html", sitio=sitio, tags=all_tags
+        )
 
     # Actualización real
     sitio = board.get_sitio_by_id(id)
@@ -156,10 +230,12 @@ def edit_confirm(id):
             sitio.id,
             user_id,
             "Tag removido",
-            details=f"Tag '{tag.nombre}' removido del sitio."
+            details=f"Tag '{tag.nombre}' removido del sitio.",
         )
 
-    data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios  
+    data.pop(
+        "tags", None
+    )  # Elimina 'tags' porque no es columna de la tabla sitios
 
     modificado = False
     for key, value in data.items():
@@ -167,32 +243,53 @@ def edit_confirm(id):
             modificado = True
             break
 
-    board.update_sitio(id, **data)  
+    board.update_sitio(id, **data)
 
     if modificado:
-        board.registrar_historial(sitio.id, user_id, "Edición")  
+        board.registrar_historial(sitio.id, user_id, "Edición")
 
     flash("El sitio ha sido actualizado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
 
-@bp.post('/eliminar/<int:id>')
+
+@bp.post("/eliminar/<int:id>")
 @login_required
-@has_permission(permiso_code='site_destroy')
+@has_permission(permiso_code="site_destroy")
 def delete(id):
+    """
+    Elimina un sitio del sistema y registra la acción en el historial.
+
+    Args:
+        id (int): ID del sitio a eliminar.
+
+    Returns:
+        Response: Redirige a la lista de sitios con un mensaje de éxito o error.
+    """
     sitio = board.get_sitio_by_id(id)
     user_id = session.get("user_id")
     if sitio:
         board.delete_sitio(sitio)
         board.registrar_historial(sitio.id, user_id, "Eliminación")
-        flash('Sitio eliminado exitosamente', 'success')
+        flash("Sitio eliminado exitosamente", "success")
     else:
-        flash('Sitio no encontrado', 'error')
-    return redirect(url_for('gestion_sitios.listar_sitios'))
+        flash("Sitio no encontrado", "error")
+    return redirect(url_for("gestion_sitios.listar_sitios"))
+
 
 @bp.get("/historial/<int:sitio_id>")
-@has_permission(permiso_code='site_history_view')
+@has_permission(permiso_code="site_history_view")
 def historial_sitio(sitio_id):
-    page = request.args.get('page', 1, type=int)
+    """
+    Muestra el historial de cambios asociados a un sitio.
+
+    Args:
+        sitio_id (int): ID del sitio.
+
+    Returns:
+        Response: Renderiza 'gestion_sitios/historial.html' con las acciones
+        registradas, filtros y datos de paginación.
+    """
+    page = request.args.get("page", 1, type=int)
     offset = (page - 1) * PER_PAGE
 
     filtros = {
@@ -203,10 +300,7 @@ def historial_sitio(sitio_id):
     }
 
     historial, total = board.get_historial_filtrado(
-        sitio_id=sitio_id,
-        filtros=filtros,
-        limit=PER_PAGE,
-        offset=offset
+        sitio_id=sitio_id, filtros=filtros, limit=PER_PAGE, offset=offset
     )
     total_pages = math.ceil(total / PER_PAGE)
 
@@ -222,20 +316,22 @@ def historial_sitio(sitio_id):
         filtros=filtros,
         usuarios=usuarios,
         acciones=acciones,
-        total=total
+        total=total,
     )
 
+
 @bp.get("/historial_eliminados")
-@has_permission(permiso_code='site_history_view')
+@has_permission(permiso_code="site_history_view")
 def historial_eliminados():
     """
     Vista para consultar historial de cambios de sitios eliminados.
-    Permite seleccionar un sitio (eliminado) y luego lista su historial con filtros y paginación.
+    Permite seleccionar un sitio (eliminado) y luego lista su historial
+    con filtros y paginación.
     """
-    page = request.args.get('page', 1, type=int)
+    page = request.args.get("page", 1, type=int)
     offset = (page - 1) * PER_PAGE
 
-    sitio_id = request.args.get('sitio_id', type=int)
+    sitio_id = request.args.get("sitio_id", type=int)
 
     filtros = {
         "usuario_id": request.args.get("usuario_id", "").strip(),
@@ -250,10 +346,7 @@ def historial_eliminados():
 
     if sitio_id:
         historial, total = board.get_historial_filtrado(
-            sitio_id=sitio_id,
-            filtros=filtros,
-            limit=PER_PAGE,
-            offset=offset
+            sitio_id=sitio_id, filtros=filtros, limit=PER_PAGE, offset=offset
         )
         total_pages = math.ceil(total / PER_PAGE) if total else 0
 
@@ -271,55 +364,120 @@ def historial_eliminados():
         usuarios=usuarios,
         acciones=acciones,
         total=total,
-        sitios_eliminados=sitios_eliminados
+        sitios_eliminados=sitios_eliminados,
     )
+
+
 @bp.get("/exportar_csv")
 @login_required
-@has_permission(permiso_code='site_export')
+@has_permission(permiso_code="site_export")
 def exportar_csv():
-    filtros = {k: request.args.get(k, "").strip() for k in [
-        "texto", "ciudad", "provincia", "estado",
-        "fecha_desde", "fecha_hasta", "visible",
-        "orden_campo", "orden_direccion", "tags"
-    ]}
+    """
+    Exporta los sitios filtrados a un archivo CSV descargable.
+
+    Returns:
+        Response: Devuelve un archivo CSV con los datos de los sitios filtrados.
+    """
+    filtros = {
+        k: request.args.get(k, "").strip()
+        for k in [
+            "texto",
+            "ciudad",
+            "provincia",
+            "estado",
+            "fecha_desde",
+            "fecha_hasta",
+            "visible",
+            "orden_campo",
+            "orden_direccion",
+            "tags",
+        ]
+    }
 
     try:
         sitios = export_sitios(filtros)
 
         if not sitios:
-            flash("No hay sitios que coincidan con los filtros para exportar.", "warning")
-            return redirect(url_for("gestion_sitios.listar_sitios", **request.args))
+            flash(
+                "No hay sitios que coincidan con los filtros para exportar.",
+                "warning",
+            )
+            redirect_url = url_for(
+                "gestion_sitios.listar_sitios",
+                **request.args,
+            )
+            return redirect(redirect_url)
 
-    except Exception as e:
-        flash("Ocurrió un error al generar el CSV. Intente nuevamente.", "error")
+    except Exception:
+        # mostrar mensaje genérico y loguear el error
+        flash(
+            "Ocurrió un error al generar el CSV. Intente nuevamente.",
+            "error",
+        )
+        # opcional: registrar en log la excepción
+        current_app.logger.exception("Error exportando sitios")
         return redirect(url_for("gestion_sitios.listar_sitios"))
     # generar CSV en memoria
     output = StringIO()
-    writer = csv.writer(output,delimiter=',')
-    writer.writerow([
-        "ID","Nombre","Descripción breve","Ciudad","Provincia",
-        "Estado","Fecha de registro","Latitud","Longitud","Tags"
-    ])
+    writer = csv.writer(output, delimiter=",")
+    writer.writerow(
+        [
+            "ID",
+            "Nombre",
+            "Descripción breve",
+            "Ciudad",
+            "Provincia",
+            "Estado",
+            "Fecha de registro",
+            "Latitud",
+            "Longitud",
+            "Tags",
+        ]
+    )
 
     for s in sitios:
-        writer.writerow([
-            s.id, s.nombre, s.descripcion_breve,
-            s.ciudad, s.provincia, s.estado_conservacion,
-            s.fecha_registro.strftime("%d/%m/%Y %H:%M") if s.fecha_registro else "N/A",
-            s.latitud, s.longitud, s.tags or "Sin tags"
-        ])
+        writer.writerow(
+            [
+                s.id,
+                s.nombre,
+                s.descripcion_breve,
+                s.ciudad,
+                s.provincia,
+                s.estado_conservacion,
+                (
+                    s.fecha_registro.strftime("%d/%m/%Y %H:%M")
+                    if s.fecha_registro
+                    else "N/A"
+                ),
+                s.latitud,
+                s.longitud,
+                s.tags or "Sin tags",
+            ]
+        )
 
     output.seek(0)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M")
     filename = f"sitios_{timestamp}.csv"
 
-    response = make_response(('\ufeff' + output.getvalue()).encode("utf-8"))
+    response = make_response(("\ufeff" + output.getvalue()).encode("utf-8"))
     response.headers["Content-Type"] = "text/csv; charset=utf-8-sig"
-    response.headers["Content-Disposition"] = f"attachment; filename={filename}"
+    response.headers["Content-Disposition"] = (
+        f"attachment; filename={filename}"
+    )
     return response
+
 
 @bp.get("/ver_sitio/<int:id>")
 def show(id):
+    """
+    Muestra los detalles de un sitio específico.
+
+    Args:
+        id (int): ID del sitio a visualizar.
+
+    Returns:
+        Response: Renderiza 'gestion_sitios/show.html' con la información del sitio.
+    """
     sitio = board.get_sitio_by_id(id)
     if not sitio:
         flash("Sitio no encontrado", "error")
