@@ -2,9 +2,10 @@ from src.core.database import Base
 from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import TYPE_CHECKING
+
 if TYPE_CHECKING:
-    from src.core.board.sitios import Sitio
-    from src.core.board.tag import Tag 
+    pass
+
 
 class SitioTag(Base):
     __tablename__ = "sitio_tags"

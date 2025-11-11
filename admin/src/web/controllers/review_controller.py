@@ -1,4 +1,12 @@
-from flask import render_template, Blueprint, request, flash, redirect, url_for, session
+from flask import (
+    render_template,
+    Blueprint,
+    request,
+    flash,
+    redirect,
+    url_for,
+    session,
+)
 from src.core import board
 import math
 from src.web.handlers.auth import has_permission, login_required
@@ -6,11 +14,12 @@ from src.web.config import PER_PAGE
 
 bp = Blueprint("gestion_reviews", __name__, url_prefix="/gestion_reviews")
 
+
 @bp.route("/")
 @login_required
-@has_permission(permiso_code='review_index')
+@has_permission(permiso_code="review_index")
 def listar_reviews():
-    page = request.args.get('page', 1, type=int)
+    page = request.args.get("page", 1, type=int)
     offset = (page - 1) * PER_PAGE
 
     filtros = {
@@ -26,7 +35,9 @@ def listar_reviews():
         "orden_direccion": request.args.get("orden_direccion", "desc"),
     }
 
-    items, total = board.list_reviews(filtros=filtros, limit=PER_PAGE, offset=offset)
+    items, total = board.list_reviews(
+        filtros=filtros, limit=PER_PAGE, offset=offset
+    )
     total_pages = math.ceil(total / PER_PAGE)
 
     estados = board.review_states()
@@ -38,12 +49,13 @@ def listar_reviews():
         total_pages=total_pages,
         filtros=filtros,
         total=total,
-        estados=estados
+        estados=estados,
     )
+
 
 @bp.get("/ver/<int:review_id>")
 @login_required
-@has_permission(permiso_code='review_view')
+@has_permission(permiso_code="review_view")
 def ver_review(review_id):
     review = board.get_review_by_id(review_id)
     if not review:
@@ -51,9 +63,10 @@ def ver_review(review_id):
         return redirect(url_for("gestion_reviews.listar_reviews"))
     return render_template("review/show.html", review=review)
 
+
 @bp.post("/aprobar/<int:review_id>")
 @login_required
-@has_permission(permiso_code='review_approve')
+@has_permission(permiso_code="review_approve")
 def aprobar_review(review_id):
     try:
         board.approve_review(review_id)
@@ -62,9 +75,10 @@ def aprobar_review(review_id):
         flash("Reseña no encontrada", "error")
     return redirect(url_for("gestion_reviews.listar_reviews"))
 
+
 @bp.get("/rechazar/<int:review_id>")
 @login_required
-@has_permission(permiso_code='review_reject')
+@has_permission(permiso_code="review_reject")
 def form_rechazar(review_id):
     review = board.get_review_by_id(review_id)
     if not review:
@@ -72,9 +86,10 @@ def form_rechazar(review_id):
         return redirect(url_for("gestion_reviews.listar_reviews"))
     return render_template("review/rechazar.html", review=review)
 
+
 @bp.post("/rechazar/<int:review_id>")
 @login_required
-@has_permission(permiso_code='review_reject')
+@has_permission(permiso_code="review_reject")
 def rechazar_review(review_id):
     motivo = request.form.get("motivo", "").strip()
     user_id = session.get("user_id")
@@ -85,9 +100,10 @@ def rechazar_review(review_id):
         flash(str(e), "error")
     return redirect(url_for("gestion_reviews.listar_reviews"))
 
+
 @bp.post("/eliminar/<int:review_id>")
 @login_required
-@has_permission(permiso_code='review_destroy')
+@has_permission(permiso_code="review_destroy")
 def eliminar_review(review_id):
     try:
         board.delete_review(review_id)

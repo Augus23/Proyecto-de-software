@@ -1,32 +1,33 @@
-from src.core import auth 
+from src.core import auth
 from src.core import board
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
+
 
 def run():
     # Flags
     flag_admin = board.create_flag(
-            code="admin_maintenance_mode",
-            name="Modo mantenimiento de administración",
-            description="Deshabilita el sitio de administración excepto login. System Admins pueden entrar. Muestra mensaje en el login.",
-            value=False,
-            message=None
-        )
+        code="admin_maintenance_mode",
+        name="Modo mantenimiento de administración",
+        description="Deshabilita el sitio de administración excepto login. System Admins pueden entrar. Muestra mensaje en el login.",
+        value=False,
+        message=None,
+    )
     flag_portal = board.create_flag(
-            code="portal_maintenance_mode",
-            name="Modo mantenimiento de portal web",
-            description="Pone el portal público en mantenimiento. Muestra un mensaje distinto al de administración.",
-            value=False,
-            message=None
-        )
+        code="portal_maintenance_mode",
+        name="Modo mantenimiento de portal web",
+        description="Pone el portal público en mantenimiento. Muestra un mensaje distinto al de administración.",
+        value=False,
+        message=None,
+    )
     flag_reviews = board.create_flag(
-            code="reviews_enabled",
-            name="Reseñas habilitadas",
-            description="Permite la creación y visualización de reseñas en el portal.",
-            value=True,
-            message=None
-        )
+        code="reviews_enabled",
+        name="Reseñas habilitadas",
+        description="Permite la creación y visualización de reseñas en el portal.",
+        value=True,
+        message=None,
+    )
     # Crear permiso
-    user_index = auth.create_permiso("user_index") #ver listado
+    user_index = auth.create_permiso("user_index")  # ver listado
     user_new = auth.create_permiso("user_new")
     user_update = auth.create_permiso("user_update")
     user_destroy = auth.create_permiso("user_destroy")
@@ -38,11 +39,11 @@ def run():
     site_export = auth.create_permiso("site_export")
 
     # Permisos para reseñas (admin UI)
-    review_index = auth.create_permiso("review_index")    # ver listado en admin
-    review_view = auth.create_permiso("review_view")      # ver detalle
-    review_approve = auth.create_permiso("review_approve")# aprobar reseña
+    review_index = auth.create_permiso("review_index")  # ver listado en admin
+    review_view = auth.create_permiso("review_view")  # ver detalle
+    review_approve = auth.create_permiso("review_approve")  # aprobar reseña
     review_reject = auth.create_permiso("review_reject")  # rechazar reseña
-    review_destroy = auth.create_permiso("review_destroy")# eliminar reseña
+    review_destroy = auth.create_permiso("review_destroy")  # eliminar reseña
 
     tag_index = auth.create_permiso("tag_index")
     tag_new = auth.create_permiso("tag_new")
@@ -89,10 +90,35 @@ def run():
     auth.asignar_permiso_a_rol(admin_role, review_destroy)
 
     # Crea usuarios, usando role_id
-    user1 = auth.create_user(surname="Doe", name="John", email="example@a.com", password="123", role_id=public_role.id)
-    user2 = auth.create_user(surname="Roe", name="Jane", email="example2@a.com", password="123", role_id=editor_role.id)
-    user3 = auth.create_user(surname="Moe", name="Jim", email="example3@a.com", password="123", role_id=admin_role.id)
-    user4 = auth.create_user(surname="Smith", name="Will", email="example4@a.com", password="123", is_admin=True,role_id=public_role.id)
+    user1 = auth.create_user(
+        surname="Doe",
+        name="John",
+        email="example@a.com",
+        password="123",
+        role_id=public_role.id,
+    )
+    user2 = auth.create_user(
+        surname="Roe",
+        name="Jane",
+        email="example2@a.com",
+        password="123",
+        role_id=editor_role.id,
+    )
+    user3 = auth.create_user(
+        surname="Moe",
+        name="Jim",
+        email="example3@a.com",
+        password="123",
+        role_id=admin_role.id,
+    )
+    user4 = auth.create_user(
+        surname="Smith",
+        name="Will",
+        email="example4@a.com",
+        password="123",
+        is_admin=True,
+        role_id=public_role.id,
+    )
 
     sitio1 = board.create_sitio(
         nombre="Casa Rosada",
@@ -108,7 +134,7 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=10),  # intermedio
         visible=True,
         visitas=2,
-        puntaje_promedio=3.5
+        puntaje_promedio=3.5,
     )
 
     sitio2 = board.create_sitio(
@@ -125,7 +151,7 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=7),
         visible=True,
         visitas=5,
-        puntaje_promedio=4.0
+        puntaje_promedio=4.0,
     )
 
     sitio3 = board.create_sitio(
@@ -142,7 +168,7 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=20),
         visible=False,
         visitas=10,
-        puntaje_promedio=4.7
+        puntaje_promedio=4.7,
     )
 
     sitio4 = board.create_sitio(
@@ -159,7 +185,7 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=5),
         visible=True,
         visitas=8,
-        puntaje_promedio=4.95  # mejor puntuado
+        puntaje_promedio=4.95,  # mejor puntuado
     )
 
     sitio5 = board.create_sitio(
@@ -176,13 +202,28 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=1),  # la más reciente
         visible=True,
         visitas=1,
-        puntaje_promedio=2.8
+        puntaje_promedio=2.8,
     )
 
     tag1 = board.create_tag(nombre="Histórico", slug="historico")
     tag2 = board.create_tag(nombre="Cultural", slug="cultural")
-    tag3 = board.create_tag(nombre="Arquitectura",slug="arquitectura")
+    tag3 = board.create_tag(nombre="Arquitectura", slug="arquitectura")
 
-    review1 = board.create_review(user_id=user1.id, sitio_id=sitio1.id, puntuacion=5, texto="Impresionante lugar lleno de historia.")
-    review2 = board.create_review(user_id=user1.id, sitio_id=sitio2.id, puntuacion=4, texto="Un ícono de la ciudad, aunque un poco concurrido.")
-    review3 = board.create_review(user_id=user2.id, sitio_id=sitio1.id, puntuacion=3, texto="Interesante, pero esperaba más.")
+    review1 = board.create_review(
+        user_id=user1.id,
+        sitio_id=sitio1.id,
+        puntuacion=5,
+        texto="Impresionante lugar lleno de historia.",
+    )
+    review2 = board.create_review(
+        user_id=user1.id,
+        sitio_id=sitio2.id,
+        puntuacion=4,
+        texto="Un ícono de la ciudad, aunque un poco concurrido.",
+    )
+    review3 = board.create_review(
+        user_id=user2.id,
+        sitio_id=sitio1.id,
+        puntuacion=3,
+        texto="Interesante, pero esperaba más.",
+    )

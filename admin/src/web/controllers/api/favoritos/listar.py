@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 
 favorites = Blueprint("favorites_api", __name__, url_prefix="/api/favorites")
 
@@ -13,8 +13,23 @@ def list_favorites():
     user_id = 1
 
     items = [
-        {"id": 1, "nombre": "Teatro Colón", "ciudad": "Ciudad Autónoma de Buenos Aires", "visitas": 10},
-        {"id": 2, "nombre": "Fortín Histórico", "ciudad": "Córdoba", "visitas": 4},
+        {
+            "id": 1,
+            "nombre": "Teatro Colón",
+            "ciudad": "Ciudad Autónoma de Buenos Aires",
+            "visitas": 10,
+        },
+        {
+            "id": 2,
+            "nombre": "Fortín Histórico",
+            "ciudad": "Córdoba",
+            "visitas": 4,
+        },
     ]
 
-    return jsonify({"meta": {"count": len(items), "user_id": user_id}, "items": items}), 200
+    return (
+        jsonify(
+            {"meta": {"count": len(items), "user_id": user_id}, "items": items}
+        ),
+        200,
+    )

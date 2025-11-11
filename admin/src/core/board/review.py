@@ -1,5 +1,15 @@
 from src.core.database import Base
-from sqlalchemy import DateTime, Integer, Text, ForeignKey, Enum as SQLEnum, Boolean, CheckConstraint, UniqueConstraint, String
+from sqlalchemy import (
+    DateTime,
+    Integer,
+    Text,
+    ForeignKey,
+    Enum as SQLEnum,
+    Boolean,
+    CheckConstraint,
+    UniqueConstraint,
+    String,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
@@ -8,6 +18,7 @@ import enum
 if TYPE_CHECKING:
     from src.core.auth.user import User
     from src.core.board.sitios import Sitio
+
 
 class ReviewStatus(enum.Enum):
     Pendiente = "Pendiente"
@@ -21,22 +32,36 @@ class Review(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     puntuacion: Mapped[int] = mapped_column(Integer, nullable=False)
     texto: Mapped[str] = mapped_column(Text, nullable=False)
-    estado: Mapped[ReviewStatus] = mapped_column(SQLEnum(ReviewStatus), default=ReviewStatus.Pendiente, nullable=False)
+    estado: Mapped[ReviewStatus] = mapped_column(
+        SQLEnum(ReviewStatus), default=ReviewStatus.Pendiente, nullable=False
+    )
     eliminada: Mapped[bool] = mapped_column(Boolean, default=False)
-    inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    inserted_at: Mapped[datetime] = mapped_column(
+        DateTime, default=lambda: datetime.now(timezone.utc)
+    )
 
     # motivo de rechazo (opcional, max 200 chars)
     motivo_rechazo: Mapped[str] = mapped_column(String(200), nullable=True)
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-    sitio_id: Mapped[int] = mapped_column(ForeignKey("sitios.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id"), nullable=False
+    )
+    sitio_id: Mapped[int] = mapped_column(
+        ForeignKey("sitios.id"), nullable=False
+    )
 
-    user: Mapped["User"] = relationship("User", back_populates="reviews", lazy="joined")
-    sitio: Mapped["Sitio"] = relationship("Sitio", back_populates="reviews", lazy="joined")
+    user: Mapped["User"] = relationship(
+        "User", back_populates="reviews", lazy="joined"
+    )
+    sitio: Mapped["Sitio"] = relationship(
+        "Sitio", back_populates="reviews", lazy="joined"
+    )
 
     __table_args__ = (
-        CheckConstraint('puntuacion >= 1 AND puntuacion <= 5', name='ck_puntuacion_range'),
-        UniqueConstraint('user_id', 'sitio_id', name='uq_user_sitio_review'),
+        CheckConstraint(
+            "puntuacion >= 1 AND puntuacion <= 5", name="ck_puntuacion_range"
+        ),
+        UniqueConstraint("user_id", "sitio_id", name="uq_user_sitio_review"),
     )
 
     def __repr__(self) -> str:
