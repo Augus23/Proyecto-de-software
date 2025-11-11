@@ -61,6 +61,15 @@ def crear():
     if auth.list_users(email=data['email']):
         flash('El email ya está en uso.', 'error')
         return redirect(url_for('usuarios.crear_usuario_form'))
+    if len(data['password']) < 3:                          
+        flash('La contraseña debe tener al menos 2 caracteres.', 'error')
+        return redirect(url_for('usuarios.crear_usuario_form'))
+    role_value = data.get('role_id')
+    role_ids_str = [str(r.id) for r in auth.list_roles()]
+    if role_value not in role_ids_str:
+        flash('Rol inválido.', 'error')
+        return redirect(url_for('usuarios.crear_usuario_form'))
+    data['role_id'] = int(role_value)
 
     auth.create_user(**data)
     flash('Usuario creado exitosamente.', 'success')
@@ -107,6 +116,14 @@ def actualizar(user_id):
         if existing_user and existing_user[0].id != user_id:
             flash('El email ya está en uso.', 'error')
             return redirect(url_for('usuarios.editar', user_id=user_id))
+    if 'role_id' in data and data['role_id'] != '':
+        role_value = data['role_id']
+        role_ids_str = [str(r.id) for r in auth.list_roles()]
+        if role_value not in role_ids_str:
+            flash('Rol inválido.', 'error')
+            return redirect(url_for('usuarios.editar', user_id=user_id))
+        data['role_id'] = int(role_value)
+
     auth.editar_usuario(user_id, **data)
     flash('Usuario actualizado exitosamente', 'success')
     return redirect(url_for('usuarios.listar_usuarios'))
