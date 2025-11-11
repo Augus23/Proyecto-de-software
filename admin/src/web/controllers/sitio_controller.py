@@ -95,9 +95,16 @@ def store():
     
     # Crear el sitio
     sitio = board.create_sitio(**data)
+    # Auditoría de creación en el controller
     board.registrar_historial(sitio.id, user_id, "Creación")
+    
+    # Asociar tags y auditar cada uno en el controller
     for tag in tags:
-        board.asociar_tag_sitio(sitio, tag, user_id) 
+        board.asociar_tag_sitio(sitio, tag)  
+        board.registrar_historial(
+            sitio.id, user_id, "Tag agregado",
+            details=f"Tag '{tag.nombre}' asociado."
+        )
 
     flash("El sitio ha sido creado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
@@ -147,11 +154,18 @@ def edit_confirm(id):
     # Obtener el usuario logueado
     user_id = session.get("user_id")
 
-    # Agregar y quitar tags
+    # Agregar tags y auditar cada uno en el controller
     for tag in tags_nuevos - tags_actuales:
-        board.asociar_tag_sitio(sitio, tag, user_id)
+        board.asociar_tag_sitio(sitio, tag)  # SIN user_id
+        board.registrar_historial(
+            sitio.id, user_id, "Tag agregado",
+            details=f"Tag '{tag.nombre}' asociado al sitio."
+        )
+    
+    # Quitar tags y auditar cada uno en el controller
     for tag in tags_actuales - tags_nuevos:
         sitio.tags.remove(tag)
+        board.db.session.commit()  # Asegurar persistencia
         board.registrar_historial(
             sitio.id, user_id, "Tag removido",
             details=f"Tag '{tag.nombre}' removido del sitio."
@@ -163,6 +177,7 @@ def edit_confirm(id):
 
     board.update_sitio(id, **data)
 
+    # Auditoría de edición en el controller
     if modificado:
         board.registrar_historial(sitio.id, user_id, "Edición")
 
