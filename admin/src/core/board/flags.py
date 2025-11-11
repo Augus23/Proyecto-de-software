@@ -31,4 +31,5 @@ class Flag(Base):
     )
 
     def __repr__(self) -> str:
-        return f"Flag(id={self.id}, name={self.name}, description={self.description})"
+        return f"""Flag(id={self.id}, name={self.name},
+        description={self.description})"""

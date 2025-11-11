@@ -30,9 +30,12 @@ class DevelopmentConfig(Config):
     DB_PORT = environ.get("DB_PORT") or "5432"
     DB_NAME = environ.get("DB_NAME") or "grupo07"
     DB_SCHEME = "postgresql+psycopg2"
-    SQLALCHEMY_ENGINES = {
-        "default": f"{DB_SCHEME}://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
-    }
+
+    DB_URL = (
+        f"{DB_SCHEME}://{DB_USER}:{DB_PASSWORD}@"
+        f"{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    )
+    SQLALCHEMY_ENGINES = {"default": DB_URL}
 
 
 class TestingConfig(Config):

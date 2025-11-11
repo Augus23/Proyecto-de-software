@@ -30,6 +30,8 @@ class SiteHistory(Base):
         sitio_nombre = self.sitio.nombre if self.sitio else self.sitio_id
         user_email = self.user.email if self.user else self.user_id
         return (
-            f"SiteHistory(id={self.id}, sitio={sitio_nombre}, user={user_email}, "
-            f"action={self.action}, timestamp={self.timestamp}, details={self.details})"
+            f"""SiteHistory(id={self.id}, sitio={sitio_nombre}
+            , user={user_email}, """
+            f"""action={self.action}, timestamp={self.timestamp}
+            , details={self.details})"""
         )

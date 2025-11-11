@@ -5,7 +5,6 @@ from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
 from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
-from sqlalchemy import func
 from src.core.board.flags import Flag
 from src.core.board.sitios_historial import SiteHistory
 
@@ -155,8 +154,7 @@ def build_sitios_query(filtros):
     ).lower()
     if order_by == "popular":
         query = query.order_by(
-            func.coalesce(Sitio.visitas, 0).desc(), 
-            Sitio.fecha_registro.desc()
+            func.coalesce(Sitio.visitas, 0).desc(), Sitio.fecha_registro.desc()
         )
     elif order_by == "best" or order_by == "mejor":
         query = query.order_by(
@@ -182,7 +180,7 @@ def get_sitios_filtrados(filtros, limit=12, offset=0):
 def count_sitios_filtrados(filtros):
     """
     Cuenta resultados únicos aplicando los mismos filtros.
-    Hacemos una subquery que selecciona los ids y contamos sobre ella 
+    Hacemos una subquery que selecciona los ids y contamos sobre ella
     para evitar duplicados.
     """
     q = build_sitios_query(filtros)
@@ -251,8 +249,7 @@ def delete_tag(tag):
 
 def existe(nombre):
     return (
-        db.session.query(Tag).filter(Tag.nombre == nombre).first() 
-        is not None
+        db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
     )
 
 
@@ -313,8 +310,7 @@ def get_historial_filtrado(sitio_id, filtros, limit, offset):
     if filtros.get("action"):
         query = query.filter_by(action=filtros["action"])
     if filtros.get("fecha_inicio"):
-        query = query.filter(SiteHistory.timestamp >= 
-        filtros["fecha_inicio"])
+        query = query.filter(SiteHistory.timestamp >= filtros["fecha_inicio"])
     if filtros.get("fecha_fin"):
         query = query.filter(SiteHistory.timestamp <= filtros["fecha_fin"])
     total = query.count()
@@ -413,7 +409,7 @@ def list_reviews(filtros: dict, limit: int, offset: int):
     """
     Devuelve (items, total)
     filtros esperados (opcionales): estado, sitio_id, usuario, calificacion,
-    puntuacion_min, puntuacion_max, fecha_inicio, fecha_fin, orden_campo, 
+    puntuacion_min, puntuacion_max, fecha_inicio, fecha_fin, orden_campo,
     orden_direccion
     """
     q = db.session.query(Review)
@@ -459,7 +455,7 @@ def list_reviews(filtros: dict, limit: int, offset: int):
         except ValueError:
             pass
 
-    # rango de fechas (se asume que filtros ya pasan datetime o ISO-strings 
+    # rango de fechas (se asume que filtros ya pasan datetime o ISO-strings
     # convertidos en la capa que llama)
     if filtros.get("fecha_inicio"):
         q = q.filter(Review.inserted_at >= filtros["fecha_inicio"])
@@ -483,7 +479,7 @@ def list_reviews(filtros: dict, limit: int, offset: int):
             else Review.inserted_at.asc()
         )
 
-    # total (misma lógica que en historial: count sobre la query con 
+    # total (misma lógica que en historial: count sobre la query con
     # filtros aplicados)
     total = q.count()
 

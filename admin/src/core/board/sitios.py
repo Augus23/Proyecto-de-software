@@ -67,7 +67,7 @@ class Sitio(Base):
             else "Sin tags"
         )
         return (
-            f"Sitio(id={self.id}, nombre={self.nombre}, ciudad={self.ciudad}, "
-            f"provincia={self.provincia}, categoria={self.categoria}, visible={self.visible}, "
-            f"tags=[{tags_str}])"
+            f"""Sitio(id={self.id}, nombre={self.nombre}, ciudad=
+            {self.ciudad}, provincia={self.provincia}, categoria=
+            {self.categoria}, visible={self.visible}, tags=[{tags_str}])"""
         )

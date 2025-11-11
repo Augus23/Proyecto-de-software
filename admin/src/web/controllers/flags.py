@@ -34,16 +34,17 @@ def toggle_flag(flag_id):
     # Si se intenta activar, el mensaje es obligatorio
     if new_value and not message:
         flash(
-            "Debe ingresar un mensaje antes de activar el modo de mantenimiento.",
-            "error",
+            "Debe ingresar un mensaje antes de activar el modo de "
+            "mantenimiento. error",
         )
         return redirect(url_for("flags.flags_index"))
 
-    # Si se intenta guardar un mensaje sin activar el modo y antes también estaba inactivo
+    # Si se intenta guardar un mensaje sin activar el modo y antes también
+    # estaba inactivo
     if not new_value and not flag.value and message:
         flash(
-            "No puede ingresar un mensaje si no está activando el modo de mantenimiento.",
-            "error",
+            "No puede ingresar un mensaje si no está activando el modo de "
+            "mantenimiento. error",
         )
         return redirect(url_for("flags.flags_index"))
     # Persistir cambios

@@ -65,4 +65,6 @@ class Review(Base):
     )
 
     def __repr__(self) -> str:
-        return f"Review(id={self.id}, user_id={self.user_id}, sitio_id={self.sitio_id}, puntuacion={self.puntuacion}, estado={self.estado.value})"
+        return f"""Review(id={self.id}, user_id={self.user_id}, sitio_id=
+        {self.sitio_id}, puntuacion={self.puntuacion}, estado=
+        {self.estado.value})"""

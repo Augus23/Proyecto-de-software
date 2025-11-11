@@ -4,7 +4,7 @@ from src.core import auth
 
 
 def is_authenticated(session):
-    return session.get("user_id") != None
+    return session.get("user_id") is not None
 
 
 def login_required(f):

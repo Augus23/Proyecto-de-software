@@ -54,9 +54,6 @@ def list_sites():
         tags = request.args.get("tags", type=str)  # coma-separados
         # CORRECCIÓN: sólo pasar default; no pasar un tercer arg
         order_by = request.args.get("order_by", "latest")
-        lat = request.args.get("lat", type=float)
-        longi = request.args.get("long", request.args.get("lng"), type=float)
-        radius = request.args.get("radius", type=float)
         page = max(1, request.args.get("page", 1, type=int))
         per_page = request.args.get("per_page", 20, type=int)
         per_page = max(1, min(25, per_page))
@@ -77,7 +74,8 @@ def list_sites():
             "order_by": order_by,
         }
 
-        # Combinar name + description en el filtro texto (sitio_controller usa 'texto')
+        # Combinar name + description en el filtro texto (sitio_controller usa
+        # 'texto')
         textos = []
         if name:
             textos.append(name.strip())
@@ -87,7 +85,8 @@ def list_sites():
             filtros["texto"] = " ".join(textos)
 
         if tags:
-            # aceptar "a,b,c" o parámetro repetido en query (ya viene como string)
+            # aceptar "a,b,c" o parámetro repetido en query (ya viene como
+            # string)
             filtros["tags"] = [t.strip() for t in tags.split(",") if t.strip()]
 
         # order_by -> mapeo simple (mantenemos mapeos previos)
@@ -103,7 +102,8 @@ def list_sites():
         elif order_by == "city":
             filtros["orden_campo"] = "ciudad"
             filtros["orden_direccion"] = "asc"
-        # Si viene 'popular' lo dejamos en filtros['order_by'] para que board lo interprete.
+        # Si viene 'popular' lo dejamos en filtros['order_by'] para que board
+        # lo interprete.
 
         # LOG para depuración
         print(

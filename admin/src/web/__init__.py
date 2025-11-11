@@ -1,4 +1,4 @@
-from flask import Flask, render_template, session
+from flask import Flask, render_template
 from flask_session import Session
 from src.core import database
 from src.web.handlers import error
@@ -19,7 +19,7 @@ from src.web.controllers.api.favoritos.listar import favorites
 from flask_cors import CORS
 from src.web.controllers.review_controller import bp as reviews_bp
 
-session = Session()
+session_manager = Session()
 
 
 def create_app(env="development", static_folder="../../static"):
@@ -30,7 +30,7 @@ def create_app(env="development", static_folder="../../static"):
     app.config["SESSION_COOKIE_SECURE"] = False
 
     # Initialize session
-    session.init_app(app)
+    session_manager.init_app(app)
     # Initialize database
     database.init_app(app)
 
@@ -47,7 +47,7 @@ def create_app(env="development", static_folder="../../static"):
     def home():
         return render_template("home.html")
 
-    # importar el blueprint
+    # importar blueprints
     app.register_blueprint(sitio_bp)
     app.register_blueprint(login_bp)
     app.register_blueprint(perfil_bp)
