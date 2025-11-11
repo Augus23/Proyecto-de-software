@@ -91,14 +91,6 @@ def make_slug(text: str) -> str:
     text = re.sub(r"_+", "_", text)
     return text
 
-
-@bp.get("/crear")
-@login_required
-@has_permission(permiso_code="tag_new")
-def crear():
-    return render_template("tags/crear.html")
-
-
 @bp.post("/crear")
 @login_required
 @has_permission(permiso_code="tag_new")
