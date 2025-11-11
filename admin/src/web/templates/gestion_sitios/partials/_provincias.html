@@ -1,0 +1,20 @@
+{% macro select_provincia(id='provincia', name='provincia', selected_value='', required=False, include_all_option=False, all_label='Todas las provincias', placeholder_label='Seleccionar provincia', class_name='') -%}
+  {# Lista única de provincias para reutilizar en todo el sistema #}
+  {%- set _provincias = [
+    'Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes',
+    'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza',
+    'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis',
+    'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán'
+  ] -%}
+
+  <select id="{{ id }}" name="{{ name }}"{% if class_name %} class="{{ class_name }}"{% endif %}{% if required %} required{% endif %}>
+    {%- if include_all_option -%}
+      <option value="">{{ all_label }}</option>
+    {%- else -%}
+      <option value="">{{ placeholder_label }}</option>
+    {%- endif -%}
+    {%- for provincia in _provincias -%}
+      <option value="{{ provincia }}"{% if selected_value == provincia %} selected{% endif %}>{{ provincia }}</option>
+    {%- endfor -%}
+  </select>
+{%- endmacro %}
