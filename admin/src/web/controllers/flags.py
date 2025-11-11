@@ -7,8 +7,7 @@ from flask import (
     session,
     url_for,
 )
-from src.web.handlers.auth import has_permission
-from src.web.handlers.auth import login_required
+from src.web.handlers.auth import has_permission, login_required
 from src.core import board
 
 bp = Blueprint("flags", __name__, url_prefix="/flags")
@@ -32,11 +31,16 @@ def toggle_flag(flag_id):
     message = (request.form.get("message") or "").strip()
 
     # Si se intenta activar, el mensaje es obligatorio
+    msg = (
+        "Debe ingresar un mensaje antes de activar el modo de "
+        "mantenimiento."
+    )
     if new_value and not message:
-        flash(
-            "Debe ingresar un mensaje antes de activar el modo de "
-            "mantenimiento. error",
-        )
+        flash(msg, "error")
+        return redirect(url_for("flags.flags_index"))
+
+    if message and len(message) > 160:
+        flash("El mensaje no puede superar los 160 caracteres.", "error")
         return redirect(url_for("flags.flags_index"))
 
     # Si se intenta guardar un mensaje sin activar el modo y antes también
@@ -44,9 +48,11 @@ def toggle_flag(flag_id):
     if not new_value and not flag.value and message:
         flash(
             "No puede ingresar un mensaje si no está activando el modo de "
-            "mantenimiento. error",
+            "mantenimiento.",
+            "error",
         )
         return redirect(url_for("flags.flags_index"))
+
     # Persistir cambios
     flag.value = new_value
     flag.updated_by_id = session.get("user_id")

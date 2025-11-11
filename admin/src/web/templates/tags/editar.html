@@ -11,11 +11,15 @@
                 <div class="mb-3">
                     <label for="nombre" class="form-label">Nombre</label>
                     <input id="nombre" name="nombre" type="text" class="form-control" required
-                        value="{{ tag.nombre if tag.nombre is defined else tag.name }}" maxlength="100" autofocus />
+                        value="{{ tag.nombre }}" maxlength="100" autofocus />
                 </div>
 
-                <!-- campo oculto que será enviado como 'slug' -->
-                <input type="hidden" id="slug" name="slug" value="{{ tag.slug if tag.slug is defined else '' }}">
+                <!-- Vista previa del slug (no se envía al server) -->
+                <div class="mb-2">
+                    <label class="form-label">Slug (preview)</label>
+                    <input id="slug-preview" type="text" class="form-control" readonly tabindex="-1" />
+                    <div class="form-text">Vista previa. El slug definitivo se valida en el servidor.</div>
+                </div>
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary">Guardar</button>
@@ -26,39 +30,28 @@
         </div>
     </div>
 </div>
+
 <script>
-    // Genera un slug a partir del nombre: minúsculas, trim, reemplaza espacios por '_' y elimina caracteres inválidos
-    (function () {
-        const nombre = document.getElementById('nombre');
-        const hidden = document.getElementById('slug');
+(function() {
+    const nombreInput = document.getElementById('nombre');
+    const slugPreview = document.getElementById('slug-preview');
+    if (!nombreInput || !slugPreview) return;
 
-        function makeSlug(text) {
-            return text
-                .toString()
-                .normalize('NFKD')               // normalizar acentos
-                .replace(/[\u0300-\u036f]/g, '') // quitar diacríticos
-                .toLowerCase()
-                .trim()
-                .replace(/[^a-z0-9\s_]/g, '')    // quitar caracteres no permitidos (permito underscore)
-                .replace(/\s+/g, '_')            // espacios -> guiones bajos
-                .replace(/_+/g, '_');            // colapsar múltiples guiones bajos
-        }
+    function makeSlug(text) {
+        text = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+        text = text.toLowerCase().trim();
+        text = text.replace(/[^a-z0-9\s-]/g, '');
+        text = text.replace(/\s+/g, '_');
+        text = text.replace(/_+/g, '_');
+        return text;
+    }
 
-        // Actualiza el campo oculto slug en cada input sin mostrar preview
-        nombre.addEventListener('input', function (e) {
-            const s = makeSlug(e.target.value || '');
-            hidden.value = s;
-        });
+    function updatePreview() {
+        slugPreview.value = makeSlug(nombreInput.value);
+    }
 
-        // Al cargar la página, asegurar que el hidden tenga el slug correcto si ya hay nombre o slug
-        document.addEventListener('DOMContentLoaded', function () {
-            if (!hidden.value && nombre.value) {
-                hidden.value = makeSlug(nombre.value);
-            } else if (hidden.value && !nombre.value) {
-                // opcional: sincronizar nombre con slug (no obligatorio)
-                // nombre.value = hidden.value.replace(/_/g, ' ');
-            }
-        });
-    })();
+    nombreInput.addEventListener('input', updatePreview);
+    updatePreview(); // inicial
+})();
 </script>
 {% endblock %}

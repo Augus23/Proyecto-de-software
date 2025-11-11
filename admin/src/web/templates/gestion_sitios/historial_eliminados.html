@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}Historial de Sitios Eliminados{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='historial.css') }}">
+{% endblock %}
+
+{% block content %}
+<h2 class="historial-titulo">Historial de sitios eliminados</h2>
+
+<a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn btn-outline-secondary historial-volver">← Volver al listado</a>
+
+{% set ruta_paginacion = 'gestion_sitios.historial_eliminados' %}
+{% include 'gestion_sitios/partials/_historial_unificado.html' with context %}
+{% endblock %}

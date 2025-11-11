@@ -14,7 +14,7 @@
             <h2 class="site-title">Editar Sitio Histórico</h2>
         </div>
 
-        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio.id) }}"
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio.id, back='edit') }}"
            class="btn btn-secondary historial-btn">
             Historial de cambios
         </a>
