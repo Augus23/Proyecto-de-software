@@ -82,7 +82,7 @@ def ver_review(review_id):
         review_id (int): ID de la reseña a visualizar.
 
     Returns:
-        Response: 
+        Response:
             - Renderiza 'review/show.html' con los detalles de la reseña si existe.
             - Redirige a la lista de reseñas con mensaje de error si no se encuentra.
     """

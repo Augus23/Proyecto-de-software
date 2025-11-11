@@ -80,7 +80,7 @@ def create_sitio(**kwargs):
     Returns:
         Sitio: Instancia creada.
     """
-    sitio= Sitio(**kwargs)
+    sitio = Sitio(**kwargs)
     db.session.add(sitio)
     db.session.commit()
     return sitio
@@ -282,8 +282,9 @@ def create_tag(**kwargs):
     db.session.commit()
     return tag
 
+
 def list_tags(
-        limit=None, offset=None, sort_by="nombre", order="asc", **kwargs
+    limit=None, offset=None, sort_by="nombre", order="asc", **kwargs
 ):
     """Lista etiquetas con soporte de búsqueda, orden y paginación.
 
@@ -376,7 +377,10 @@ def existe(nombre):
     Returns:
         bool: True si existe, False en caso contrario.
     """
-    return db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
+    return (
+        db.session.query(Tag).filter(Tag.nombre == nombre).first() is not None
+    )
+
 
 def slug_existe(slug):
     """Verifica si existe una etiqueta con el slug dado (case-insensitive).
@@ -387,7 +391,13 @@ def slug_existe(slug):
     Returns:
         bool: True si existe, False en caso contrario.
     """
-    return db.session.query(Tag).filter(func.lower(Tag.slug) == slug.lower()).first() is not None
+    return (
+        db.session.query(Tag)
+        .filter(func.lower(Tag.slug) == slug.lower())
+        .first()
+        is not None
+    )
+
 
 def export_sitios(filtros):
     """Exporta los sitios filtrados junto con sus etiquetas asociadas.
@@ -605,8 +615,9 @@ def approve_review(review_id):
     db.session.commit()
     return review
 
+
 def reject_review(
-        review_id: int, motivo: str, actor_user_id: int | None = None
+    review_id: int, motivo: str, actor_user_id: int | None = None
 ):
     """Rechaza una reseña indicando un motivo.
 

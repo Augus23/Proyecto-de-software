@@ -17,7 +17,8 @@ y restringir la eliminación de tags asociados a sitios activos.
 
 """
 
-bp = Blueprint('tags', __name__, url_prefix='/tags')
+bp = Blueprint("tags", __name__, url_prefix="/tags")
+
 
 @bp.get("/")
 @login_required
@@ -33,7 +34,7 @@ def listar_tags():
         Ninguno directamente (los filtros se reciben desde `request.args`).
 
     Returns:
-        Response: Renderiza la plantilla `tags/index.html` con los tags 
+        Response: Renderiza la plantilla `tags/index.html` con los tags
         obtenidos, la información de paginación y los filtros aplicados.
     """
     filtros = request.args.to_dict()
@@ -67,9 +68,9 @@ def listar_tags():
     )
 
 
-@bp.get('/crear')
+@bp.get("/crear")
 @login_required
-@has_permission(permiso_code='tag_new')
+@has_permission(permiso_code="tag_new")
 def crear():
     """
     Muestra el formulario de creación de un nuevo tag.
@@ -78,7 +79,8 @@ def crear():
         Response: Renderiza la plantilla `tags/crear.html` con el formulario
         vacío para ingresar los datos del nuevo tag.
     """
-    return render_template('tags/crear.html')
+    return render_template("tags/crear.html")
+
 
 def make_slug(text: str) -> str:
     text = unicodedata.normalize("NFKD", text)
@@ -88,6 +90,7 @@ def make_slug(text: str) -> str:
     text = re.sub(r"\s+", "_", text)
     text = re.sub(r"_+", "_", text)
     return text
+
 
 @bp.get("/crear")
 @login_required
@@ -104,7 +107,7 @@ def crear_post():
     Procesa el formulario de creación de un nuevo tag.
 
     Valida que el nombre y el slug sean válidos y únicos antes de crear el tag.
-    Si las validaciones fallan, muestra un mensaje de error y redirige al 
+    Si las validaciones fallan, muestra un mensaje de error y redirige al
     formulario de creación.
 
     Args:
@@ -153,7 +156,7 @@ def editar(tag_id):
         tag_id (int): ID del tag que se desea editar.
 
     Returns:
-        Response: Renderiza la plantilla `tags/editar.html` con los datos 
+        Response: Renderiza la plantilla `tags/editar.html` con los datos
         del tag cargados. Si el tag no existe, se mostrará vacío.
     """
     tag = board.get_tag_by_id(tag_id)
@@ -167,14 +170,14 @@ def editar_post(tag_id):
     """
     Actualiza los datos de un tag existente.
 
-    Valida que el nombre no esté vacío y que no exista otro tag con el mismo 
+    Valida que el nombre no esté vacío y que no exista otro tag con el mismo
     nombre. Luego actualiza los datos del tag en la base de datos.
 
     Args:
         tag_id (int): ID del tag a actualizar.
 
     Returns:
-        Response: Redirección a la lista de tags con un mensaje flash que 
+        Response: Redirección a la lista de tags con un mensaje flash que
         indica el resultado de la operación.
     """
     tag = board.get_tag_by_id(tag_id)
@@ -222,14 +225,14 @@ def eliminar(tag_id):
     """
     Elimina un tag del sistema si no está asociado a sitios activos.
 
-    Si el tag está vinculado a algún sitio no eliminado, la operación se 
+    Si el tag está vinculado a algún sitio no eliminado, la operación se
     cancela y se muestra un mensaje de error.
 
     Args:
         tag_id (int): ID del tag a eliminar.
 
     Returns:
-        Response: Redirección a la lista de tags con un mensaje flash 
+        Response: Redirección a la lista de tags con un mensaje flash
         indicando el resultado de la eliminación.
     """
     tag = board.get_tag_by_id(tag_id)

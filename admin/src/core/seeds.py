@@ -9,9 +9,9 @@ def run():
 
     Descripción:
         Esta función crea las banderas (flags) de mantenimiento y configuración del sistema,
-        los permisos (para usuarios, sitios, reseñas y etiquetas), los roles base 
+        los permisos (para usuarios, sitios, reseñas y etiquetas), los roles base
         (public, editor y admin), y les asigna los permisos correspondientes.
-        Además, genera usuarios de ejemplo con distintos roles, sitios históricos 
+        Además, genera usuarios de ejemplo con distintos roles, sitios históricos
         con información precargada, etiquetas (tags) y reseñas (reviews) asociadas.
 
     Args:

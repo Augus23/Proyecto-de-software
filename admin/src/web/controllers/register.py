@@ -34,12 +34,12 @@ def registrar():
     Procesa el registro de un nuevo usuario.
 
     Valida que todos los campos requeridos estén completos, que el email
-    tenga un formato válido y no esté registrado previamente.  
+    tenga un formato válido y no esté registrado previamente.
     Si las validaciones son correctas, crea un nuevo usuario y redirige
     al formulario de inicio de sesión.
 
     Returns:
-        Response: 
+        Response:
             - Redirige a 'login.formulario' si el registro fue exitoso.
             - Redirige a 'register.formulario' mostrando un mensaje de error
             si algún campo es inválido o el registro falla.

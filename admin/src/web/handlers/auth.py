@@ -8,6 +8,8 @@ def is_authenticated(session):
 
 
 """Este modulo chequea que la session este autenticado"""
+
+
 def login_required(f):
     @wraps(f)
     def decorated_functions(*args, **kwargs):
@@ -20,7 +22,10 @@ def login_required(f):
 
     return decorated_functions
 
+
 """Este modulo recibe un permiso por parametro y verifica si el usuario tiene acceso a la seccion solicitada, si es superadmin tiene permiso a todo"""
+
+
 def has_permission(permiso_code):
     def decorator(f):
         @wraps(f)

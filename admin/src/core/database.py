@@ -64,4 +64,5 @@ class Base(DeclarativeBase):
     Returns:
         None
     """
+
     pass

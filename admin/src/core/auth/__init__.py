@@ -145,7 +145,8 @@ def list_roles():
 
     :return: Lista de objetos Role.
     """
-    return db.session.query(Role).all() 
+    return db.session.query(Role).all()
+
 
 def permission(rol_id, permiso_code: str) -> bool:
     """

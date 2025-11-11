@@ -32,11 +32,11 @@ def listar_usuarios():
     """
     Lista los usuarios del sistema.
 
-    Muestra los usuarios paginados, aplicando filtros y ordenamientos 
+    Muestra los usuarios paginados, aplicando filtros y ordenamientos
     según los parámetros recibidos por query string.
 
     Returns:
-        Response: Renderiza la plantilla con la lista de usuarios, roles, 
+        Response: Renderiza la plantilla con la lista de usuarios, roles,
         filtros y datos de paginación.
     """
     filtros = request.args.to_dict()
@@ -71,7 +71,7 @@ def crear_usuario_form():
     Muestra el formulario para crear un nuevo usuario.
 
     Returns:
-        Response: Renderiza la plantilla con los campos de creación 
+        Response: Renderiza la plantilla con los campos de creación
         de usuario y los roles disponibles.
     """
     roles = auth.list_roles()
@@ -130,7 +130,7 @@ def eliminar(user_id):
         user_id (int): ID del usuario a eliminar.
 
     Returns:
-        Response: Redirección a la lista de usuarios con un mensaje flash 
+        Response: Redirección a la lista de usuarios con un mensaje flash
         indicando el resultado.
     """
     user = auth.get_user_by_id(user_id)
@@ -153,7 +153,7 @@ def editar(user_id):
         user_id (int): ID del usuario a editar.
 
     Returns:
-        Response: Renderiza la plantilla con los campos del usuario y roles 
+        Response: Renderiza la plantilla con los campos del usuario y roles
         disponibles. Si el usuario no existe, redirige con mensaje de error.
     """
     user = auth.get_user_by_id(user_id)
@@ -171,7 +171,7 @@ def actualizar(user_id):
     """
     Actualiza los datos de un usuario existente.
 
-    Valida que el formato del email sea correcto y que no esté 
+    Valida que el formato del email sea correcto y que no esté
     en uso por otro usuario. Luego guarda los cambios.
 
     Args:
@@ -214,8 +214,8 @@ def bloquear_usuario(user_id):
     """
     Bloquea un usuario específico marcando su atributo "active" como False.
 
-    Ruta protegida que solo puede ejecutar un usuario con permisos de 
-    actualización. Si el usuario no existe, muestra un mensaje de error; 
+    Ruta protegida que solo puede ejecutar un usuario con permisos de
+    actualización. Si el usuario no existe, muestra un mensaje de error;
     en caso contrario, actualiza su estado y muestra una confirmación.
 
     Args:
@@ -242,7 +242,7 @@ def desbloquear_usuario(user_id):
     Desbloquea un usuario marcando su atributo "active" como True.
 
     Ruta protegida para usuarios con permisos de actualización.
-    Si el usuario no existe, muestra un mensaje de error; de lo contrario, 
+    Si el usuario no existe, muestra un mensaje de error; de lo contrario,
     reactiva su cuenta y muestra un mensaje de confirmación.
 
     Args:

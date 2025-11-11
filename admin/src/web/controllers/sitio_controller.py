@@ -99,7 +99,7 @@ def create():
         Response: Renderiza la plantilla 'gestion_sitios/create.html' con la lista
         de tags disponibles para asociar al nuevo sitio.
     """
-    tags = board.list_tags()  # Obtén la lista de tags  
+    tags = board.list_tags()  # Obtén la lista de tags
     return render_template("gestion_sitios/create.html", tags=tags)
 
 
