@@ -107,8 +107,11 @@ def store():
 @login_required
 @has_permission(permiso_code='site_update')
 def edit(id):
-    tags = board.list_tags()  # todos los tags
     sitio = board.get_sitio_by_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "error")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
+    tags = board.list_tags()  # todos los tags
     return render_template("gestion_sitios/edit.html", sitio=sitio, tags=tags)
 
 
@@ -116,6 +119,11 @@ def edit(id):
 @login_required
 @has_permission(permiso_code='site_update')
 def edit_confirm(id):
+    sitio = board.get_sitio_by_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "error")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
+
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
 
@@ -128,49 +136,35 @@ def edit_confirm(id):
     if errores:
         for e in errores:
             flash(e, "error")
-
-        # Devolvemos sitio con datos del form + tags como objetos
-        sitio = {**data, "id": id, "tags": tags}
+        sitio_tmp = {**data, "id": id, "tags": tags}
         all_tags = board.list_tags()
-        return render_template("gestion_sitios/edit.html", sitio=sitio, tags=all_tags)
+        return render_template("gestion_sitios/edit.html", sitio=sitio_tmp, tags=all_tags)
 
-    # Actualización real
-    sitio = board.get_sitio_by_id(id)
-
-    # Tags actuales
+    # Tags actuales y nuevos
     tags_actuales = set(sitio.tags)
-    # Tags seleccionados en el formulario
     tags_nuevos = set(tags)
 
     # Obtener el usuario logueado
     user_id = session.get("user_id")
 
-    # Agregar los que faltan
+    # Agregar y quitar tags
     for tag in tags_nuevos - tags_actuales:
         board.asociar_tag_sitio(sitio, tag, user_id)
-
-    # Eliminar los que ya no están seleccionados
     for tag in tags_actuales - tags_nuevos:
         sitio.tags.remove(tag)
         board.registrar_historial(
-            sitio.id,
-            user_id,
-            "Tag removido",
+            sitio.id, user_id, "Tag removido",
             details=f"Tag '{tag.nombre}' removido del sitio."
         )
 
-    data.pop("tags", None)  # Elimina 'tags' porque no es columna de la tabla sitios  
+    data.pop("tags", None)
 
-    modificado = False
-    for key, value in data.items():
-        if hasattr(sitio, key) and getattr(sitio, key) != value:
-            modificado = True
-            break
+    modificado = any(hasattr(sitio, k) and getattr(sitio, k) != v for k, v in data.items())
 
-    board.update_sitio(id, **data)  
+    board.update_sitio(id, **data)
 
     if modificado:
-        board.registrar_historial(sitio.id, user_id, "Edición")  
+        board.registrar_historial(sitio.id, user_id, "Edición")
 
     flash("El sitio ha sido actualizado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
