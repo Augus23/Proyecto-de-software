@@ -1,4 +1,5 @@
 import math
+import re, unicodedata
 from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
 from src.core import board
 from src.web.handlers.auth import login_required
@@ -37,6 +38,14 @@ def listar_tags():
         filtros=filtros
     )
 
+def make_slug(text: str) -> str:
+    text = unicodedata.normalize('NFKD', text)
+    text = ''.join(c for c in text if not unicodedata.combining(c))
+    text = text.lower().strip()
+    text = re.sub(r'[^a-z0-9\s-]', '', text)
+    text = re.sub(r'\s+', '_', text)
+    text = re.sub(r'_+', '_', text)
+    return text
 
 @bp.get('/crear')
 @login_required
@@ -49,7 +58,6 @@ def crear():
 @has_permission(permiso_code='tag_new')
 def crear_post():
     nombre = request.form.get('nombre', '').strip()
-    slug = request.form.get('slug', '').strip()
 
     if not nombre:
         flash('Nombre es requerido.', 'error')
@@ -62,8 +70,13 @@ def crear_post():
     if board.existe(nombre):
         flash('El nombre del tag ya existe.', 'error')
         return redirect(url_for('tags.crear'))
+    
+    slug = make_slug(nombre)
+    if not slug:
+        flash('No se pudo generar un slug válido.', 'error')
+        return redirect(url_for('tags.crear'))
 
-    if board.slug_existe(slug):  
+    if board.slug_existe(slug):
         flash('El slug ya existe. Debe ser único.', 'error')
         return redirect(url_for('tags.crear'))
 
