@@ -3,7 +3,6 @@ from src.core.database import db
 from src.core.auth.user import User
 from src.core.auth.rol import Role
 from src.core.auth.rol_perm import RolePermission
-from src.core import auth
 from flask import session
 
 
@@ -17,13 +16,16 @@ def list_users(order=None, limit=None, offset=None, **kwargs):
     :param kwargs: Filtros adicionales por campo.
     :return: Lista de objetos User.
     """
-    order_fn = User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
-    query =  db.session.query(User).filter_by(**kwargs).order_by(order_fn)
+    order_fn = (
+        User.inserted_at.asc() if order == "asc" else User.inserted_at.desc()
+    )
+    query = db.session.query(User).filter_by(**kwargs).order_by(order_fn)
     if limit:
         query = query.limit(limit)
     if offset:
         query = query.offset(offset)
     return query.all()
+
 
 def count_users_filtrados(**kwargs):
     """
@@ -33,7 +35,8 @@ def count_users_filtrados(**kwargs):
     :return: Cantidad de usuarios encontrados.
     """
     return db.session.query(User).filter_by(**kwargs).count()
-    
+
+
 def create_user(**kwargs):
     """
     Crea un nuevo usuario y lo guarda en la base de datos.
@@ -46,6 +49,7 @@ def create_user(**kwargs):
     db.session.commit()
     return user
 
+
 def delete_user(user):
     """
     Elimina un usuario de la base de datos.
@@ -54,6 +58,7 @@ def delete_user(user):
     """
     db.session.delete(user)
     db.session.commit()
+
 
 def iniciar_sesion(email, password):
     """
@@ -68,6 +73,7 @@ def iniciar_sesion(email, password):
         return user
     return None
 
+
 def get_user_by_id(user_id):
     """
     Devuelve un usuario por su ID.
@@ -76,6 +82,7 @@ def get_user_by_id(user_id):
     :return: Objeto User o None si no existe.
     """
     return db.session.query(User).filter_by(id=user_id).first()
+
 
 def editar_usuario(user_id, **kwargs):
     """
@@ -91,6 +98,7 @@ def editar_usuario(user_id, **kwargs):
     db.session.commit()
     return user
 
+
 def create_rol(name: str):
     """
     Crea un nuevo rol en el sistema.
@@ -102,6 +110,7 @@ def create_rol(name: str):
     db.session.add(rol)
     db.session.commit()
     return rol
+
 
 def create_permiso(code: str):
     """
@@ -115,6 +124,7 @@ def create_permiso(code: str):
     db.session.commit()
     return permiso
 
+
 def asignar_permiso_a_rol(rol: Role, permiso: Permission):
     """
     Asigna un permiso a un rol.
@@ -127,6 +137,7 @@ def asignar_permiso_a_rol(rol: Role, permiso: Permission):
     db.session.add(rol_perm)
     db.session.commit()
     return rol_perm
+
 
 def list_roles():
     """
@@ -144,11 +155,16 @@ def permission(rol_id, permiso_code: str) -> bool:
     :param permiso_code: Código del permiso.
     :return: True si el rol tiene el permiso, False en caso contrario.
     """
-    subq = db.session.query(RolePermission).join(Permission).filter(
-        RolePermission.role_id == rol_id,
-        Permission.code == permiso_code
-    ).exists()
+    subq = (
+        db.session.query(RolePermission)
+        .join(Permission)
+        .filter(
+            RolePermission.role_id == rol_id, Permission.code == permiso_code
+        )
+        .exists()
+    )
     return db.session.query(subq).scalar()
+
 
 def has_permission_code(permiso_code):
     """

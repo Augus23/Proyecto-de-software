@@ -13,9 +13,10 @@ del email y la verificación de duplicados.
 
 """
 
-bp = Blueprint('register', __name__, url_prefix='/register')
+bp = Blueprint("register", __name__, url_prefix="/register")
 
-@bp.get('/')
+
+@bp.get("/")
 def formulario():
     """
     Muestra el formulario de registro de usuarios.
@@ -24,9 +25,10 @@ def formulario():
         Response: Renderiza la plantilla 'register.html' donde el usuario puede
         ingresar sus datos para crear una nueva cuenta.
     """
-    return render_template('register.html')
+    return render_template("register.html")
 
-@bp.post('/registrar')
+
+@bp.post("/registrar")
 def registrar():
     """
     Procesa el registro de un nuevo usuario.
@@ -43,21 +45,21 @@ def registrar():
             si algún campo es inválido o el registro falla.
     """
     data = request.form
-    campos_requeridos = ['name', 'surname', 'email', 'password']
+    campos_requeridos = ["name", "surname", "email", "password"]
     if not all(data.get(c) for c in campos_requeridos):
-        flash('Todos los campos son obligatorios.', 'error')
-        return redirect(url_for('register.formulario'))
-    if auth.list_users(email=data.get('email')):
-        flash('El email ya está en uso', 'error')
-        return redirect(url_for('register.formulario'))
-    
-    if not re.match(r"[^@]+@[^@]+\.[^@]+", data.get('email')):
-        flash('El formato del email no es válido.', 'error')
-        return redirect(url_for('register.formulario'))
+        flash("Todos los campos son obligatorios.", "error")
+        return redirect(url_for("register.formulario"))
+    if auth.list_users(email=data.get("email")):
+        flash("El email ya está en uso", "error")
+        return redirect(url_for("register.formulario"))
+
+    if not re.match(r"[^@]+@[^@]+\.[^@]+", data.get("email")):
+        flash("El formato del email no es válido.", "error")
+        return redirect(url_for("register.formulario"))
     user = auth.create_user(**data)
     if user:
-        flash('Registro exitoso. Puedes iniciar sesión.')
-        return redirect(url_for('login.formulario'))
+        flash("Registro exitoso. Puedes iniciar sesión.")
+        return redirect(url_for("login.formulario"))
     else:
-        flash('Error en el registro. Inténtalo de nuevo.')
-        return redirect(url_for('register.formulario'))
+        flash("Error en el registro. Inténtalo de nuevo.")
+        return redirect(url_for("register.formulario"))

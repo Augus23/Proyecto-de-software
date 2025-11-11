@@ -152,8 +152,9 @@
     </div>
 
     <div class="sitio-detalle-actions">
-        <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn-editar">Editar</a>
         <a href="{{ url_for('gestion_sitios.listar_sitios') }}" class="btn-crear">Volver al listado</a>
+        <a href="{{ url_for('gestion_sitios.edit', id=sitio.id) }}" class="btn-editar">Editar</a>
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio.id, back='show') }}" class="historial-btn">Historial de cambios</a>
     </div>
 </div>
 
