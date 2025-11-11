@@ -5,13 +5,35 @@ from src.web.handlers.auth import login_required
 from src.web.handlers.auth import has_permission
 from src.web.config import PER_PAGE
     
-bp = Blueprint('tags', __name__, url_prefix='/tags')
 
+"""
+Módulo de gestión de etiquetas (tags).
+
+Permite listar, crear, editar y eliminar etiquetas dentro del sistema.  
+Incluye validaciones para evitar duplicados, asegurar longitudes válidas
+y restringir la eliminación de tags asociados a sitios activos.
+
+"""
+
+bp = Blueprint('tags', __name__, url_prefix='/tags')
 
 @bp.get('/')
 @login_required
 @has_permission(permiso_code='tag_index')
 def listar_tags():
+    """
+    Lista los tags registrados en el sistema.
+
+    Permite aplicar filtros, ordenar resultados y paginarlos según la
+    configuración establecida en `PER_PAGE`.
+
+    Args:
+        Ninguno directamente (los filtros se reciben desde `request.args`).
+
+    Returns:
+        Response: Renderiza la plantilla `tags/index.html` con los tags 
+        obtenidos, la información de paginación y los filtros aplicados.
+    """
     filtros = request.args.to_dict()
     page = filtros.pop('page', 1) 
     page = int(page)
@@ -42,12 +64,32 @@ def listar_tags():
 @login_required
 @has_permission(permiso_code='tag_new')
 def crear():
+    """
+    Muestra el formulario de creación de un nuevo tag.
+
+    Returns:
+        Response: Renderiza la plantilla `tags/crear.html` con el formulario
+        vacío para ingresar los datos del nuevo tag.
+    """
     return render_template('tags/crear.html')
 
 @bp.post('/crear')
 @login_required
 @has_permission(permiso_code='tag_new')
 def crear_post():
+    """
+    Procesa el formulario de creación de un nuevo tag.
+
+    Valida que el nombre y el slug sean válidos y únicos antes de crear el tag.
+    Si las validaciones fallan, muestra un mensaje de error y redirige al 
+    formulario de creación.
+
+    Args:
+        Ninguno directamente (los datos se obtienen desde `request.form`).
+
+    Returns:
+        Response: Redirección a la lista de tags o al formulario con mensajes flash.
+    """
     nombre = request.form.get('nombre', '').strip()
     slug = request.form.get('slug', '').strip()
 
@@ -75,6 +117,16 @@ def crear_post():
 @login_required
 @has_permission(permiso_code='tag_update')
 def editar(tag_id):
+    """
+    Muestra el formulario de edición para un tag existente.
+
+    Args:
+        tag_id (int): ID del tag que se desea editar.
+
+    Returns:
+        Response: Renderiza la plantilla `tags/editar.html` con los datos 
+        del tag cargados. Si el tag no existe, se mostrará vacío.
+    """
     tag = board.get_tag_by_id(tag_id)
     return render_template('tags/editar.html', tag=tag)
 
@@ -82,6 +134,19 @@ def editar(tag_id):
 @login_required
 @has_permission(permiso_code='tag_update')
 def editar_post(tag_id):
+    """
+    Actualiza los datos de un tag existente.
+
+    Valida que el nombre no esté vacío y que no exista otro tag con el mismo 
+    nombre. Luego actualiza los datos del tag en la base de datos.
+
+    Args:
+        tag_id (int): ID del tag a actualizar.
+
+    Returns:
+        Response: Redirección a la lista de tags con un mensaje flash que 
+        indica el resultado de la operación.
+    """
     tag = board.get_tag_by_id(tag_id)
     nombre = request.form.get('nombre')
     if not nombre:
@@ -99,6 +164,19 @@ def editar_post(tag_id):
 @login_required
 @has_permission(permiso_code='tag_destroy')
 def eliminar(tag_id):
+    """
+    Elimina un tag del sistema si no está asociado a sitios activos.
+
+    Si el tag está vinculado a algún sitio no eliminado, la operación se 
+    cancela y se muestra un mensaje de error.
+
+    Args:
+        tag_id (int): ID del tag a eliminar.
+
+    Returns:
+        Response: Redirección a la lista de tags con un mensaje flash 
+        indicando el resultado de la eliminación.
+    """
     tag = board.get_tag_by_id(tag_id)
     # Verifica si el tag está asociado a algún sitio NO eliminado
     sitios_activos = [s for s in tag.sitios if not getattr(s, "eliminado", False)]

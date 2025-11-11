@@ -3,6 +3,22 @@ from src.core import board
 from datetime import datetime, timedelta, timezone
 
 def run():
+    """
+    Inicializa los datos base del sistema para un entorno de desarrollo o pruebas.
+
+    Descripción:
+        Esta función crea las banderas (flags) de mantenimiento y configuración del sistema,
+        los permisos (para usuarios, sitios, reseñas y etiquetas), los roles base 
+        (public, editor y admin), y les asigna los permisos correspondientes.
+        Además, genera usuarios de ejemplo con distintos roles, sitios históricos 
+        con información precargada, etiquetas (tags) y reseñas (reviews) asociadas.
+
+    Args:
+        None
+
+    Returns:
+        None
+    """
     # Flags
     flag_admin = board.create_flag(
             code="admin_maintenance_mode",

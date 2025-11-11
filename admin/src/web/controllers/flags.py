@@ -9,6 +9,15 @@ bp = Blueprint('flags', __name__, url_prefix='/flags')
 @login_required
 @has_permission(permiso_code='admin_index')
 def flags_index():
+    """
+    Muestra el panel de administración de flags del sistema.
+
+    Obtiene todas las banderas (flags) del sistema desde la capa de negocio
+    y las renderiza en la plantilla principal de administración.
+
+    Returns:
+        Response: La plantilla HTML 'flags.html' con la lista de flags.
+    """
     flags = board.list_flags()
     return render_template('flags.html', flags=flags)
 
@@ -16,6 +25,25 @@ def flags_index():
 @login_required
 @has_permission(permiso_code='admin_index')
 def toggle_flag(flag_id):
+    """
+    Cambia el estado de una flag del sistema (por ejemplo, el modo de mantenimiento).
+
+    Permite activar o desactivar una flag, validando que:
+        - Si se activa, debe incluirse un mensaje obligatorio.
+        - El mensaje no puede superar los 160 caracteres.
+        - No se puede guardar un mensaje si la flag no está activa.
+
+    Al actualizarse, se registra el usuario que modificó la flag
+    y se guarda el nuevo estado en la base de datos.
+
+    Args:
+        flag_id (int): ID de la flag que se desea modificar.
+
+    Returns:
+        Response:
+            - Redirige nuevamente al panel de administración de flags.
+            - Muestra mensajes flash de error o éxito según corresponda.
+    """
     flag = board.get_flag_by_id(flag_id)
 
     new_value = True if request.form.get("value_switch") == "1" else False

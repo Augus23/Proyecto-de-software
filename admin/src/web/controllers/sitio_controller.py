@@ -13,6 +13,13 @@ from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
 from src.web.config import PER_PAGE
 
+"""
+Módulo de gestión de sitios turísticos.
+
+Permite crear, listar, editar, eliminar y exportar sitios registrados en la plataforma.
+También ofrece funcionalidades de filtrado, paginación, asociación de etiquetas (tags),
+y registro histórico de modificaciones.
+"""
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 
@@ -20,6 +27,17 @@ bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
 @login_required
 @has_permission(permiso_code='site_index')
 def listar_sitios():
+    """
+    Lista los sitios registrados con filtros y paginación.
+
+    Permite filtrar por ciudad, provincia, estado, visibilidad, fechas y tags,
+    además de ordenar por campo y dirección. Muestra los resultados paginados.
+
+    Returns:
+        Response: Renderiza la plantilla 'gestion_sitios/listar.html' con los
+        sitios filtrados, los filtros aplicados, los tags disponibles y la
+        información de paginación.
+    """
     page = request.args.get('page', 1, type=int)
     offset = (page - 1) * PER_PAGE
 
@@ -61,6 +79,13 @@ def listar_sitios():
 @login_required
 @has_permission(permiso_code='site_new')
 def create():
+    """
+    Muestra el formulario para crear un nuevo sitio.
+
+    Returns:
+        Response: Renderiza la plantilla 'gestion_sitios/create.html' con la lista
+        de tags disponibles para asociar al nuevo sitio.
+    """
     tags = board.list_tags()  # Obtén la lista de tags  
     return render_template("gestion_sitios/create.html", tags=tags)
 
@@ -68,6 +93,15 @@ def create():
 @login_required
 @has_permission(permiso_code='site_new')
 def store():
+    """
+    Procesa la creación de un nuevo sitio.
+
+    Valida los datos ingresados, gestiona las asociaciones con tags y registra
+    la creación en el historial del sitio.
+
+    Returns:
+        Response: Redirige a la lista de sitios o vuelve al formulario en caso de error.
+    """
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
 
@@ -107,6 +141,16 @@ def store():
 @login_required
 @has_permission(permiso_code='site_update')
 def edit(id):
+    """
+    Muestra el formulario para editar un sitio existente.
+
+    Args:
+        id (int): ID del sitio a editar.
+
+    Returns:
+        Response: Renderiza la plantilla 'gestion_sitios/edit.html' con los datos
+        del sitio y los tags disponibles.
+    """
     tags = board.list_tags()  # todos los tags
     sitio = board.get_sitio_by_id(id)
     return render_template("gestion_sitios/edit.html", sitio=sitio, tags=tags)
@@ -116,6 +160,18 @@ def edit(id):
 @login_required
 @has_permission(permiso_code='site_update')
 def edit_confirm(id):
+    """
+    Procesa la actualización de un sitio.
+
+    Valida los campos del formulario, actualiza los tags asociados y registra
+    las modificaciones en el historial.
+
+    Args:
+        id (int): ID del sitio a actualizar.
+
+    Returns:
+        Response: Redirige a la lista de sitios o vuelve al formulario en caso de error.
+    """
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
 
@@ -179,6 +235,15 @@ def edit_confirm(id):
 @login_required
 @has_permission(permiso_code='site_destroy')
 def delete(id):
+    """
+    Elimina un sitio del sistema y registra la acción en el historial.
+
+    Args:
+        id (int): ID del sitio a eliminar.
+
+    Returns:
+        Response: Redirige a la lista de sitios con un mensaje de éxito o error.
+    """
     sitio = board.get_sitio_by_id(id)
     user_id = session.get("user_id")
     if sitio:
@@ -192,6 +257,16 @@ def delete(id):
 @bp.get("/historial/<int:sitio_id>")
 @has_permission(permiso_code='site_history_view')
 def historial_sitio(sitio_id):
+    """
+    Muestra el historial de cambios asociados a un sitio.
+
+    Args:
+        sitio_id (int): ID del sitio.
+
+    Returns:
+        Response: Renderiza 'gestion_sitios/historial.html' con las acciones
+        registradas, filtros y datos de paginación.
+    """
     page = request.args.get('page', 1, type=int)
     offset = (page - 1) * PER_PAGE
 
@@ -224,10 +299,17 @@ def historial_sitio(sitio_id):
         acciones=acciones,
         total=total
     )
+
 @bp.get("/exportar_csv")
 @login_required
 @has_permission(permiso_code='site_export')
 def exportar_csv():
+    """
+    Exporta los sitios filtrados a un archivo CSV descargable.
+
+    Returns:
+        Response: Devuelve un archivo CSV con los datos de los sitios filtrados.
+    """
     filtros = {k: request.args.get(k, "").strip() for k in [
         "texto", "ciudad", "provincia", "estado",
         "fecha_desde", "fecha_hasta", "visible",
@@ -271,6 +353,15 @@ def exportar_csv():
 
 @bp.get("/ver_sitio/<int:id>")
 def show(id):
+    """
+    Muestra los detalles de un sitio específico.
+
+    Args:
+        id (int): ID del sitio a visualizar.
+
+    Returns:
+        Response: Renderiza 'gestion_sitios/show.html' con la información del sitio.
+    """
     sitio = board.get_sitio_by_id(id)
     if not sitio:
         flash("Sitio no encontrado", "error")
