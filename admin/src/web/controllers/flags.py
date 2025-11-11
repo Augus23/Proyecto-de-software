@@ -25,7 +25,9 @@ def toggle_flag(flag_id):
     if new_value and not message:
         flash('Debe ingresar un mensaje antes de activar el modo de mantenimiento.', 'error')
         return redirect(url_for('flags.flags_index'))
-
+    if message and len(message) > 160:
+        flash('El mensaje no puede superar los 160 caracteres.', 'error')
+        return redirect(url_for('flags.flags_index'))
     # Si se intenta guardar un mensaje sin activar el modo y antes también estaba inactivo
     if not new_value and not flag.value and message:
         flash('No puede ingresar un mensaje si no está activando el modo de mantenimiento.', 'error')

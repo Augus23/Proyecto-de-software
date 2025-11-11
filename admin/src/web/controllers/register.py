@@ -18,10 +18,11 @@ def registrar():
     if auth.list_users(email=data.get('email')):
         flash('El email ya está en uso', 'error')
         return redirect(url_for('register.formulario'))
-    user = auth.create_user(**data)
+    
     if not re.match(r"[^@]+@[^@]+\.[^@]+", data.get('email')):
         flash('El formato del email no es válido.', 'error')
         return redirect(url_for('register.formulario'))
+    user = auth.create_user(**data)
     if user:
         flash('Registro exitoso. Puedes iniciar sesión.')
         return redirect(url_for('login.formulario'))

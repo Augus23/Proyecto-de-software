@@ -1,4 +1,5 @@
 import math
+import re, unicodedata
 from flask import Flask, render_template, Blueprint, request, flash, redirect, url_for      
 from src.core import board
 from src.web.handlers.auth import login_required
@@ -37,6 +38,14 @@ def listar_tags():
         filtros=filtros
     )
 
+def make_slug(text: str) -> str:
+    text = unicodedata.normalize('NFKD', text)
+    text = ''.join(c for c in text if not unicodedata.combining(c))
+    text = text.lower().strip()
+    text = re.sub(r'[^a-z0-9\s-]', '', text)
+    text = re.sub(r'\s+', '_', text)
+    text = re.sub(r'_+', '_', text)
+    return text
 
 @bp.get('/crear')
 @login_required
@@ -49,7 +58,6 @@ def crear():
 @has_permission(permiso_code='tag_new')
 def crear_post():
     nombre = request.form.get('nombre', '').strip()
-    slug = request.form.get('slug', '').strip()
 
     if not nombre:
         flash('Nombre es requerido.', 'error')
@@ -62,8 +70,13 @@ def crear_post():
     if board.existe(nombre):
         flash('El nombre del tag ya existe.', 'error')
         return redirect(url_for('tags.crear'))
+    
+    slug = make_slug(nombre)
+    if not slug:
+        flash('No se pudo generar un slug válido.', 'error')
+        return redirect(url_for('tags.crear'))
 
-    if board.slug_existe(slug):  
+    if board.slug_existe(slug):
         flash('El slug ya existe. Debe ser único.', 'error')
         return redirect(url_for('tags.crear'))
 
@@ -83,15 +96,39 @@ def editar(tag_id):
 @has_permission(permiso_code='tag_update')
 def editar_post(tag_id):
     tag = board.get_tag_by_id(tag_id)
-    nombre = request.form.get('nombre')
+    if not tag:
+        flash('Tag inexistente.', 'error')
+        return redirect(url_for('tags.listar_tags'))
+
+    nombre = request.form.get('nombre', '').strip()
+
     if not nombre:
         flash('Nombre es requerido.', 'error')
         return redirect(url_for('tags.editar', tag_id=tag.id))
-    if board.existe(nombre):
+
+    if len(nombre) < 3 or len(nombre) > 50:
+        flash('El nombre debe tener entre 3 y 50 caracteres.', 'error')
+        return redirect(url_for('tags.editar', tag_id=tag.id))
+
+    # Unicidad solo si cambió
+    if nombre != tag.nombre and board.existe(nombre):
         flash('El nombre del tag ya existe.', 'error')
         return redirect(url_for('tags.editar', tag_id=tag.id))
-    slug = request.form.get('slug')
-    tag = board.update_tag(tag_id, nombre=nombre, slug=slug)
+
+    # Regenerar y validar slug solo si cambió el nombre
+    if nombre != tag.nombre:
+        nuevo_slug = make_slug(nombre)
+        if not nuevo_slug:
+            flash('No se pudo generar un slug válido.', 'error')
+            return redirect(url_for('tags.editar', tag_id=tag.id))
+        if nuevo_slug != tag.slug and board.slug_existe(nuevo_slug):
+            flash('El slug resultante ya existe. Elegí otro nombre.', 'error')
+            return redirect(url_for('tags.editar', tag_id=tag.id))
+        slug = nuevo_slug
+    else:
+        slug = tag.slug
+
+    board.update_tag(tag_id, nombre=nombre, slug=slug)
     flash('Tag actualizado exitosamente.', 'success')
     return redirect(url_for('tags.listar_tags'))
 

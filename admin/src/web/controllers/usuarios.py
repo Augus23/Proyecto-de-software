@@ -61,6 +61,15 @@ def crear():
     if auth.list_users(email=data['email']):
         flash('El email ya está en uso.', 'error')
         return redirect(url_for('usuarios.crear_usuario_form'))
+    if len(data['password']) < 3:                          
+        flash('La contraseña debe tener al menos 2 caracteres.', 'error')
+        return redirect(url_for('usuarios.crear_usuario_form'))
+    role_value = data.get('role_id')
+    role_ids_str = [str(r.id) for r in auth.list_roles()]
+    if role_value not in role_ids_str:
+        flash('Rol inválido.', 'error')
+        return redirect(url_for('usuarios.crear_usuario_form'))
+    data['role_id'] = int(role_value)
 
     auth.create_user(**data)
     flash('Usuario creado exitosamente.', 'success')
@@ -73,7 +82,7 @@ def eliminar(user_id):
     user = auth.get_user_by_id(user_id)
     if user:
         auth.delete_user(user)
-        flash('Usuario eliminado exitosamente', 'success')
+        flash('Usuario eliminado exitosamente.', 'success')
     else:
         flash('Usuario no encontrado', 'error')
     return redirect(url_for('usuarios.listar_usuarios'))
@@ -83,6 +92,9 @@ def eliminar(user_id):
 @has_permission(permiso_code='user_update')
 def editar(user_id):
     user = auth.get_user_by_id(user_id)
+    if not user:
+        flash('Usuario no encontrado.', 'error')
+        return redirect(url_for('usuarios.listar_usuarios'))
     roles = auth.list_roles()
     return render_template('/usuarios/editar.html', user=user,roles=roles)
 
@@ -91,6 +103,10 @@ def editar(user_id):
 @has_permission(permiso_code='user_update')
 def actualizar(user_id):
     data = request.form.to_dict()
+    user = auth.get_user_by_id(user_id)
+    if not user:
+        flash('Usuario no encontrado.', 'error')
+        return redirect(url_for('usuarios.listar_usuarios'))
     if 'email' in data:
         if not re.match(r"[^@]+@[^@]+\.[^@]+", data['email']):
             flash('El formato del email no es válido.', 'error')
@@ -100,6 +116,14 @@ def actualizar(user_id):
         if existing_user and existing_user[0].id != user_id:
             flash('El email ya está en uso.', 'error')
             return redirect(url_for('usuarios.editar', user_id=user_id))
+    if 'role_id' in data and data['role_id'] != '':
+        role_value = data['role_id']
+        role_ids_str = [str(r.id) for r in auth.list_roles()]
+        if role_value not in role_ids_str:
+            flash('Rol inválido.', 'error')
+            return redirect(url_for('usuarios.editar', user_id=user_id))
+        data['role_id'] = int(role_value)
+
     auth.editar_usuario(user_id, **data)
     flash('Usuario actualizado exitosamente', 'success')
     return redirect(url_for('usuarios.listar_usuarios'))
@@ -109,6 +133,9 @@ def actualizar(user_id):
 @has_permission(permiso_code='user_update')
 def bloquear_usuario(user_id):
     user = auth.get_user_by_id(user_id)
+    if not user:
+        flash("Usuario no encontrado.", "error")
+        return redirect(url_for('usuarios.listar_usuarios'))
     user.active = False
     flash("Usuario bloqueado correctamente.", "success")
     auth.editar_usuario(user_id, active=False)
@@ -119,6 +146,9 @@ def bloquear_usuario(user_id):
 @has_permission(permiso_code='user_update')
 def desbloquear_usuario(user_id):
     user = auth.get_user_by_id(user_id)
+    if not user:
+        flash("Usuario no encontrado.", "error")
+        return redirect(url_for('usuarios.listar_usuarios'))
     user.active = True
     auth.editar_usuario(user_id, active=True)
     flash("Usuario desbloqueado correctamente.", "success")
