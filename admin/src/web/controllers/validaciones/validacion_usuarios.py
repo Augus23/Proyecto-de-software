@@ -4,10 +4,31 @@ EMAIL_RE = re.compile(r"[^@]+@[^@]+\.[^@]+")
 
 
 def _normalize_email(email: str | None) -> str | None:
+    """Normaliza un email.
+
+    Convierte a minúsculas y elimina espacios en blanco.
+
+    Args:
+        email (str | None): Email de entrada (puede ser None).
+
+    Returns:
+        str | None: Email normalizado o None si no se recibió valor.
+    """
     return email.strip().lower() if email else None
 
 
 def role_exists(role_value, auth) -> int | None:
+    """Verifica si un rol existe.
+
+    Comprueba que el identificador de rol provisto exista en el sistema.
+
+    Args:
+        role_value (Any): Valor del rol recibido (string o numérico).
+        auth: Módulo/servicio de autenticación que expone list_roles().
+
+    Returns:
+        int | None: ID de rol válido (int) si existe; de lo contrario, None.
+    """
     # valida solo existencia del rol
     if role_value is None:
         return None
@@ -17,6 +38,23 @@ def role_exists(role_value, auth) -> int | None:
 
 
 def validate_create_user(data: dict, auth, min_password_len: int = 2):
+    """Valida y normaliza datos para crear un usuario.
+
+    Revisa campos requeridos, formato de email, unicidad de email,
+    existencia de rol y longitud mínima de contraseña. También normaliza
+    nombre, apellido y email.
+
+    Args:
+        data (dict): Datos del formulario de creación.
+        auth: Servicio que expone list_users(email=...) y list_roles().
+        min_password_len (int, optional): Longitud mínima de contraseña.
+            Por defecto 2 (mantiene regla actual).
+
+    Returns:
+        tuple[dict | None, str | None]:
+        - dict normalizado listo para persistir si es válido, o None.
+        - str con mensaje de error si hay problemas, o None si no hay error.
+    """
     required = ["name", "surname", "email", "password", "role_id"]
     for f in required:
         if not data.get(f):
@@ -57,6 +95,24 @@ def validate_create_user(data: dict, auth, min_password_len: int = 2):
 def validate_update_user(
     data: dict, user_id: int, auth, min_password_len: int = 2
 ):
+    """Valida y normaliza datos para actualizar un usuario.
+
+    Permite campos parciales. Verifica formato y unicidad de email (excluye
+    al propio usuario), existencia de rol y normaliza campos básicos.
+    La contraseña no exige longitud mínima distinta a la actual.
+
+    Args:
+        data (dict): Datos del formulario de actualización (parciales).
+        user_id (int): Identificador del usuario a actualizar.
+        auth: Servicio que expone list_users(email=...) y list_roles().
+        min_password_len (int, optional): Longitud mínima de contraseña.
+            Por defecto 2 (mantiene regla actual).
+
+    Returns:
+        tuple[dict | None, str | None]:
+        - dict con los campos validados/normalizados a actualizar, o None.
+        - str con mensaje de error si hay problemas, o None si no hay error.
+    """
     cleaned = {}
 
     if "email" in data and data["email"].strip():
@@ -95,6 +151,25 @@ def validate_update_user(
 
 
 def validate_list_filters(filtros: dict, per_page: int):
+    """Valida y prepara filtros para el listado de usuarios.
+
+    Solo valida la dirección de orden (asc/desc) y la página; el resto
+    se deja tal cual, eliminando claves vacías y retirando page/order de
+    los filtros que se enviarán a la consulta.
+
+    Args:
+        filtros (dict): Diccionario de filtros provenientes de la querystring.
+        per_page (int): Cantidad de registros por página configurada.
+
+    Returns:
+        tuple[dict, int, str, int, int, list[str]]:
+            - dict: Filtros limpios (sin page/order y sin valores vacíos).
+            - int: Número de página (>= 1).
+            - str: Dirección de orden ('asc' o 'desc').
+            - int: Límite por página (per_page).
+            - int: Offset calculado.
+            - list[str]: Lista de mensajes de error de validación (si los hay).
+    """
     """
     Retorna: (clean_filters, page, order, limit, offset, errors)
     Solo valida dirección de orden (asc|desc) y page; deja el resto igual.
@@ -136,6 +211,17 @@ def validate_list_filters(filtros: dict, per_page: int):
 
 
 def require_user(user_id, auth):
+    """Obtiene un usuario y valida su existencia.
+
+    Args:
+        user_id (int): Identificador del usuario a buscar.
+        auth: Servicio de autenticación que expone get_user_by_id().
+
+    Returns:
+        tuple[Any | None, str | None]:
+            - Usuario encontrado (objeto) y None si existe.
+            - None y mensaje "Usuario no encontrado." si no existe.
+    """
     """Retorna (user, None) si existe;
     (None, 'Usuario no encontrado.') si no."""
     user = auth.get_user_by_id(user_id)

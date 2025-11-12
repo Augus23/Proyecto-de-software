@@ -25,6 +25,14 @@ bp = Blueprint("usuarios", __name__, url_prefix="/usuarios")
 @login_required
 @has_permission(permiso_code="user_index")
 def listar_usuarios():
+    """Lista usuarios con filtros y paginación.
+
+    Usa validate_list_filters para sanear los filtros de la querystring,
+    consulta al core y renderiza la plantilla de listado.
+
+    Returns:
+        flask.Response: Respuesta con la plantilla de listado renderizada.
+    """
     filtros = request.args.to_dict()
     clean, page, order, limit, offset, errors = validate_list_filters(
         filtros, PER_PAGE
@@ -53,6 +61,11 @@ def listar_usuarios():
 @login_required
 @has_permission(permiso_code="user_new")
 def crear_usuario_form():
+    """Muestra el formulario de creación de usuario.
+
+    Returns:
+        flask.Response: Respuesta con la plantilla del formulario.
+    """
     roles = auth.list_roles()
     return render_template("/usuarios/crear.html", roles=roles)
 
@@ -61,6 +74,14 @@ def crear_usuario_form():
 @login_required
 @has_permission(permiso_code="user_new")
 def crear():
+    """Crea un usuario a partir del formulario.
+
+    Valida y normaliza los datos con validate_create_user. En caso de error
+    muestra un mensaje y redirige al formulario.
+
+    Returns:
+        flask.Response: Redirección al listado o al formulario si hay errores.
+    """
     data = request.form.to_dict()
     cleaned, err = validate_create_user(data, auth)
     if err:
@@ -75,6 +96,15 @@ def crear():
 @login_required
 @has_permission(permiso_code="user_destroy")
 def eliminar(user_id):
+    """Elimina un usuario existente.
+
+    Args:
+        user_id (int): Identificador del usuario a eliminar.
+
+    Returns:
+    flask.Response: Redirección al listado
+    con el resultado de la operación.
+    """
     user, err = require_user(user_id, auth)
     if err:
         flash(err, "error")
@@ -88,6 +118,15 @@ def eliminar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def editar(user_id):
+    """Muestra el formulario de edición de un usuario.
+
+    Args:
+        user_id (int): Identificador del usuario a editar.
+
+    Returns:
+        flask.Response: Respuesta con la plantilla de edición o
+        redirección si no existe.
+    """
     user, err = require_user(user_id, auth)
     if err:
         flash(err, "error")
@@ -100,6 +139,17 @@ def editar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def actualizar(user_id):
+    """Actualiza los datos de un usuario.
+
+    Valida y normaliza los datos con validate_update_user. Si el usuario no
+    existe o hay errores de validación, muestra mensajes y redirige.
+
+    Args:
+        user_id (int): Identificador del usuario a actualizar.
+
+    Returns:
+        flask.Response: Redirección al listado o a la edición si hay errores.
+    """
     user, err_user = require_user(user_id, auth)
     if err_user:
         flash(err_user, "error")
@@ -118,6 +168,14 @@ def actualizar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def bloquear_usuario(user_id):
+    """Bloquea (desactiva) un usuario.
+
+    Args:
+        user_id (int): Identificador del usuario a bloquear.
+    Returns:
+        flask.Response: Redirección al listado
+        con el resultado de la operación.
+    """
     user, err = require_user(user_id, auth)
     if err:
         flash(err, "error")
@@ -131,6 +189,14 @@ def bloquear_usuario(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def desbloquear_usuario(user_id):
+    """Desbloquea (activa) un usuario.
+
+    Args:
+        user_id (int): Identificador del usuario a desbloquear.
+    Returns:
+        flask.Response: Redirección al listado
+        con el resultado de la operación.
+    """
     user, err = require_user(user_id, auth)
     if err:
         flash(err, "error")
