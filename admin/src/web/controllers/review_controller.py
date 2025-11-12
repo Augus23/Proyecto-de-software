@@ -11,6 +11,11 @@ from src.core import board
 import math
 from src.web.handlers.auth import has_permission, login_required
 from src.web.config import PER_PAGE
+from src.web.controllers.validaciones.validacion_review import (
+    construir_filtros_reviews,
+    validar_motivo_rechazo,
+    validar_existencia_review,
+)
 
 """
 Módulo de gestión de reseñas (reviews).
@@ -40,21 +45,10 @@ def listar_reviews():
     page = request.args.get("page", 1, type=int)
     offset = (page - 1) * PER_PAGE
 
-    filtros = {
-        "estado": request.args.get("estado", "").strip(),
-        "sitio_id": request.args.get("sitio_id", "").strip(),
-        "usuario": request.args.get("usuario", "").strip(),
-        "calificacion": request.args.get("calificacion", "").strip(),
-        "puntuacion_min": request.args.get("puntuacion_min", "").strip(),
-        "puntuacion_max": request.args.get("puntuacion_max", "").strip(),
-        "fecha_inicio": request.args.get("fecha_inicio", "").strip(),
-        "fecha_fin": request.args.get("fecha_fin", "").strip(),
-        "orden_campo": request.args.get("orden_campo", "inserted_at"),
-        "orden_direccion": request.args.get("orden_direccion", "desc"),
-    }
+    filtros, filtros_query = construir_filtros_reviews(request.args)
 
     items, total = board.list_reviews(
-        filtros=filtros, limit=PER_PAGE, offset=offset
+        filtros=filtros_query, limit=PER_PAGE, offset=offset
     )
     total_pages = math.ceil(total / PER_PAGE)
 
@@ -83,12 +77,15 @@ def ver_review(review_id):
 
     Returns:
         Response:
-            - Renderiza 'review/show.html' con los detalles de la reseña si existe.
-            - Redirige a la lista de reseñas con mensaje de error si no se encuentra.
+            - Renderiza 'review/show.html' con los detalles de la reseña
+            si existe.
+            - Redirige a la lista de reseñas con mensaje de
+            error si no se encuentra.
     """
-    review = board.get_review_by_id(review_id)
-    if not review:
-        flash("Reseña no encontrada", "error")
+    try:
+        review = validar_existencia_review(review_id)
+    except ValueError as e:
+        flash(str(e), "error")
         return redirect(url_for("gestion_reviews.listar_reviews"))
     return render_template("review/show.html", review=review)
 
@@ -110,8 +107,8 @@ def aprobar_review(review_id):
     try:
         board.approve_review(review_id)
         flash("Reseña aprobada correctamente", "success")
-    except ValueError:
-        flash("Reseña no encontrada", "error")
+    except ValueError as e:
+        flash(str(e), "error")
     return redirect(url_for("gestion_reviews.listar_reviews"))
 
 
@@ -130,9 +127,10 @@ def form_rechazar(review_id):
             - Renderiza 'review/rechazar.html' con la información de la reseña.
             - Redirige a la lista si no se encuentra la reseña.
     """
-    review = board.get_review_by_id(review_id)
-    if not review:
-        flash("Reseña no encontrada", "error")
+    try:
+        review = validar_existencia_review(review_id)
+    except ValueError as e:
+        flash(str(e), "error")
         return redirect(url_for("gestion_reviews.listar_reviews"))
     return render_template("review/rechazar.html", review=review)
 
@@ -154,10 +152,22 @@ def rechazar_review(review_id):
     motivo = request.form.get("motivo", "").strip()
     user_id = session.get("user_id")
     try:
+        # Prevalidación UX: evitar round-trip innecesario
+        validar_motivo_rechazo(motivo)
         board.reject_review(review_id, motivo, actor_user_id=user_id)
         flash("Reseña rechazada correctamente", "success")
     except ValueError as e:
-        flash(str(e), "error")
+        # Si la validación del motivo falla o el dominio
+        #  levanta
+        # ValueError,
+        # mostramos el mensaje y, en el caso de motivo inválido,
+        # volvemos al form.
+        msg = str(e)
+        flash(msg, "error")
+        if "Motivo" in msg:
+            return redirect(
+                url_for("gestion_reviews.form_rechazar", review_id=review_id)
+            )
     return redirect(url_for("gestion_reviews.listar_reviews"))
 
 
@@ -172,11 +182,12 @@ def eliminar_review(review_id):
         review_id (int): ID de la reseña a eliminar.
 
     Returns:
-        Response: Redirige a la lista de reseñas con un mensaje de éxito o error.
+        Response: Redirige a la lista de reseñas con un
+        mensaje de éxito o error.
     """
     try:
         board.delete_review(review_id)
         flash("Reseña eliminada", "success")
-    except ValueError:
-        flash("Reseña no encontrada", "error")
+    except ValueError as e:
+        flash(str(e), "error")
     return redirect(url_for("gestion_reviews.listar_reviews"))
