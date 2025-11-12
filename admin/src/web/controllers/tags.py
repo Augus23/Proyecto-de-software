@@ -86,6 +86,18 @@ def crear():
 
 
 def make_slug(text: str) -> str:
+    """
+    Genera un slug válido a partir de un texto.
+
+    Convierte el texto a minúsculas, elimina acentos y caracteres especiales,
+    y reemplaza espacios por guiones bajos.
+
+    Args:
+        text (str): Texto a convertir en slug.
+
+    Returns:
+        str: Slug generado normalizado y válido para URLs.
+    """
     text = unicodedata.normalize("NFKD", text)
     text = "".join(c for c in text if not unicodedata.combining(c))
     text = text.lower().strip()
