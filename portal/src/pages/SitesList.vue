@@ -4,7 +4,11 @@
       <h1>Buscar sitios</h1>
 
       <div class="search-row">
-        <input v-model="q" @keydown.enter="applySearch" placeholder="Buscar por nombre o descripción" />
+        <input
+          v-model="q"
+          @keydown.enter="applySearch"
+          placeholder="Buscar por nombre o descripción"
+        />
         <button @click="applySearch">Buscar</button>
         <button class="btn-clear" @click="resetFilters">Limpiar</button>
 
@@ -60,12 +64,28 @@
 
         <button @click="applyFilters">Aplicar</button>
       </div>
+
+      <!-- MAPA: componente que emite 'update-location' -->
+      <div class="map-wrapper">
+        <MapSearch
+          :initialLat="mapLat"
+          :initialLong="mapLong"
+          :initialRadius="mapRadius"
+          @update-location="onMapUpdate"
+        />
+        <div v-if="mapLat && mapLong" class="map-hint">
+          Buscando alrededor de {{ mapLat.toFixed(5) }}, {{ mapLong.toFixed(5) }}
+          — radio {{ mapRadius }} m
+        </div>
+      </div>
     </header>
 
     <main>
       <div class="results-meta">
         <div>{{ metaText }}</div>
-        <div class="ordered-by">Ordenado por: <strong>{{ orderedByLabel }}</strong></div>
+        <div class="ordered-by">Ordenado por:
+          <strong>{{ orderedByLabel }}</strong>
+        </div>
       </div>
 
       <div class="grid">
@@ -73,9 +93,13 @@
       </div>
 
       <div class="pagination">
-        <button :disabled="page <= 1" @click="goToPage(page - 1)">Anterior</button>
+        <button :disabled="page <= 1" @click="goToPage(page - 1)">
+          Anterior
+        </button>
         <span>Página {{ page }} / {{ totalPages }}</span>
-        <button :disabled="page >= totalPages" @click="goToPage(page + 1)">Siguiente</button>
+        <button :disabled="page >= totalPages" @click="goToPage(page + 1)">
+          Siguiente
+        </button>
       </div>
     </main>
   </div>
@@ -85,6 +109,7 @@
 import { ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import SiteCard from "@/components/SiteCard.vue";
+import MapSearch from "@/components/MapSearch.vue";
 import { fetchSites } from "@/services/sitesService.js";
 
 const route = useRoute();
@@ -105,14 +130,19 @@ const perPage = ref(parseInt(route.query.per_page || "12", 10) || 12);
 const showFilters = ref(false);
 
 // sorting: separate criterion + direction
-const sortCriterion = ref("date"); // "name" | "score" | "visits" | "date"
-const sortDirection = ref("desc"); // "asc" | "desc"
+const sortCriterion = ref("date");
+const sortDirection = ref("desc");
 
-// tags state: availableTags built from API items when no /api/tags endpoint
-const availableTags = ref([]); // array of tag objects {id, nombre, slug} or strings
+// tags state
+const availableTags = ref([]);
 const selectedTags = ref(
   route.query.tags ? String(route.query.tags).split(",").map(s => s.trim()).filter(Boolean) : []
 );
+
+// map selection
+const mapLat = ref(route.query.lat ? Number(route.query.lat) : null);
+const mapLong = ref(route.query.long ? Number(route.query.long) : null);
+const mapRadius = ref(route.query.radius ? Number(route.query.radius) : 1000);
 
 // initialize sorting from incoming order_by param
 function parseOrderParam(ob) {
@@ -143,11 +173,9 @@ function tagValue(t) {
 }
 function tagKey(t) { return tagValue(t); }
 
-// computed arrays and meta
 const totalPages = computed(() => Math.max(1, Math.ceil((meta.value.total || 0) / meta.value.per_page)));
 const metaText = computed(() => `${meta.value.total || 0} resultados — página ${meta.value.page || 1}`);
 
-// label for current ordering
 const orderedByLabel = computed(() => {
   const dirLabel = sortDirection.value === "asc" ? "ascendente" : "descendente";
   if (sortCriterion.value === "name") return `Nombre (${dirLabel})`;
@@ -156,16 +184,13 @@ const orderedByLabel = computed(() => {
   return `Fecha de registro (${dirLabel})`;
 });
 
-// build order_by string sent to backend
 const orderByStr = computed(() => {
   if (sortCriterion.value === "name") return sortDirection.value === "asc" ? "name_asc" : "name_desc";
   if (sortCriterion.value === "score") return sortDirection.value === "asc" ? "best_asc" : "best";
   if (sortCriterion.value === "visits") return sortDirection.value === "asc" ? "popular_asc" : "popular";
-  // date
   return sortDirection.value === "asc" ? "latest_asc" : "latest";
 });
 
-// collect tags from items (safe if no /api/tags)
 function collectTagsFromItems(itemsArr) {
   const map = new Map();
   for (const s of itemsArr || []) {
@@ -198,7 +223,10 @@ async function load() {
       city: city.value || undefined,
       province: province.value || undefined,
       tags: selectedTags.value.length ? selectedTags.value : undefined,
-      favorites: favorites.value ? true : undefined
+      favorites: favorites.value ? true : undefined,
+      lat: mapLat.value || undefined,
+      long: mapLong.value || undefined,
+      radius: mapRadius.value || undefined
     });
     items.value = resp.items;
     meta.value = resp.meta;
@@ -223,6 +251,14 @@ function pushQuery() {
   if (province.value) qp.province = province.value;
   if (selectedTags.value.length) qp.tags = selectedTags.value.join(",");
   if (favorites.value) qp.favorites = "1";
+  if (mapLat.value && mapLong.value) {
+    qp.lat = String(mapLat.value);
+    qp.long = String(mapLong.value);
+    qp.radius = String(mapRadius.value || 1000);
+  } else {
+    // remove any map params if not set
+    // (router.replace merges, so explicitly don't add)
+  }
   router.replace({ name: route.name || "SitesList", query: qp }).catch(()=>{});
 }
 
@@ -244,6 +280,9 @@ function resetFilters() {
   favorites.value = false;
   sortCriterion.value = "date";
   sortDirection.value = "desc";
+  mapLat.value = null;
+  mapLong.value = null;
+  mapRadius.value = 1000;
   page.value = 1;
   pushQuery();
   load();
@@ -255,6 +294,15 @@ function goToPage(p) {
 }
 
 function onSortChange() {
+  page.value = 1;
+  pushQuery();
+  load();
+}
+
+function onMapUpdate(payload) {
+  mapLat.value = payload.lat;
+  mapLong.value = payload.long;
+  mapRadius.value = payload.radius || mapRadius.value;
   page.value = 1;
   pushQuery();
   load();
@@ -273,6 +321,10 @@ watch(() => route.query, (nv) => {
   const p = parseOrderParam(nv.order_by || nv.orderBy || nv.orden || "");
   sortCriterion.value = p.c;
   sortDirection.value = p.d;
+
+  mapLat.value = nv.lat ? Number(nv.lat) : null;
+  mapLong.value = nv.long ? Number(nv.long) : null;
+  mapRadius.value = nv.radius ? Number(nv.radius) : 1000;
 
   load();
 }, { immediate: true });
@@ -314,4 +366,6 @@ onMounted(() => {
 .pagination { display:flex; justify-content:center; gap:1rem; margin:1rem 0; align-items:center; }
 .btn-clear { background:transparent; border:1px solid #e5e7eb; padding:0.3rem 0.6rem; border-radius:6px; }
 .sr { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+.map-wrapper { margin-top: 0.75rem; }
+.map-hint { color:#6b7280; font-size:0.95rem; margin-top:0.25rem; }
 </style>
