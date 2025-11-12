@@ -122,7 +122,7 @@ def delete_sitio(sitio):
         sitio (Sitio): Instancia del sitio a eliminar.
     """
     sitio.eliminado = True
-    sitio.tags.clear() # eliminar asociaciones con tags
+    sitio.tags.clear()  # eliminar asociaciones con tags
     db.session.commit()
 
 
@@ -223,7 +223,7 @@ def build_sitios_query(filtros):
         query = query.order_by(
             func.coalesce(Sitio.visitas, 0).desc(), Sitio.fecha_registro.desc()
         )
-    elif order_by == "best" or order_by == "mejor":
+    elif order_by == "rating-5-1" or order_by == "mejor":
         query = query.order_by(
             func.coalesce(Sitio.puntaje_promedio, 0).desc(),
             Sitio.fecha_registro.desc(),
@@ -244,8 +244,10 @@ def get_sitios_filtrados(filtros, limit=12, offset=0):
 
     Args:
         filtros (dict): Criterios de filtrado para los sitios.
-        limit (int, optional): Cantidad máxima de resultados. Por defecto es 12.
-        offset (int, optional): Desplazamiento para paginación. Por defecto es 0.
+        limit (int, optional): Cantidad máxima de resultados. Por defecto
+        es 12.
+        offset (int, optional): Desplazamiento para paginación. Por defecto
+        es 0.
 
     Returns:
         list[Sitio]: Lista de sitios que cumplen con los filtros aplicados.
@@ -255,7 +257,7 @@ def get_sitios_filtrados(filtros, limit=12, offset=0):
 
 
 def count_sitios_filtrados(filtros):
-    """Cuenta la cantidad de sitios únicos que cumplen con los filtros aplicados.
+    """Cuenta la cantidad de sitios únicos que cumplen con los filtros.
 
     Args:
         filtros (dict): Criterios de filtrado aplicados a la consulta.
@@ -407,7 +409,8 @@ def export_sitios(filtros):
         filtros (dict): Criterios de filtrado aplicados a los sitios.
 
     Returns:
-        list[tuple]: Datos tabulares listos para exportar (incluye tags concatenados).
+        list[tuple]: Datos tabulares listos para exportar (incluye tags
+        concatenados).
     """
     tags_q = (
         db.session.query(SitioTag.sitio_id, func.string_agg(Tag.nombre, " | "))
@@ -435,7 +438,7 @@ def export_sitios(filtros):
 
 
 def asociar_tag_sitio(sitio, tag, user_id=None):
-    """Asocia una etiqueta a un sitio y registra el evento en el historial.
+    """Asocia una etiqueta a un sitio y registra el evento.
 
     Args:
         sitio (Sitio): Instancia del sitio.
@@ -447,7 +450,6 @@ def asociar_tag_sitio(sitio, tag, user_id=None):
         db.session.add(sitio_tag)
         db.session.commit()
 
-        # Registrar en el historial del sitio
         registrar_historial(
             sitio.id,
             user_id,
@@ -457,11 +459,12 @@ def asociar_tag_sitio(sitio, tag, user_id=None):
 
 
 def get_historial_filtrado(sitio_id, filtros, limit, offset):
-    """Obtiene el historial filtrado de un sitio con soporte de paginación.
+    """Obtiene el historial filtrado de un sitio con paginación.
 
     Args:
         sitio_id (int): ID del sitio.
-        filtros (dict): Filtros opcionales (usuario_id, action, fecha_inicio, fecha_fin).
+        filtros (dict): Filtros opcionales (usuario_id, action, fecha_inicio
+        fecha_fin).
         limit (int): Cantidad máxima de resultados.
         offset (int): Desplazamiento para paginación.
 
@@ -625,7 +628,8 @@ def reject_review(
     Args:
         review_id (int): ID de la reseña a rechazar.
         motivo (str): Texto explicando la causa del rechazo.
-        actor_user_id (int | None, optional): ID del usuario que realiza la acción.
+        actor_user_id (int | None, optional): ID del usuario que realiza
+        la acción.
 
     Raises:
         ValueError: Si no se encuentra la reseña o el motivo es inválido.
@@ -671,7 +675,8 @@ def list_reviews(filtros: dict, limit: int, offset: int):
     """Obtiene una lista paginada de reseñas con filtros avanzados.
 
     Args:
-        filtros (dict): Filtros opcionales (estado, sitio_id, usuario, puntuación, fechas, etc.).
+        filtros (dict): Filtros opcionales (estado, sitio_id, usuario,
+        puntuación, fechas, etc.).
         limit (int): Cantidad máxima de resultados.
         offset (int): Desplazamiento para paginación.
 
@@ -758,7 +763,7 @@ def list_reviews(filtros: dict, limit: int, offset: int):
 
 
 def serialize_review(review: Review):
-    """Convierte una reseña a diccionario serializable (para API o vistas).
+    """Convierte una reseña a diccionario para API/vistas.
 
     Args:
         review (Review): Instancia de la reseña.
@@ -789,11 +794,10 @@ def serialize_review(review: Review):
     }
 
 
-# Esto es para obtener más fácilmente los estados en la UI. Si no lo uso sacar
 def review_states():
-    """Devuelve los estados posibles de las reseñas para mostrarlos en la UI.
-
+    """Devuelve los estados posibles de las reseñas para la UI.
     Returns:
-        list[dict]: Lista de pares {'key': nombre_enum, 'label': valor_legible}.
+        list[dict]: Lista de pares {'key': nombre_enum, 'label':
+        valor_legible}.
     """
     return [{"key": s.name, "label": s.value} for s in ReviewStatus]

@@ -95,21 +95,20 @@ def list_sites():
             # string)
             filtros["tags"] = [t.strip() for t in tags.split(",") if t.strip()]
 
-        # order_by -> mapeo simple (mantenemos mapeos previos)
-        if order_by == "latest":
-            filtros["orden_campo"] = "fecha_registro"
-            filtros["orden_direccion"] = "desc"
-        elif order_by == "oldest":
-            filtros["orden_campo"] = "fecha_registro"
-            filtros["orden_direccion"] = "asc"
-        elif order_by == "name":
-            filtros["orden_campo"] = "nombre"
-            filtros["orden_direccion"] = "asc"
-        elif order_by == "city":
-            filtros["orden_campo"] = "ciudad"
-            filtros["orden_direccion"] = "asc"
-        # Si viene 'popular' lo dejamos en filtros['order_by'] para que board
-        # lo interprete.
+        # order_by -> mapeo: dejar en filtros['order_by'] los valores que el
+        #  backend espera
+        normalized = (order_by or "").lower().strip()
+
+        if normalized in ("latest", "oldest", "popular"):
+            # latest/oldest/popular son valores aceptados por la API/backend
+            filtros["order_by"] = normalized
+        elif normalized in ("rating-5-1", "rating_5_1"):
+            filtros["order_by"] = "rating-5-1"
+        elif normalized in ("rating-1-5", "rating_1_5"):
+            filtros["order_by"] = "rating-1-5"
+        else:
+            # por seguridad: forzamos latest si viene algo fuera de spec
+            filtros["order_by"] = "latest"
 
         # LOG para depuración
         print(
