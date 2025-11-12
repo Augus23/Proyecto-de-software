@@ -73,7 +73,6 @@ def validate_update_user(
     if "surname" in data and data["surname"].strip():
         cleaned["surname"] = data["surname"].strip()
 
-    # NO cambiamos la regla original: si viene password, se toma sin exigir 8
     if "password" in data and data["password"]:
         cleaned["password"] = data["password"]
 
@@ -100,7 +99,14 @@ def validate_list_filters(filtros: dict, per_page: int):
     Retorna: (clean_filters, page, order, limit, offset, errors)
     Solo valida dirección de orden (asc|desc) y page; deja el resto igual.
     """
+    filtros_validos = {"email", "active", "role_id", "order", "page"}
+    filtros_invalidos = set(filtros) - filtros_validos
     errors = []
+    if filtros_invalidos:
+        errors.append(f"Filtro inválido: {', '.join(filtros_invalidos)}")
+        # limpiar los que no sean válidos
+        filtros = {k: v for k, v in filtros.items() if k in filtros_validos}
+
     # page
     page = 1
     p = filtros.get("page")

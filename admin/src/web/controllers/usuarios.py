@@ -24,13 +24,13 @@ bp = Blueprint("usuarios", __name__, url_prefix="/usuarios")
 @bp.get("/", endpoint="listar_usuarios")
 @login_required
 @has_permission(permiso_code="user_index")
-def listar():
+def listar_usuarios():
     filtros = request.args.to_dict()
     clean, page, order, limit, offset, errors = validate_list_filters(
         filtros, PER_PAGE
     )
-    for msg in errors:
-        flash(msg, "error")
+    if errors:
+        flash((errors)[0], "error")
     usuarios = auth.list_users(order, limit=limit, offset=offset, **clean)
     roles = auth.list_roles()
 
@@ -44,8 +44,8 @@ def listar():
         page=page,
         total_pages=total_pages,
         total=total,
-        filtros=clean,  # sin 'order'
-        order=order,  # order por separado
+        filtros=clean,
+        order=order,
     )
 
 
