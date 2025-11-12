@@ -6,7 +6,14 @@ def validar_sitio(data):
     errores = []
 
     # Campos obligatorios
-    for campo in ["nombre", "descripcion_breve", "ciudad", "provincia", "estado_conservacion", "categoria"]:
+    for campo in [
+        "nombre",
+        "descripcion_breve",
+        "ciudad",
+        "provincia",
+        "estado_conservacion",
+        "categoria",
+    ]:
         if not data.get(campo):
             errores.append(f"El campo '{campo}' es obligatorio.")
 

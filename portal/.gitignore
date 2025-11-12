@@ -34,3 +34,8 @@ coverage
 
 # Vitest
 __screenshots__/
+
+# Entornos de Vite
+.env
+.env.local
+.env.*.local

@@ -1,3 +1,4 @@
+{% import 'gestion_sitios/partials/_provincias.html' as provincias %}
 <form id="form-filtros" class="filtros-form" method="GET" action="{{ url_for('gestion_sitios.listar_sitios') }}">
   <div class="filtros-row">
     <div class="filtro-group">
@@ -10,18 +11,7 @@
     </div>
     <div class="filtro-group">
       <label for="provincia">Provincia</label>
-      <select id="provincia" name="provincia">
-        <option value="">Todas las provincias</option>
-        {% set provincias = [
-          "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
-          "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
-          "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
-          "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
-        ] %}
-        {% for provincia in provincias %}
-          <option value="{{ provincia }}" {% if filtros.provincia == provincia %}selected{% endif %}>{{ provincia }}</option>
-        {% endfor %}
-      </select>
+      {{ provincias.select_provincia('provincia', 'provincia', filtros.provincia or '', False, True, 'Todas las provincias', 'Seleccionar provincia', '') }}
     </div>
     <div class="filtro-group">
       <label for="estado">Estado</label>

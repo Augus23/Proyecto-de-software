@@ -1,6 +1,7 @@
 from flask import request, render_template, session
 from src.core import board, auth
 
+
 def register_middlewares(app):
     @app.before_request
     def check_admin_maintenance():
@@ -15,7 +16,8 @@ def register_middlewares(app):
         if path.startswith(app.static_url_path) or path == "/favicon.ico":
             return
 
-        # permitir login y otros endpoints públicos (IMPORTANTE: tupla, no string)
+        # permitir login y otros endpoints públicos (IMPORTANTE: tupla, no
+        # string)
         allowed_prefixes = ("/login", "/static", "/healthcheck")
         if any(path.startswith(p) for p in allowed_prefixes):
             return

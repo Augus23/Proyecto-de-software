@@ -23,7 +23,7 @@
         title="Mejor puntuados"
         :sites="bestSites"
         :loading="loadingBest"
-        @view-all="goToList('best')"
+        @view-all="goToList('rating-5-1')"
       />
     </main>
   </div>
@@ -73,7 +73,7 @@ async function loadPopular() {
 async function loadBest() {
   loadingBest.value = true;
   try {
-    const resp = await fetchSites({ page: 1, perPage, orderBy: "best" });
+    const resp = await fetchSites({ page: 1, perPage, orderBy: "rating-5-1" });
     bestSites.value = resp.items || [];
   } finally {
     loadingBest.value = false;
