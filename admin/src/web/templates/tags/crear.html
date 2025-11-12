@@ -16,11 +16,10 @@
                     <div class="form-text">Especificá el nombre del tag (min 3 - max 50).</div>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Slug (previsualización)</label>
-                    <input id="slug-preview" type="text" class="form-control" readonly aria-readonly="true">
-                    <!-- campo oculto que se enviará al servidor -->
-                    <input id="slug" name="slug" type="hidden" value="">
+                <div class="mb-2">
+                    <label class="form-label">Slug (preview)</label>
+                    <input id="slug-preview" type="text" class="form-control" readonly tabindex="-1" />
+                    <div class="form-text">Vista previa. Se genera definitivamente en el servidor.</div>
                 </div>
 
                 <div class="d-flex gap-2">
@@ -28,44 +27,30 @@
                     <a href="{{ url_for('tags.listar_tags') }}" class="btn btn-outline-secondary">Cancelar</a>
                 </div>
             </form>
-
         </div>
     </div>
 </div>
 
 <script>
-    // Genera un slug a partir del nombre: minúsculas, trim, reemplaza espacios por '_', elimina caracteres inválidos
-    (function () {
-        const nombre = document.getElementById('nombre');
-        const preview = document.getElementById('slug-preview');
-        const hidden = document.getElementById('slug');
+(function() {
+    const nombreInput = document.getElementById('nombre');
+    const slugPreview = document.getElementById('slug-preview');
 
-        function makeSlug(text) {
-            return text
-                .toString()
-                .normalize('NFKD')               // normalizar acentos
-                .replace(/[\u0300-\u036f]/g, '') // quitar diacríticos
-                .toLowerCase()
-                .trim()
-                .replace(/[^a-z0-9\s-]/g, '')    // quitar caracteres no alfanuméricos (excepto espacio y guión)
-                .replace(/\s+/g, '_')            // espacios -> guiones
-                .replace(/_+/g, '_');            // colapsar múltiples guiones
-        }
+    function makeSlug(text) {
+        text = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+        text = text.toLowerCase().trim();
+        text = text.replace(/[^a-z0-9\s-]/g, '');
+        text = text.replace(/\s+/g, '_');
+        text = text.replace(/_+/g, '_');
+        return text;
+    }
 
-        nombre.addEventListener('input', function (e) { 
-            const s = makeSlug(e.target.value); 
-            preview.value = s; 
-            hidden.value = s; 
-        });
+    function updatePreview() {
+        slugPreview.value = makeSlug(nombreInput.value);
+    }
 
-        // si se recarga con valor previo (ej. validación fallida), actualizar preview
-        document.addEventListener('DOMContentLoaded', function () {
-            if (nombre.value) {
-                const s = makeSlug(nombre.value);
-                preview.value = s;
-                hidden.value = s;
-            }
-        });
-    })();
+    nombreInput.addEventListener('input', updatePreview);
+    updatePreview();
+})();
 </script>
 {% endblock %}

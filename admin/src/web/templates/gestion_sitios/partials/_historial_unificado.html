@@ -1,0 +1,145 @@
+{#
+  Parcial unificado para historial de sitios (activos o eliminados)
+  Variables esperadas en el contexto:
+  - historial: lista de eventos
+  - usuarios: lista de usuarios (para filtro)
+  - acciones: lista de acciones (para filtro)
+  - filtros: dict de filtros actuales
+  - page, total_pages: para paginación
+  - sitio_id: id del sitio (en historial normal es requerido; en eliminados puede ser None hasta elegir)
+  - ruta_paginacion: endpoint string para url_for (e.g., 'gestion_sitios.historial_sitio' o 'gestion_sitios.historial_eliminados')
+  - sitios_eliminados (opcional): si está definido, se renderiza el selector de sitio eliminado
+  - empty_link_href (opcional) y empty_link_text (opcional): link en estado vacío
+#}
+
+<form method="get" id="historial-filtros" class="historial-filtros">
+  {# preservar origen (back) en envíos del formulario #}
+  {% if request.args.get('back') %}
+    <input type="hidden" name="back" value="{{ request.args.get('back') }}">
+  {% endif %}
+  {# Selector de sitio eliminado (solo si se provee sitios_eliminados) #}
+  {% if sitios_eliminados is defined %}
+    <div>
+      <label for="sitio_id">Sitio eliminado:</label>
+      <select name="sitio_id" id="sitio_id" onchange="this.form.submit()">
+        <option value="">Seleccione uno</option>
+        {% for s in sitios_eliminados %}
+          <option value="{{ s.id }}" {% if sitio_id == s.id %}selected{% endif %}>{{ s.nombre }} (ID {{ s.id }})</option>
+        {% endfor %}
+      </select>
+    </div>
+  {% endif %}
+
+  {# Filtros internos (se muestran siempre en historial normal; en eliminados, sólo si ya se eligió sitio) #}
+  {% if sitios_eliminados is not defined or sitio_id %}
+    <div>
+      <label for="usuario_id">Usuario:</label>
+      <select name="usuario_id" id="usuario_id">
+        <option value="">Todos</option>
+        {% for usuario in usuarios %}
+          <option value="{{ usuario.id }}" {% if request.args.get('usuario_id') == usuario.id|string %}selected{% endif %}>{{ usuario.email }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="action">Acción:</label>
+      <select name="action" id="action">
+        <option value="">Todas</option>
+        {% for accion in acciones %}
+          <option value="{{ accion[0] }}" {% if request.args.get('action') == accion[0] %}selected{% endif %}>{{ accion[0] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="fecha_inicio">Desde:</label>
+      <input type="date" name="fecha_inicio" id="fecha_inicio" value="{{ request.args.get('fecha_inicio', '') }}">
+    </div>
+
+    <div>
+      <label for="fecha_fin">Hasta:</label>
+      <input type="date" name="fecha_fin" id="fecha_fin" value="{{ request.args.get('fecha_fin', '') }}">
+    </div>
+
+    <button type="submit" class="filtrar-btn">Filtrar</button>
+  {% endif %}
+</form>
+
+{# Tabla o Estado vacío #}
+{% if (sitios_eliminados is not defined or sitio_id) and historial|length %}
+  <div class="historial-card">
+    <table class="historial-tabla">
+      <thead>
+        <tr>
+          <th>Fecha y hora</th>
+          <th>Usuario</th>
+          <th>Acción</th>
+          <th>Detalles</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for evento in historial %}
+        <tr>
+          <td data-label="Fecha y hora">{% if evento.timestamp %}{{ evento.timestamp.strftime('%d/%m/%Y %H:%M') }}{% else %}-{% endif %}</td>
+          <td data-label="Usuario">{{ evento.user.email if evento.user else evento.user_id }}</td>
+          <td data-label="Acción">{{ evento.action }}</td>
+          <td data-label="Detalles">{{ evento.details or '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {# Mensajes vacíos específicos #}
+  {% if sitios_eliminados is defined and not sitio_id %}
+    {% set titulo_vacio = 'Seleccione un sitio eliminado para ver su historial.' %}
+  {% elif sitios_eliminados is defined and sitio_id and not historial|length %}
+    {% set titulo_vacio = 'No hay cambios registrados para este sitio eliminado.' %}
+  {% else %}
+    {% set titulo_vacio = 'No hay cambios registrados' %}
+  {% endif %}
+
+  <div class="historial-empty" role="status" aria-live="polite">
+    <div class="historial-empty__inner">
+      <div class="historial-empty__icon" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/>
+          <path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="historial-empty__text">
+        <p class="historial-empty__title">{{ titulo_vacio }}</p>
+        {% if empty_link_href and empty_link_text %}
+          <a href="{{ empty_link_href }}" class="btn btn-outline-secondary historial-empty__action">{{ empty_link_text }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{# Paginación #}
+{% set debe_paginar = (sitios_eliminados is not defined and total_pages > 0) or (sitios_eliminados is defined and sitio_id and total_pages > 0) %}
+{% if debe_paginar %}
+  <div class="historial-paginacion">
+    {% if page > 1 %}
+      {% if request.args.get('back') %}
+        {% set href_prev = url_for(ruta_paginacion, sitio_id=sitio_id, page=page-1, back=request.args.get('back'), **filtros) %}
+      {% else %}
+        {% set href_prev = url_for(ruta_paginacion, sitio_id=sitio_id, page=page-1, **filtros) %}
+      {% endif %}
+      <a href="{{ href_prev }}" class="btn btn-page">« Anterior</a>
+    {% endif %}
+
+    <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+      {% if request.args.get('back') %}
+        {% set href_next = url_for(ruta_paginacion, sitio_id=sitio_id, page=page+1, back=request.args.get('back'), **filtros) %}
+      {% else %}
+        {% set href_next = url_for(ruta_paginacion, sitio_id=sitio_id, page=page+1, **filtros) %}
+      {% endif %}
+      <a href="{{ href_next }}" class="btn btn-page">Siguiente »</a>
+    {% endif %}
+  </div>
+{% endif %}

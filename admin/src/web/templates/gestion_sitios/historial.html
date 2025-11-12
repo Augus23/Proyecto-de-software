@@ -9,103 +9,22 @@
 {% block content %}
 <h2 class="historial-titulo">Historial de modificaciones del sitio</h2>
 
-<a href="{{ url_for('gestion_sitios.edit', id=sitio_id) }}" class="btn btn-outline-secondary historial-volver">
-    ← Volver a la edición del sitio
+{% set destino = request.args.get('back', 'edit') %}
+<a href="{{ url_for('gestion_sitios.edit', id=sitio_id) if destino == 'edit' else url_for('gestion_sitios.show', id=sitio_id) }}"
+   class="btn btn-outline-secondary historial-volver">
+    ← Volver {{ 'al detalle' if destino == 'show' else 'a la edición' }} del sitio
 </a>
 
-<form method="get" id="historial-filtros" class="historial-filtros">
-    <div>
-        <label for="usuario_id">Usuario:</label>
-        <select name="usuario_id" id="usuario_id">
-            <option value="">Todos</option>
-            {% for usuario in usuarios %}
-                <option value="{{ usuario.id }}" {% if request.args.get('usuario_id') == usuario.id|string %}selected{% endif %}>{{ usuario.email }}</option>
-            {% endfor %}
-        </select>
-    </div>
-
-    <div>
-        <label for="action">Acción:</label>
-        <select name="action" id="action">
-            <option value="">Todas</option>
-            {% for accion in acciones %}
-                <option value="{{ accion[0] }}" {% if request.args.get('action') == accion[0] %}selected{% endif %}>{{ accion[0] }}</option>
-            {% endfor %}
-        </select>
-    </div>
-
-    <div>
-        <label for="fecha_inicio">Desde:</label>
-        <input type="date" name="fecha_inicio" id="fecha_inicio" value="{{ request.args.get('fecha_inicio', '') }}">
-    </div>
-
-    <div>
-        <label for="fecha_fin">Hasta:</label>
-        <input type="date" name="fecha_fin" id="fecha_fin" value="{{ request.args.get('fecha_fin', '') }}">
-    </div>
-
-    <button type="submit" class="filtrar-btn">Filtrar</button>
-</form>
-
-{% if historial|length %}
-<div class="historial-card">
-    <table class="historial-tabla">
-        <thead>
-            <tr>
-                <th>Fecha y hora</th>
-                <th>Usuario</th>
-                <th>Acción</th>
-                <th>Detalles</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for evento in historial %}
-            <tr>
-                <td data-label="Fecha y hora">
-                    {% if evento.timestamp %}
-                        {{ evento.timestamp.strftime('%d/%m/%Y %H:%M') }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
-                <td data-label="Usuario">{{ evento.user.email if evento.user else evento.user_id }}</td>
-                <td data-label="Acción">{{ evento.action }}</td>
-                <td data-label="Detalles">{{ evento.details or '' }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+{# Unificar todo el render con el partial único #}
+{% set ruta_paginacion = 'gestion_sitios.historial_sitio' %}
+{# Adaptar el botón del estado vacío según el origen (back) #}
+{% if destino == 'show' %}
+    {% set empty_link_href = url_for('gestion_sitios.show', id=sitio_id) %}
+    {% set empty_link_text = 'Volver al detalle' %}
 {% else %}
-<div class="historial-empty" role="status" aria-live="polite">
-    <div class="historial-empty__inner">
-        <div class="historial-empty__icon" aria-hidden="true">
-            <!-- simple neutral icon -->
-            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect x="2" y="4" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/>
-                <path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-            </svg>
-        </div>
-        <div class="historial-empty__text">
-            <p class="historial-empty__title">No hay cambios registrados</p>
-            <a href="{{ url_for('gestion_sitios.edit', id=sitio_id) }}" class="btn btn-outline-secondary historial-empty__action">Volver a edición</a>
-        </div>
-    </div>
-</div>
+    {% set empty_link_href = url_for('gestion_sitios.edit', id=sitio_id) %}
+    {% set empty_link_text = 'Volver a edición' %}
 {% endif %}
-
-{% if total_pages > 0 %}
-<div class="historial-paginacion">
-    {% if page > 1 %}
-        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page-1, **filtros) }}" class="btn btn-page">« Anterior</a>
-    {% endif %}
-
-    <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
-
-    {% if page < total_pages %}
-        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio_id, page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
-    {% endif %}
-</div>
-{% endif %}
+{% include 'gestion_sitios/partials/_historial_unificado.html' with context %}
 <script src="{{ url_for('static', filename='archivos_js/sitios/validate_dates_historial.js') }}"></script>
 {% endblock %}
