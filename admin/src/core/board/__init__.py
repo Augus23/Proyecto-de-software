@@ -437,25 +437,17 @@ def export_sitios(filtros):
     ).all()
 
 
-def asociar_tag_sitio(sitio, tag, user_id=None):
-    """Asocia una etiqueta a un sitio y registra el evento.
+def asociar_tag_sitio(sitio, tag):
+    """Asocia una etiqueta a un sitio.
 
     Args:
         sitio (Sitio): Instancia del sitio.
         tag (Tag): Instancia de la etiqueta a asociar.
-        user_id (int, optional): ID del usuario que realiza la acción.
     """
     if tag not in sitio.tags:
         sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)
         db.session.add(sitio_tag)
         db.session.commit()
-
-        registrar_historial(
-            sitio.id,
-            user_id,
-            "Tag agregado",
-            details=f"Tag '{tag.nombre}' agregado al sitio.",
-        )
 
 
 def get_historial_filtrado(sitio_id, filtros, limit, offset):

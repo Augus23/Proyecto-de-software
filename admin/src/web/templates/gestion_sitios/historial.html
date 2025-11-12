@@ -17,8 +17,14 @@
 
 {# Unificar todo el render con el partial único #}
 {% set ruta_paginacion = 'gestion_sitios.historial_sitio' %}
-{% set empty_link_href = url_for('gestion_sitios.edit', id=sitio_id) %}
-{% set empty_link_text = 'Volver a edición' %}
+{# Adaptar el botón del estado vacío según el origen (back) #}
+{% if destino == 'show' %}
+    {% set empty_link_href = url_for('gestion_sitios.show', id=sitio_id) %}
+    {% set empty_link_text = 'Volver al detalle' %}
+{% else %}
+    {% set empty_link_href = url_for('gestion_sitios.edit', id=sitio_id) %}
+    {% set empty_link_text = 'Volver a edición' %}
+{% endif %}
 {% include 'gestion_sitios/partials/_historial_unificado.html' with context %}
 <script src="{{ url_for('static', filename='archivos_js/sitios/validate_dates_historial.js') }}"></script>
 {% endblock %}
