@@ -5,13 +5,16 @@ from flask import render_template, Blueprint, request, flash, redirect, url_for
 from src.core import board
 from src.web.handlers.auth import login_required, has_permission
 from src.web.config import PER_PAGE
-
-bp = Blueprint("tags", __name__, url_prefix="/tags")
+from src.web.controllers.validaciones.validacion_tags import (
+    validar_creacion_tag,
+    validar_edicion_tag,
+    validar_eliminacion_tag,
+)
 
 """
 Módulo de gestión de etiquetas (tags).
 
-Permite listar, crear, editar y eliminar etiquetas dentro del sistema.  
+Permite listar, crear, editar y eliminar etiquetas dentro del sistema.
 Incluye validaciones para evitar duplicados, asegurar longitudes válidas
 y restringir la eliminación de tags asociados a sitios activos.
 
@@ -55,7 +58,7 @@ def listar_tags():
         board.count_tags_filtrados(nombre)
         if nombre
         else board.count_tags_filtrados()
-    )  # Sin filtro, cuenta todos
+    )
     total_pages = math.ceil(total / PER_PAGE)
 
     return render_template(
@@ -91,6 +94,7 @@ def make_slug(text: str) -> str:
     text = re.sub(r"_+", "_", text)
     return text
 
+
 @bp.post("/crear")
 @login_required
 @has_permission(permiso_code="tag_new")
@@ -106,30 +110,16 @@ def crear_post():
         Ninguno directamente (los datos se obtienen desde `request.form`).
 
     Returns:
-        Response: Redirección a la lista de tags o al formulario con mensajes flash.
+        Response: Redirección a la lista de tags o al formulario con mensajes
+        flash.
     """
     nombre = request.form.get("nombre", "").strip()
-    slug = request.form.get("slug", "").strip()
-
-    if not nombre:
-        flash("Nombre es requerido.", "error")
-        return redirect(url_for("tags.crear"))
-
-    if len(nombre) < 3 or len(nombre) > 50:
-        flash("El nombre debe tener entre 3 y 50 caracteres.", "error")
-        return redirect(url_for("tags.crear"))
-
-    if board.existe(nombre):
-        flash("El nombre del tag ya existe.", "error")
-        return redirect(url_for("tags.crear"))
-
     slug = make_slug(nombre)
-    if not slug:
-        flash("No se pudo generar un slug válido.", "error")
-        return redirect(url_for("tags.crear"))
 
-    if board.slug_existe(slug):
-        flash("El slug ya existe. Debe ser único.", "error")
+    try:
+        validar_creacion_tag(nombre, slug)
+    except ValueError as e:
+        flash(str(e), "error")
         return redirect(url_for("tags.crear"))
 
     board.create_tag(nombre=nombre, slug=slug)
@@ -173,37 +163,20 @@ def editar_post(tag_id):
         indica el resultado de la operación.
     """
     tag = board.get_tag_by_id(tag_id)
-    if not tag:
-        flash("Tag inexistente.", "error")
-        return redirect(url_for("tags.listar_tags"))
-
     nombre = request.form.get("nombre", "").strip()
 
-    if not nombre:
-        flash("Nombre es requerido.", "error")
-        return redirect(url_for("tags.editar", tag_id=tag.id))
-
-    if len(nombre) < 3 or len(nombre) > 50:
-        flash("El nombre debe tener entre 3 y 50 caracteres.", "error")
-        return redirect(url_for("tags.editar", tag_id=tag.id))
-
-    # Unicidad solo si cambió
-    if nombre != tag.nombre and board.existe(nombre):
-        flash("El nombre del tag ya existe.", "error")
-        return redirect(url_for("tags.editar", tag_id=tag.id))
-
-    # Regenerar y validar slug solo si cambió el nombre
-    if nombre != tag.nombre:
-        nuevo_slug = make_slug(nombre)
-        if not nuevo_slug:
-            flash("No se pudo generar un slug válido.", "error")
-            return redirect(url_for("tags.editar", tag_id=tag.id))
-        if nuevo_slug != tag.slug and board.slug_existe(nuevo_slug):
-            flash("El slug resultante ya existe. Elegí otro nombre.", "error")
-            return redirect(url_for("tags.editar", tag_id=tag.id))
-        slug = nuevo_slug
+    if nombre != tag.nombre if tag else "":
+        slug = make_slug(nombre)
     else:
-        slug = tag.slug
+        slug = tag.slug if tag else ""
+
+    try:
+        validar_edicion_tag(tag, nombre, slug)
+    except ValueError as e:
+        flash(str(e), "error")
+        if tag:
+            return redirect(url_for("tags.editar", tag_id=tag.id))
+        return redirect(url_for("tags.listar_tags"))
 
     board.update_tag(tag_id, nombre=nombre, slug=slug)
     flash("Tag actualizado exitosamente.", "success")
@@ -228,17 +201,13 @@ def eliminar(tag_id):
         indicando el resultado de la eliminación.
     """
     tag = board.get_tag_by_id(tag_id)
-    # Verifica si el tag está asociado a algún sitio NO eliminado
-    sitios_activos = [
-        s for s in tag.sitios if not getattr(s, "eliminado", False)
-    ]
-    if sitios_activos:
-        flash(
-            "No se puede eliminar un tag asociado a sitios activos.", "error"
-        )
+
+    try:
+        validar_eliminacion_tag(tag)
+    except ValueError as e:
+        flash(str(e), "error")
         return redirect(url_for("tags.listar_tags"))
 
-    # Si no tiene asociaciones activas, se puede eliminar
     board.delete_tag(tag)
     flash("Tag eliminado exitosamente.", "success")
     return redirect(url_for("tags.listar_tags"))
