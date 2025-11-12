@@ -13,15 +13,6 @@ from src.web.handlers.auth import login_required
 from src.web.config import PER_PAGE
 import re
 
-
-"""
-Módulo de gestión de usuarios.
-
-Permite listar, crear, editar, eliminar, bloquear y desbloquear usuarios.
-Cada operación está protegida por autenticación y verificación de permisos.
-Incluye validaciones básicas de formato de email y existencia previa.
-"""
-
 bp = Blueprint("usuarios", __name__, url_prefix="/usuarios")
 
 
@@ -29,22 +20,25 @@ bp = Blueprint("usuarios", __name__, url_prefix="/usuarios")
 @login_required
 @has_permission(permiso_code="user_index")
 def listar_usuarios():
-    """
-    Lista los usuarios del sistema.
-
-    Muestra los usuarios paginados, aplicando filtros y ordenamientos
-    según los parámetros recibidos por query string.
-
-    Returns:
-        Response: Renderiza la plantilla con la lista de usuarios, roles,
-        filtros y datos de paginación.
-    """
     filtros = request.args.to_dict()
     page = filtros.pop("page", 1)
     page = int(page)
     offset = (page - 1) * PER_PAGE
-
+    # Validar nombres de filtros permitidos
+    filtros_validos = {"email", "active", "role_id", "order", "page"}
+    filtros_invalidos = set(filtros) - filtros_validos
+    if filtros_invalidos:
+        flash(f"Filtro inválido: {', '.join(filtros_invalidos)}", "error")
+        filtros = {k: v for k, v in filtros.items() if k in filtros_validos}
+    # Validar valores permitidos
+    if filtros.get("order") not in (None, "asc", "desc", ""):
+        flash('Valor inválido para "orden"; se usará ascendente.', "error")
+        filtros["order"] = "asc"
+    if filtros.get("active") not in (None, "true", "false", ""):
+        flash('Valor inválido para "estado".', "error")
+        filtros.pop("active")
     order = filtros.pop("order", "asc")
+
     filtros = {k: v for k, v in filtros.items() if v != ""}
     usuarios = auth.list_users(order, limit=PER_PAGE, offset=offset, **filtros)
     roles = auth.list_roles()
@@ -67,13 +61,6 @@ def listar_usuarios():
 @login_required
 @has_permission(permiso_code="user_new")
 def crear_usuario_form():
-    """
-    Muestra el formulario para crear un nuevo usuario.
-
-    Returns:
-        Response: Renderiza la plantilla con los campos de creación
-        de usuario y los roles disponibles.
-    """
     roles = auth.list_roles()
     return render_template("/usuarios/crear.html", roles=roles)
 
@@ -82,14 +69,6 @@ def crear_usuario_form():
 @login_required
 @has_permission(permiso_code="user_new")
 def crear():
-    """
-    Crea un nuevo usuario en el sistema.
-
-    Valida que los campos requeridos estén completos, que el formato del email sea válido y que no esté registrado previamente. Si las validaciones pasan, el usuario se crea exitosamente.
-
-    Returns:
-        Response: Redirección a la lista de usuarios con un mensaje flash.
-    """
     data = request.form.to_dict()
 
     campos_requeridos = ["name", "surname", "email", "password", "role_id"]
@@ -104,7 +83,7 @@ def crear():
     if auth.list_users(email=data["email"]):
         flash("El email ya está en uso.", "error")
         return redirect(url_for("usuarios.crear_usuario_form"))
-    if len(data["password"]) < 3:
+    if len(data["password"]) <= 3:
         flash("La contraseña debe tener al menos 2 caracteres.", "error")
         return redirect(url_for("usuarios.crear_usuario_form"))
     role_value = data.get("role_id")
@@ -123,16 +102,6 @@ def crear():
 @login_required
 @has_permission(permiso_code="user_destroy")
 def eliminar(user_id):
-    """
-    Elimina un usuario del sistema (borrado físico).
-
-    Args:
-        user_id (int): ID del usuario a eliminar.
-
-    Returns:
-        Response: Redirección a la lista de usuarios con un mensaje flash
-        indicando el resultado.
-    """
     user = auth.get_user_by_id(user_id)
     if user:
         auth.delete_user(user)
@@ -146,16 +115,6 @@ def eliminar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def editar(user_id):
-    """
-    Muestra el formulario de edición de un usuario existente.
-
-    Args:
-        user_id (int): ID del usuario a editar.
-
-    Returns:
-        Response: Renderiza la plantilla con los campos del usuario y roles
-        disponibles. Si el usuario no existe, redirige con mensaje de error.
-    """
     user = auth.get_user_by_id(user_id)
     if not user:
         flash("Usuario no encontrado.", "error")
@@ -168,18 +127,6 @@ def editar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def actualizar(user_id):
-    """
-    Actualiza los datos de un usuario existente.
-
-    Valida que el formato del email sea correcto y que no esté
-    en uso por otro usuario. Luego guarda los cambios.
-
-    Args:
-        user_id (int): ID del usuario a actualizar.
-
-    Returns:
-        Response: Redirección a la lista de usuarios con mensaje flash.
-    """
     data = request.form.to_dict()
     user = auth.get_user_by_id(user_id)
     if not user:
@@ -211,19 +158,6 @@ def actualizar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def bloquear_usuario(user_id):
-    """
-    Bloquea un usuario específico marcando su atributo "active" como False.
-
-    Ruta protegida que solo puede ejecutar un usuario con permisos de
-    actualización. Si el usuario no existe, muestra un mensaje de error;
-    en caso contrario, actualiza su estado y muestra una confirmación.
-
-    Args:
-        user_id (int): ID del usuario a bloquear.
-
-    Returns:
-        Response: Redirección a la lista de usuarios con mensaje flash.
-    """
     user = auth.get_user_by_id(user_id)
     if not user:
         flash("Usuario no encontrado.", "error")
@@ -238,19 +172,6 @@ def bloquear_usuario(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def desbloquear_usuario(user_id):
-    """
-    Desbloquea un usuario marcando su atributo "active" como True.
-
-    Ruta protegida para usuarios con permisos de actualización.
-    Si el usuario no existe, muestra un mensaje de error; de lo contrario,
-    reactiva su cuenta y muestra un mensaje de confirmación.
-
-    Args:
-        user_id (int): ID del usuario a desbloquear.
-
-    Returns:
-        Response: Redirección a la lista de usuarios con mensaje flash.
-    """
     user = auth.get_user_by_id(user_id)
     if not user:
         flash("Usuario no encontrado.", "error")
