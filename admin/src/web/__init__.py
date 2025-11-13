@@ -8,7 +8,6 @@ from src.web.controllers.sitio_controller import bp as sitio_bp
 from src.web.controllers.login import bp as login_bp
 from src.web.controllers.perfil import bp as perfil_bp
 from src.web.controllers.usuarios import bp as usuarios_bp
-from src.web.controllers.register import bp as register_bp
 from src.web.controllers.tags import bp as tags_bp
 from src.web.controllers.flags import bp as flags_bp
 from src.web.controllers.middlewares import register_middlewares
@@ -51,7 +50,6 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(sitio_bp)
     app.register_blueprint(login_bp)
     app.register_blueprint(perfil_bp)
-    app.register_blueprint(register_bp)
     app.register_blueprint(usuarios_bp)
     app.register_blueprint(tags_bp)
     app.register_blueprint(flags_bp)

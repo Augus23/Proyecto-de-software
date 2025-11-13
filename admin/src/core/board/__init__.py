@@ -437,25 +437,17 @@ def export_sitios(filtros):
     ).all()
 
 
-def asociar_tag_sitio(sitio, tag, user_id=None):
-    """Asocia una etiqueta a un sitio y registra el evento.
+def asociar_tag_sitio(sitio, tag):
+    """Asocia una etiqueta a un sitio.
 
     Args:
         sitio (Sitio): Instancia del sitio.
         tag (Tag): Instancia de la etiqueta a asociar.
-        user_id (int, optional): ID del usuario que realiza la acción.
     """
     if tag not in sitio.tags:
         sitio_tag = SitioTag(sitio_id=sitio.id, tag_id=tag.id)
         db.session.add(sitio_tag)
         db.session.commit()
-
-        registrar_historial(
-            sitio.id,
-            user_id,
-            "Tag agregado",
-            details=f"Tag '{tag.nombre}' agregado al sitio.",
-        )
 
 
 def get_historial_filtrado(sitio_id, filtros, limit, offset):
@@ -614,7 +606,11 @@ def approve_review(review_id):
     """
     review = get_review_by_id(review_id)
     if not review:
-        raise ValueError("Review no encontrada")
+        raise ValueError("Reseña no encontrada")
+    if getattr(review, "eliminada", False):
+        raise ValueError("No se puede aprobar una reseña eliminada")
+    if review.estado != ReviewStatus.Pendiente:
+        raise ValueError("Solo se pueden aprobar reseñas en estado Pendiente")
     review.estado = ReviewStatus.Aprobada
     db.session.commit()
     return review
@@ -644,7 +640,11 @@ def reject_review(
         raise ValueError("Motivo demasiado largo (máx. 200 caracteres)")
     review = get_review_by_id(review_id)
     if not review:
-        raise ValueError("Review no encontrada")
+        raise ValueError("Reseña no encontrada")
+    if getattr(review, "eliminada", False):
+        raise ValueError("No se puede rechazar una reseña eliminada")
+    if review.estado != ReviewStatus.Pendiente:
+        raise ValueError("Solo se pueden rechazar reseñas en estado Pendiente")
     review.estado = ReviewStatus.Rechazada
     review.motivo_rechazo = motivo
     db.session.commit()
@@ -665,7 +665,9 @@ def delete_review(review_id):
     """
     review = get_review_by_id(review_id)
     if not review:
-        raise ValueError("Review no encontrada")
+        raise ValueError("Reseña no encontrada")
+    if getattr(review, "eliminada", False):
+        raise ValueError("La reseña ya fue eliminada")
     review.eliminada = True
     db.session.commit()
     return review

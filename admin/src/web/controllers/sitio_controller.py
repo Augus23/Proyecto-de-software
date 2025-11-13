@@ -10,7 +10,7 @@ from flask import (
 )
 from src.core import board
 import math
-from src.core.board import validaciones
+from src.web.controllers.validaciones import validacion_sitio
 import csv
 from io import StringIO
 from src.core.board import export_sitios
@@ -23,9 +23,9 @@ from src.web.config import PER_PAGE
 """
 Módulo de gestión de sitios turísticos.
 
-Permite crear, listar, editar, eliminar y exportar sitios registrados en la plataforma.
-También ofrece funcionalidades de filtrado, paginación, asociación de etiquetas (tags),
-y registro histórico de modificaciones.
+Permite crear, listar, editar, eliminar y exportar sitios registrados en la
+plataforma. También ofrece funcionalidades de filtrado, paginación,
+asociación de etiquetas (tags), y registro histórico de modificaciones.
 """
 
 bp = Blueprint("gestion_sitios", __name__, url_prefix="/gestion_sitios")
@@ -96,8 +96,8 @@ def create():
     Muestra el formulario para crear un nuevo sitio.
 
     Returns:
-        Response: Renderiza la plantilla 'gestion_sitios/create.html' con la lista
-        de tags disponibles para asociar al nuevo sitio.
+        Response: Renderiza la plantilla 'gestion_sitios/create.html'
+        con la lista de tags disponibles para asociar al nuevo sitio.
     """
     tags = board.list_tags()  # Obtén la lista de tags
     return render_template("gestion_sitios/create.html", tags=tags)
@@ -114,7 +114,8 @@ def store():
     la creación en el historial del sitio.
 
     Returns:
-        Response: Redirige a la lista de sitios o vuelve al formulario en caso de error.
+        Response: Redirige a la lista de sitios o vuelve al formulario en caso
+        de error.
     """
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
@@ -123,7 +124,7 @@ def store():
     tag_ids = request.form.getlist("tags")
     tags = [board.get_tag_by_id(int(tag_id)) for tag_id in tag_ids if tag_id]
 
-    errores = validaciones.validar_sitio(data)
+    errores = validacion_sitio.validar_sitio(data)
 
     if errores:
         for e in errores:
@@ -145,9 +146,18 @@ def store():
 
     # Crear el sitio
     sitio = board.create_sitio(**data)
+    # Auditoría de creación en el controller
     board.registrar_historial(sitio.id, user_id, "Creación")
+
+    # Asociar tags y auditar cada uno en el controller
     for tag in tags:
-        board.asociar_tag_sitio(sitio, tag, user_id)
+        board.asociar_tag_sitio(sitio, tag)
+        board.registrar_historial(
+            sitio.id,
+            user_id,
+            "Tag agregado",
+            details=f"Tag '{tag.nombre}' asociado.",
+        )
 
     flash("El sitio ha sido creado exitosamente", "success")
     return redirect(url_for("gestion_sitios.listar_sitios"))
@@ -164,11 +174,14 @@ def edit(id):
         id (int): ID del sitio a editar.
 
     Returns:
-        Response: Renderiza la plantilla 'gestion_sitios/edit.html' con los datos
-        del sitio y los tags disponibles.
+        Response: Renderiza la plantilla 'gestion_sitios/edit.html' con los
+        datos del sitio y los tags disponibles.
     """
-    tags = board.list_tags()  # todos los tags
     sitio = board.get_sitio_by_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "error")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
+    tags = board.list_tags()  # todos los tags
     return render_template("gestion_sitios/edit.html", sitio=sitio, tags=tags)
 
 
@@ -186,12 +199,18 @@ def edit_confirm(id):
         id (int): ID del sitio a actualizar.
 
     Returns:
-        Response: Redirige a la lista de sitios o vuelve al formulario en caso de error.
+        Response: Redirige a la lista de sitios o vuelve al formulario en caso
+        de error.
     """
+    sitio = board.get_sitio_by_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "error")
+        return redirect(url_for("gestion_sitios.listar_sitios"))
+
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
 
-    errores = validaciones.validar_sitio(data)
+    errores = validacion_sitio.validar_sitio(data)
 
     # Procesar tags seleccionados (aunque haya errores)
     tag_ids = request.form.getlist("tags")
@@ -200,32 +219,33 @@ def edit_confirm(id):
     if errores:
         for e in errores:
             flash(e, "error")
-
-        # Devolvemos sitio con datos del form + tags como objetos
-        sitio = {**data, "id": id, "tags": tags}
+        sitio_tmp = {**data, "id": id, "tags": tags}
         all_tags = board.list_tags()
         return render_template(
-            "gestion_sitios/edit.html", sitio=sitio, tags=all_tags
+            "gestion_sitios/edit.html", sitio=sitio_tmp, tags=all_tags
         )
 
-    # Actualización real
-    sitio = board.get_sitio_by_id(id)
-
-    # Tags actuales
+    # Tags actuales y nuevos
     tags_actuales = set(sitio.tags)
-    # Tags seleccionados en el formulario
     tags_nuevos = set(tags)
 
     # Obtener el usuario logueado
     user_id = session.get("user_id")
 
-    # Agregar los que faltan
+    # Agregar tags y auditar cada uno en el controller
     for tag in tags_nuevos - tags_actuales:
-        board.asociar_tag_sitio(sitio, tag, user_id)
+        board.asociar_tag_sitio(sitio, tag)  # SIN user_id
+        board.registrar_historial(
+            sitio.id,
+            user_id,
+            "Tag agregado",
+            details=f"Tag '{tag.nombre}' asociado al sitio.",
+        )
 
-    # Eliminar los que ya no están seleccionados
+    # Quitar tags y auditar cada uno en el controller
     for tag in tags_actuales - tags_nuevos:
         sitio.tags.remove(tag)
+        board.db.session.commit()  # Asegurar persistencia
         board.registrar_historial(
             sitio.id,
             user_id,
@@ -237,14 +257,13 @@ def edit_confirm(id):
         "tags", None
     )  # Elimina 'tags' porque no es columna de la tabla sitios
 
-    modificado = False
-    for key, value in data.items():
-        if hasattr(sitio, key) and getattr(sitio, key) != value:
-            modificado = True
-            break
+    modificado = any(
+        hasattr(sitio, k) and getattr(sitio, k) != v for k, v in data.items()
+    )
 
     board.update_sitio(id, **data)
 
+    # Auditoría de edición en el controller
     if modificado:
         board.registrar_historial(sitio.id, user_id, "Edición")
 
@@ -263,7 +282,8 @@ def delete(id):
         id (int): ID del sitio a eliminar.
 
     Returns:
-        Response: Redirige a la lista de sitios con un mensaje de éxito o error.
+        Response: Redirige a la lista de sitios con un
+        mensaje de éxito o error.
     """
     sitio = board.get_sitio_by_id(id)
     user_id = session.get("user_id")
@@ -376,7 +396,8 @@ def exportar_csv():
     Exporta los sitios filtrados a un archivo CSV descargable.
 
     Returns:
-        Response: Devuelve un archivo CSV con los datos de los sitios filtrados.
+        Response: Devuelve un archivo CSV con los datos de
+        los sitios filtrados.
     """
     filtros = {
         k: request.args.get(k, "").strip()
@@ -476,7 +497,8 @@ def show(id):
         id (int): ID del sitio a visualizar.
 
     Returns:
-        Response: Renderiza 'gestion_sitios/show.html' con la información del sitio.
+        Response: Renderiza 'gestion_sitios/show.html' con la
+        información del sitio.
     """
     sitio = board.get_sitio_by_id(id)
     if not sitio:
