@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from sqlalchemy import asc, desc, or_, func
+import math
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
@@ -140,7 +141,7 @@ def build_sitios_query(filtros):
     """
     query = db.session.query(Sitio).filter(Sitio.eliminado.is_(False))
 
-    # filtros simples
+    # Filtros básicos
     if filtros.get("ciudad"):
         query = query.filter(Sitio.ciudad.ilike(f"%{filtros['ciudad']}%"))
     if filtros.get("provincia"):
@@ -166,7 +167,7 @@ def build_sitios_query(filtros):
     if filtros.get("visible") in ("1", "true", "on", True):
         query = query.filter(Sitio.visible.is_(True))
 
-    # texto libre en nombre o descripcion breve
+    # Texto libre
     if filtros.get("texto"):
         query = query.filter(
             or_(
@@ -175,8 +176,7 @@ def build_sitios_query(filtros):
             )
         )
 
-    # --- tags: construir subquery de sitio_ids para filtrar por Sitio.id IN
-    #  (subq) ---
+    # Tags
     tags_raw = filtros.get("tags")
     if tags_raw:
         # normalizar a lista de strings
@@ -215,15 +215,44 @@ def build_sitios_query(filtros):
             )
     # --- fin tags ---
 
-    # Orden por defecto o según filtros['order_by']
+    # Filtro geográfico (lat/long/radius en metros) sin PostGIS
+    lat = filtros.get("lat")
+    lng = filtros.get("long")
+    radius = filtros.get("radius")
+    if (
+        isinstance(lat, (int, float))
+        and isinstance(lng, (int, float))
+        and isinstance(radius, (int, float))
+        and radius > 0
+    ):
+        # excluir registros sin coordenadas
+        query = query.filter(
+            Sitio.latitud.isnot(None),
+            Sitio.longitud.isnot(None),
+        )
+        # bounding box aproximado
+        deg_lat = float(radius) / 111_320.0
+        cos_lat = math.cos(math.radians(float(lat))) or 0.000001
+        deg_lng = float(radius) / (111_320.0 * abs(cos_lat))
+        min_lat = float(lat) - deg_lat
+        max_lat = float(lat) + deg_lat
+        min_lng = float(lng) - deg_lng
+        max_lng = float(lng) + deg_lng
+        query = query.filter(
+            Sitio.latitud.between(min_lat, max_lat),
+            Sitio.longitud.between(min_lng, max_lng),
+        )
+
+    # Orden
     order_by = (
         filtros.get("order_by") or filtros.get("orden_campo") or "latest"
     ).lower()
     if order_by == "popular":
         query = query.order_by(
-            func.coalesce(Sitio.visitas, 0).desc(), Sitio.fecha_registro.desc()
+            func.coalesce(Sitio.visitas, 0).desc(),
+            Sitio.fecha_registro.desc(),
         )
-    elif order_by == "rating-5-1" or order_by == "mejor":
+    elif order_by in ("rating-5-1", "mejor"):
         query = query.order_by(
             func.coalesce(Sitio.puntaje_promedio, 0).desc(),
             Sitio.fecha_registro.desc(),
@@ -233,9 +262,7 @@ def build_sitios_query(filtros):
     elif order_by == "name_desc":
         query = query.order_by(desc(Sitio.nombre))
     else:
-        # latest por defecto
         query = query.order_by(Sitio.fecha_registro.desc())
-
     return query
 
 
@@ -803,3 +830,70 @@ def review_states():
         valor_legible}.
     """
     return [{"key": s.name, "label": s.value} for s in ReviewStatus]
+
+
+def get_sitios_en_radio(lat: float, long: float, radius: float):
+    """Devuelve sitios dentro de radius metros desde (lat, long) sin PostGIS.
+
+    Aplica un filtro inicial por bounding box en SQL y luego precisa la
+    distancia con Haversine en Python para quedarse solo con los que
+    están dentro del radio.
+    """
+    try:
+        lat_f = float(lat)
+        lng_f = float(long)
+        rad_f = float(radius)
+    except Exception:
+        return []
+
+    if not (-90.0 <= lat_f <= 90.0) or not (-180.0 <= lng_f <= 180.0):
+        return []
+    if rad_f <= 0:
+        return []
+
+    q = (
+        db.session.query(Sitio)
+        .filter(Sitio.eliminado.is_(False))
+        .filter(Sitio.latitud.isnot(None), Sitio.longitud.isnot(None))
+    )
+
+    # Bounding box aproximado
+    deg_lat = rad_f / 111_320.0
+    cos_lat = math.cos(math.radians(lat_f)) or 0.000001
+    deg_lng = rad_f / (111_320.0 * abs(cos_lat))
+
+    min_lat = lat_f - deg_lat
+    max_lat = lat_f + deg_lat
+    min_lng = lng_f - deg_lng
+    max_lng = lng_f + deg_lng
+
+    q = q.filter(
+        Sitio.latitud.between(min_lat, max_lat),
+        Sitio.longitud.between(min_lng, max_lng),
+    )
+
+    candidatos = q.all()
+
+    def haversine_m(a_lat, a_lng, b_lat, b_lng) -> float:
+        R = 6_371_000.0
+        dlat = math.radians(b_lat - a_lat)
+        dlon = math.radians(b_lng - a_lng)
+        la1 = math.radians(a_lat)
+        la2 = math.radians(b_lat)
+        h = (
+            math.sin(dlat / 2) ** 2
+            + math.cos(la1) * math.cos(la2) * math.sin(dlon / 2) ** 2
+        )
+        return 2 * R * math.asin(math.sqrt(h))
+
+    # Precisión final por distancia real
+    dentro = []
+    for s in candidatos:
+        try:
+            d = haversine_m(lat_f, lng_f, s.latitud, s.longitud)
+            if d <= rad_f:
+                dentro.append(s)
+        except Exception:
+            continue
+
+    return dentro

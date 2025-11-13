@@ -68,6 +68,27 @@ def _build_filters(args):
     province = args.get("province", type=str)
     tags = args.get("tags", type=str)
     order_by = _parse_order_by(args.get("order_by", "latest"))
+    lat = args.get("lat", type=float)
+    long = args.get("long", type=float)
+    radius = args.get("radius", type=float)
+
+    # Validación básica de rangos
+    if lat is not None and not (-90.0 <= lat <= 90.0):
+        lat = None
+    if long is not None and not (-180.0 <= long <= 180.0):
+        long = None
+    if radius is not None:
+        try:
+            radius = float(radius)
+        except Exception:
+            radius = None
+    if radius is not None:
+        # limitar entre 50 m y 50 km
+        radius = max(50.0, min(50_000.0, radius))
+
+    # Solo usar si los tres están presentes
+    if not (lat is not None and long is not None and radius is not None):
+        lat = long = radius = None
 
     # Texto combinado (name + description)
     texto = (
@@ -95,6 +116,15 @@ def _build_filters(args):
         ),
         "order_by": order_by,
     }
+    # pasar geo solo si están completos
+    if lat is not None and long is not None and radius is not None:
+        filtros["lat"] = lat
+        filtros["long"] = long
+        filtros["radius"] = radius
+    else:
+        filtros["lat"] = None
+        filtros["long"] = None
+        filtros["radius"] = None
 
     return filtros
 
@@ -107,11 +137,12 @@ def list_sites():
         per_page = max(1, min(25, request.args.get("per_page", 20, type=int)))
         offset = (page - 1) * per_page
 
-        # Construir filtros
+        # Construir filtros (incluye lat/long/radius)
         filtros = _build_filters(request.args)
 
         print(
-            f"[api/sites] filtros={filtros}, limit={per_page}, offset={offset}"
+            f"[api/sites] filtros={filtros}, limit={per_page}, "
+            f"offset={offset}"
         )
 
         # Obtener datos
