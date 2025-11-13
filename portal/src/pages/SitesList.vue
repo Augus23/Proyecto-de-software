@@ -71,6 +71,7 @@
           :initialLat="mapLat"
           :initialLong="mapLong"
           :initialRadius="mapRadius"
+          :sites="items"     
           @update-location="onMapUpdate"
         />
         <div v-if="mapLat && mapLong" class="map-hint">

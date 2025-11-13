@@ -28,6 +28,7 @@ const props = defineProps({
   initialLat: { type: Number, default: null },
   initialLong: { type: Number, default: null },
   initialRadius: { type: Number, default: 1000 },
+  sites: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(["update-location"]);
@@ -36,15 +37,13 @@ const mapEl = ref(null);
 let map = null;
 let marker = null;
 let circle = null;
+let sitesLayer = null; // capa para markers de sitios
 
 const radius = ref(props.initialRadius);
-
-// internal selected point
 const selLat = ref(props.initialLat);
 const selLong = ref(props.initialLong);
 
 function applySelection() {
-  // emit current selection (nulls if none)
   emit("update-location", {
     lat: selLat.value,
     long: selLong.value,
@@ -55,7 +54,6 @@ function applySelection() {
 function placeMarker(latlng) {
   selLat.value = latlng.lat;
   selLong.value = latlng.lng;
-
   if (!marker) {
     marker = L.marker(latlng, { draggable: true }).addTo(map);
     marker.on("dragend", (e) => {
@@ -66,9 +64,12 @@ function placeMarker(latlng) {
   } else {
     marker.setLatLng(latlng);
   }
-
   if (!circle) {
-    circle = L.circle(latlng, { radius: radius.value, color: "#0077cc", weight: 1 }).addTo(map);
+    circle = L.circle(latlng, {
+      radius: radius.value,
+      color: "#0077cc",
+      weight: 1,
+    }).addTo(map);
   } else {
     circle.setLatLng(latlng);
     circle.setRadius(radius.value);
@@ -98,16 +99,41 @@ async function locateMe() {
       placeMarker(latlng);
       applySelection();
     },
-    (err) => {
-      // fail silently; user denied or unavailable
-      // could emit a toast event instead
-      // console.warn("geolocation failed", err);
-    }
+    () => {}
   );
 }
 
+function refreshSitesLayer() {
+  if (!map) return;
+  if (sitesLayer) {
+    sitesLayer.clearLayers();
+    map.removeLayer(sitesLayer);
+  }
+  sitesLayer = L.layerGroup();
+  for (const s of props.sites) {
+    if (
+      s &&
+      typeof s.latitud === "number" &&
+      typeof s.longitud === "number"
+    ) {
+      const m = L.marker([s.latitud, s.longitud]);
+      const tagList = (s.tags || [])
+        .slice(0, 5)
+        .map((t) => t.nombre || t.slug)
+        .join(", ");
+      m.bindPopup(
+        `<strong>${s.nombre || "Sitio"}</strong><br/>${s.ciudad || ""} ${
+          s.provincia || ""
+        }<br/><small>${tagList}</small>`
+      );
+      sitesLayer.addLayer(m);
+    }
+  }
+  sitesLayer.addTo(map);
+}
+
 onMounted(() => {
-  map = L.map(mapEl.value, { center: [ -34.6, -58.4 ], zoom: 5 });
+  map = L.map(mapEl.value, { center: [-34.6, -58.4], zoom: 5 });
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -119,25 +145,31 @@ onMounted(() => {
     applySelection();
   });
 
-  // if initial coordinates provided, show them
   if (props.initialLat != null && props.initialLong != null) {
     const p = { lat: props.initialLat, lng: props.initialLong };
     map.setView(p, 12);
     placeMarker(p);
   }
+
+  refreshSitesLayer();
 });
 
 watch(radius, (r) => {
-  if (circle && marker) {
-    circle.setRadius(r);
-  }
-  // propagate change to parent
+  if (circle && marker) circle.setRadius(r);
   emit("update-location", {
     lat: selLat.value,
     long: selLong.value,
     radius: r,
   });
 });
+
+watch(
+  () => props.sites,
+  () => {
+    refreshSitesLayer();
+  },
+  { deep: true }
+);
 
 onBeforeUnmount(() => {
   if (map) {
@@ -158,16 +190,16 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 0.5rem;
   align-items: center;
-  flex-wrap:wrap;
+  flex-wrap: wrap;
 }
 .radius-control {
-  display:inline-flex;
-  gap:0.4rem;
-  align-items:center;
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
 }
 .radius-value {
-  min-width:4.5rem;
-  text-align:right;
+  min-width: 4.5rem;
+  text-align: right;
 }
 #map {
   width: 100%;
