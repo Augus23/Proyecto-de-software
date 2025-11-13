@@ -29,10 +29,6 @@ class Sitio(Base):
     visible: Mapped[bool] = mapped_column(default=False)
     eliminado: Mapped[bool] = mapped_column(default=False)
     visitas: Mapped[int] = mapped_column(default=0, nullable=False)
-    # nuevo: puntaje promedio guardado
-    avg_rating: Mapped[float] = mapped_column(
-        Float, default=0.0, nullable=False
-    )
 
     # nuevo campo en español
     puntaje_promedio: Mapped[float] = mapped_column(
