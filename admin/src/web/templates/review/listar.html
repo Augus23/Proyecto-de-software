@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+
+{% block title %}Listado de Reseñas{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='users.css') }}">
+{% endblock %}
+
+{% block content %}
+<h2 class="sitios-titulo">Listado de Reseñas</h2>
+
+<form class="mb-3 filtros-bar" method="get" action="{{ url_for('gestion_reviews.listar_reviews') }}">
+    <div class="row g-2">
+        <div class="col-12 col-md-3">
+            <label class="form-label small">Estado</label>
+            <select name="estado" class="form-select">
+                <option value="">Todos</option>
+                {% for s in estados %}
+                    <option value="{{ s.key }}" {% if filtros.estado == s.key %}selected{% endif %}>{{ s.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label small">Sitio ID</label>
+            <input name="sitio_id" value="{{ filtros.sitio_id }}" class="form-control" placeholder="id">
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label class="form-label small">Usuario</label>
+            <input name="usuario" value="{{ filtros.usuario }}" class="form-control" placeholder="email / nombre">
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label small">Puntuación min</label>
+            <input name="puntuacion_min" value="{{ filtros.puntuacion_min }}" type="number" min="1" max="5" class="form-control">
+        </div>
+
+        <div class="col-6 col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        </div>
+    </div>
+</form>
+
+{% if reviews %}
+<div class="table-responsive usuarios-card">
+<table class="usuarios-tabla">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Sitio</th>
+            <th>Usuario</th>
+            <th>Puntuación</th>
+            <th>Texto</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in reviews %}
+        <tr>
+            <td data-label="Fecha">{{ r.inserted_at.strftime('%d/%m/%Y %H:%M') if r.inserted_at else '-' }}</td>
+            <td data-label="Sitio">
+                {% if r.sitio_nombre %}
+                    <a href="{{ url_for('gestion_sitios.show', id=r.sitio_id) }}">{{ r.sitio_nombre }}</a>
+                {% else %}
+                    {{ r.sitio_id }}
+                {% endif %}
+            </td>
+            <td data-label="Usuario">{{ r.user.email or (r.user.name ~ ' ' ~ r.user.surname) }}</td>
+            <td data-label="Puntuación">{{ r.puntuacion }}</td>
+            <td data-label="Texto" class="text-truncate" style="max-width:360px;">{{ r.texto }}</td>
+            <td data-label="Estado">{{ r.estado.value }}</td>
+            <td class="text-end" data-label="Acciones">
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a class="btn-ver" href="{{ url_for('gestion_reviews.ver_review', review_id=r.id) }}">Ver</a>
+
+                    {% if has_permission('review_approve') and r.estado.value == 'Pendiente' %}
+                    <form class="m-0" method="post" action="{{ url_for('gestion_reviews.aprobar_review', review_id=r.id) }}">
+                        <button class="btn-ver" type="submit">Aprobar</button>
+                    </form>
+                    {% endif %}
+
+                    {% if has_permission('review_reject') and r.estado.value == 'Pendiente' %}
+                    <a class="btn-editar" href="{{ url_for('gestion_reviews.form_rechazar', review_id=r.id) }}">Rechazar</a>
+                    {% endif %}
+
+                    {% if has_permission('review_destroy') %}
+                    <form class="m-0" method="post" action="{{ url_for('gestion_reviews.eliminar_review', review_id=r.id) }}" onsubmit="return confirm('Eliminar reseña?');">
+                        <button class="btn-eliminar" type="submit">Eliminar</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if total_pages and total_pages > 1 %}
+<div class="sitios-paginacion">
+    {% if page > 1 %}
+        <a href="{{ url_for('gestion_reviews.listar_reviews', page=page-1, **filtros) }}" class="btn btn-page">« Anterior</a>
+    {% endif %}
+
+    <span class="pagina-actual">Página {{ page }} de {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+        <a href="{{ url_for('gestion_reviews.listar_reviews', page=page+1, **filtros) }}" class="btn btn-page">Siguiente »</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state text-center py-5">
+    <p class="lead">No se encontraron reseñas.</p>
+</div>
+{% endif %}
+
+{% endblock %}

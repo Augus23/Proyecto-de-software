@@ -53,20 +53,11 @@
         </div>
 
         <!-- Provincia -->
+        {% import 'gestion_sitios/partials/_provincias.html' as provincias %}
         <div class="mb-3">
-            {% set provincias = [
-            "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
-            "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
-            "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
-            "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
-            ] %}
             <label for="provincia" class="form-label">Provincia</label>
-            <select id="provincia" name="provincia" class="form-select" required>
-                <option value="">Seleccionar provincia</option>
-                {% for provincia in provincias %}
-                <option value="{{ provincia }}">{{ provincia }}</option>
-                {% endfor %}
-            </select>
+            {{ provincias.select_provincia('provincia','provincia','',True,False,'Todas','Seleccionar
+            provincia','form-select') }}
             <div class="error-msg" id="error-provincia">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>

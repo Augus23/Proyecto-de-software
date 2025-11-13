@@ -14,7 +14,7 @@
             <h2 class="site-title">Editar Sitio Histórico</h2>
         </div>
 
-        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio.id) }}"
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio.id, back='edit') }}"
             class="btn btn-secondary historial-btn">
             Historial de cambios
         </a>
@@ -70,24 +70,11 @@
         </div>
 
         <!-- Provincia -->
+        {% import 'gestion_sitios/partials/_provincias.html' as provincias %}
         <div class="mb-3">
-            {% set provincias = [
-            "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
-            "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
-            "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
-            "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
-            ] %}
-
             <label for="provincia" class="form-label">Provincia</label>
-
-            <select id="provincia" name="provincia" class="form-select">
-                <option value="">Todas las provincias</option>
-                {% for provincia in provincias %}
-                <option value="{{ provincia }}" {% if sitio.provincia==provincia %}selected{% endif %}>
-                    {{ provincia }}
-                </option>
-                {% endfor %}
-            </select>
+            {{ provincias.select_provincia('provincia','provincia', sitio.provincia or '', False, True, 'Todas las
+            provincias', 'Seleccionar provincia','form-select') }}
             <div class="error-msg" id="error-provincia">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
