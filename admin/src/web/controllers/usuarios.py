@@ -11,40 +11,39 @@ from src.core import auth
 from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
 from src.web.config import PER_PAGE
-import re
+from src.web.controllers.validaciones.validacion_usuarios import (
+    validate_create_user,
+    validate_update_user,
+    validate_list_filters,
+    require_user,
+)
 
 bp = Blueprint("usuarios", __name__, url_prefix="/usuarios")
 
 
-@bp.get("/")
+@bp.get("/", endpoint="listar_usuarios")
 @login_required
 @has_permission(permiso_code="user_index")
 def listar_usuarios():
-    filtros = request.args.to_dict()
-    page = filtros.pop("page", 1)
-    page = int(page)
-    offset = (page - 1) * PER_PAGE
-    # Validar nombres de filtros permitidos
-    filtros_validos = {"email", "active", "role_id", "order", "page"}
-    filtros_invalidos = set(filtros) - filtros_validos
-    if filtros_invalidos:
-        flash(f"Filtro inválido: {', '.join(filtros_invalidos)}", "error")
-        filtros = {k: v for k, v in filtros.items() if k in filtros_validos}
-    # Validar valores permitidos
-    if filtros.get("order") not in (None, "asc", "desc", ""):
-        flash('Valor inválido para "orden"; se usará ascendente.', "error")
-        filtros["order"] = "asc"
-    if filtros.get("active") not in (None, "true", "false", ""):
-        flash('Valor inválido para "estado".', "error")
-        filtros.pop("active")
-    order = filtros.pop("order", "asc")
+    """Lista usuarios con filtros y paginación.
 
-    filtros = {k: v for k, v in filtros.items() if v != ""}
-    usuarios = auth.list_users(order, limit=PER_PAGE, offset=offset, **filtros)
+    Usa validate_list_filters para sanear los filtros de la querystring,
+    consulta al core y renderiza la plantilla de listado.
+
+    Returns:
+        flask.Response: Respuesta con la plantilla de listado renderizada.
+    """
+    filtros = request.args.to_dict()
+    clean, page, order, limit, offset, errors = validate_list_filters(
+        filtros, PER_PAGE
+    )
+    if errors:
+        flash((errors)[0], "error")
+    usuarios = auth.list_users(order, limit=limit, offset=offset, **clean)
     roles = auth.list_roles()
 
-    total = auth.count_users_filtrados(**filtros)
-    total_pages = math.ceil(total / PER_PAGE)
+    total = auth.count_users_filtrados(**clean)
+    total_pages = math.ceil(total / limit) if limit else 1
 
     return render_template(
         "/usuarios/usuarios.html",
@@ -53,7 +52,8 @@ def listar_usuarios():
         page=page,
         total_pages=total_pages,
         total=total,
-        filtros=filtros,
+        filtros=clean,
+        order=order,
     )
 
 
@@ -61,6 +61,11 @@ def listar_usuarios():
 @login_required
 @has_permission(permiso_code="user_new")
 def crear_usuario_form():
+    """Muestra el formulario de creación de usuario.
+
+    Returns:
+        flask.Response: Respuesta con la plantilla del formulario.
+    """
     roles = auth.list_roles()
     return render_template("/usuarios/crear.html", roles=roles)
 
@@ -69,31 +74,20 @@ def crear_usuario_form():
 @login_required
 @has_permission(permiso_code="user_new")
 def crear():
+    """Crea un usuario a partir del formulario.
+
+    Valida y normaliza los datos con validate_create_user. En caso de error
+    muestra un mensaje y redirige al formulario.
+
+    Returns:
+        flask.Response: Redirección al listado o al formulario si hay errores.
+    """
     data = request.form.to_dict()
-
-    campos_requeridos = ["name", "surname", "email", "password", "role_id"]
-    if not all(data.get(c) for c in campos_requeridos):
-        flash("Todos los campos son obligatorios.", "error")
+    cleaned, err = validate_create_user(data, auth)
+    if err:
+        flash(err, "error")
         return redirect(url_for("usuarios.crear_usuario_form"))
-
-    if not re.match(r"[^@]+@[^@]+\.[^@]+", data["email"]):
-        flash("El formato del email no es válido.", "error")
-        return redirect(url_for("usuarios.crear_usuario_form"))
-
-    if auth.list_users(email=data["email"]):
-        flash("El email ya está en uso.", "error")
-        return redirect(url_for("usuarios.crear_usuario_form"))
-    if len(data["password"]) <= 3:
-        flash("La contraseña debe tener al menos 2 caracteres.", "error")
-        return redirect(url_for("usuarios.crear_usuario_form"))
-    role_value = data.get("role_id")
-    role_ids_str = [str(r.id) for r in auth.list_roles()]
-    if role_value not in role_ids_str:
-        flash("Rol inválido.", "error")
-        return redirect(url_for("usuarios.crear_usuario_form"))
-    data["role_id"] = int(role_value)
-
-    auth.create_user(**data)
+    auth.create_user(**cleaned)
     flash("Usuario creado exitosamente.", "success")
     return redirect(url_for("usuarios.listar_usuarios"))
 
@@ -102,12 +96,21 @@ def crear():
 @login_required
 @has_permission(permiso_code="user_destroy")
 def eliminar(user_id):
-    user = auth.get_user_by_id(user_id)
-    if user:
-        auth.delete_user(user)
-        flash("Usuario eliminado exitosamente.", "success")
-    else:
-        flash("Usuario no encontrado", "error")
+    """Elimina un usuario existente.
+
+    Args:
+        user_id (int): Identificador del usuario a eliminar.
+
+    Returns:
+    flask.Response: Redirección al listado
+    con el resultado de la operación.
+    """
+    user, err = require_user(user_id, auth)
+    if err:
+        flash(err, "error")
+        return redirect(url_for("usuarios.listar_usuarios"))
+    auth.delete_user(user)
+    flash("Usuario eliminado exitosamente.", "success")
     return redirect(url_for("usuarios.listar_usuarios"))
 
 
@@ -115,9 +118,18 @@ def eliminar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def editar(user_id):
-    user = auth.get_user_by_id(user_id)
-    if not user:
-        flash("Usuario no encontrado.", "error")
+    """Muestra el formulario de edición de un usuario.
+
+    Args:
+        user_id (int): Identificador del usuario a editar.
+
+    Returns:
+        flask.Response: Respuesta con la plantilla de edición o
+        redirección si no existe.
+    """
+    user, err = require_user(user_id, auth)
+    if err:
+        flash(err, "error")
         return redirect(url_for("usuarios.listar_usuarios"))
     roles = auth.list_roles()
     return render_template("/usuarios/editar.html", user=user, roles=roles)
@@ -127,29 +139,27 @@ def editar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def actualizar(user_id):
-    data = request.form.to_dict()
-    user = auth.get_user_by_id(user_id)
-    if not user:
-        flash("Usuario no encontrado.", "error")
+    """Actualiza los datos de un usuario.
+
+    Valida y normaliza los datos con validate_update_user. Si el usuario no
+    existe o hay errores de validación, muestra mensajes y redirige.
+
+    Args:
+        user_id (int): Identificador del usuario a actualizar.
+
+    Returns:
+        flask.Response: Redirección al listado o a la edición si hay errores.
+    """
+    user, err_user = require_user(user_id, auth)
+    if err_user:
+        flash(err_user, "error")
         return redirect(url_for("usuarios.listar_usuarios"))
-    if "email" in data:
-        if not re.match(r"[^@]+@[^@]+\.[^@]+", data["email"]):
-            flash("El formato del email no es válido.", "error")
-            return redirect(url_for("usuarios.editar", user_id=user_id))
-
-        existing_user = auth.list_users(email=data["email"])
-        if existing_user and existing_user[0].id != user_id:
-            flash("El email ya está en uso.", "error")
-            return redirect(url_for("usuarios.editar", user_id=user_id))
-    if "role_id" in data and data["role_id"] != "":
-        role_value = data["role_id"]
-        role_ids_str = [str(r.id) for r in auth.list_roles()]
-        if role_value not in role_ids_str:
-            flash("Rol inválido.", "error")
-            return redirect(url_for("usuarios.editar", user_id=user_id))
-        data["role_id"] = int(role_value)
-
-    auth.editar_usuario(user_id, **data)
+    data = request.form.to_dict()
+    cleaned, err = validate_update_user(data, user_id, auth)
+    if err:
+        flash(err, "error")
+        return redirect(url_for("usuarios.editar", user_id=user_id))
+    auth.editar_usuario(user_id, **cleaned)
     flash("Usuario actualizado exitosamente", "success")
     return redirect(url_for("usuarios.listar_usuarios"))
 
@@ -158,13 +168,20 @@ def actualizar(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def bloquear_usuario(user_id):
-    user = auth.get_user_by_id(user_id)
-    if not user:
-        flash("Usuario no encontrado.", "error")
+    """Bloquea (desactiva) un usuario.
+
+    Args:
+        user_id (int): Identificador del usuario a bloquear.
+    Returns:
+        flask.Response: Redirección al listado
+        con el resultado de la operación.
+    """
+    user, err = require_user(user_id, auth)
+    if err:
+        flash(err, "error")
         return redirect(url_for("usuarios.listar_usuarios"))
-    user.active = False
-    flash("Usuario bloqueado correctamente.", "success")
     auth.editar_usuario(user_id, active=False)
+    flash("Usuario bloqueado correctamente.", "success")
     return redirect(url_for("usuarios.listar_usuarios"))
 
 
@@ -172,11 +189,18 @@ def bloquear_usuario(user_id):
 @login_required
 @has_permission(permiso_code="user_update")
 def desbloquear_usuario(user_id):
-    user = auth.get_user_by_id(user_id)
-    if not user:
-        flash("Usuario no encontrado.", "error")
+    """Desbloquea (activa) un usuario.
+
+    Args:
+        user_id (int): Identificador del usuario a desbloquear.
+    Returns:
+        flask.Response: Redirección al listado
+        con el resultado de la operación.
+    """
+    user, err = require_user(user_id, auth)
+    if err:
+        flash(err, "error")
         return redirect(url_for("usuarios.listar_usuarios"))
-    user.active = True
     auth.editar_usuario(user_id, active=True)
     flash("Usuario desbloqueado correctamente.", "success")
     return redirect(url_for("usuarios.listar_usuarios"))

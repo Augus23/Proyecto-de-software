@@ -7,9 +7,10 @@ from flask import (
     url_for,
     flash,
 )
-from src.core import auth
+
 from src.core import board
 from src.web.handlers.auth import login_required
+from src.web.controllers.validaciones.validacion_login import validar_login
 
 bp = Blueprint("login", __name__, url_prefix="/login")
 
@@ -39,13 +40,13 @@ def verificar():
     """
     email = request.form["email"]
     password = request.form["password"]
-    user = auth.iniciar_sesion(email, password)
-    if not user:
-        flash("Credenciales inválidas. Inténtalo de nuevo.")
+    
+    validacion = validar_login(email, password)
+
+    if not validacion:
         return redirect(url_for("login.formulario"))
-    elif not user.active:
-        flash("Tu cuenta está bloqueada. Contacta al administrador.")
-        return redirect(url_for("login.formulario"))
+    
+    user = validacion["user"]
 
     # Si hay flag de mantenimiento admin activo solo permitimos superadmins
     flag = board.get_flag_by_code("admin_maintenance_mode")

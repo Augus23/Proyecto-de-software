@@ -606,7 +606,11 @@ def approve_review(review_id):
     """
     review = get_review_by_id(review_id)
     if not review:
-        raise ValueError("Review no encontrada")
+        raise ValueError("Reseña no encontrada")
+    if getattr(review, "eliminada", False):
+        raise ValueError("No se puede aprobar una reseña eliminada")
+    if review.estado != ReviewStatus.Pendiente:
+        raise ValueError("Solo se pueden aprobar reseñas en estado Pendiente")
     review.estado = ReviewStatus.Aprobada
     db.session.commit()
     return review
@@ -636,7 +640,11 @@ def reject_review(
         raise ValueError("Motivo demasiado largo (máx. 200 caracteres)")
     review = get_review_by_id(review_id)
     if not review:
-        raise ValueError("Review no encontrada")
+        raise ValueError("Reseña no encontrada")
+    if getattr(review, "eliminada", False):
+        raise ValueError("No se puede rechazar una reseña eliminada")
+    if review.estado != ReviewStatus.Pendiente:
+        raise ValueError("Solo se pueden rechazar reseñas en estado Pendiente")
     review.estado = ReviewStatus.Rechazada
     review.motivo_rechazo = motivo
     db.session.commit()
@@ -657,7 +665,9 @@ def delete_review(review_id):
     """
     review = get_review_by_id(review_id)
     if not review:
-        raise ValueError("Review no encontrada")
+        raise ValueError("Reseña no encontrada")
+    if getattr(review, "eliminada", False):
+        raise ValueError("La reseña ya fue eliminada")
     review.eliminada = True
     db.session.commit()
     return review

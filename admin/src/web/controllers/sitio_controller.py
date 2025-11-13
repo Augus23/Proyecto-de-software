@@ -10,7 +10,7 @@ from flask import (
 )
 from src.core import board
 import math
-from src.core.board import validaciones
+from src.web.controllers.validaciones import validacion_sitio
 import csv
 from io import StringIO
 from src.core.board import export_sitios
@@ -124,7 +124,7 @@ def store():
     tag_ids = request.form.getlist("tags")
     tags = [board.get_tag_by_id(int(tag_id)) for tag_id in tag_ids if tag_id]
 
-    errores = validaciones.validar_sitio(data)
+    errores = validacion_sitio.validar_sitio(data)
 
     if errores:
         for e in errores:
@@ -210,7 +210,7 @@ def edit_confirm(id):
     data = request.form.to_dict()
     data["visible"] = "visible" in request.form
 
-    errores = validaciones.validar_sitio(data)
+    errores = validacion_sitio.validar_sitio(data)
 
     # Procesar tags seleccionados (aunque haya errores)
     tag_ids = request.form.getlist("tags")
