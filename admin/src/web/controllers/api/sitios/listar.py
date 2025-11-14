@@ -148,11 +148,6 @@ def list_sites():
         # Construir filtros (incluye lat/long/radius)
         filtros = _build_filters(request.args)
 
-        print(
-            f"[api/sites] filtros={filtros}, limit={per_page}, "
-            f"offset={offset}"
-        )
-
         # Obtener datos
         sitios = board.get_sitios_filtrados(
             filtros=filtros, limit=per_page, offset=offset

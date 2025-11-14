@@ -10,7 +10,7 @@ from src.core.board.flags import Flag
 from src.core.board.sitios_historial import SiteHistory
 
 # Importar el builder desde el módulo nuevo
-from src.core.board.queries import build_sitios_query
+from src.core.board.filtros_sitio import build_sitios_query
 
 # Asegura que los modelos del package board se importen (registra mappers)
 from src.core.board.review import Review, ReviewStatus
