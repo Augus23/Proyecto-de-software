@@ -33,9 +33,7 @@
     <!-- TAGS -->
     <section class="tags-section">
       <h2>Tags</h2>
-
       <div v-if="site.tags?.length" class="tags-list">
-        <!-- Convertimos cada tag en un router-link clickeable -->
         <router-link
           v-for="tag in site.tags"
           :key="tag.id || tag.slug || tag"
@@ -45,10 +43,8 @@
           {{ tag.nombre || tag.name || tag }}
         </router-link>
       </div>
-
       <p v-else class="no-tags">Este sitio no tiene tags asociados.</p>
     </section>
-
 
     <!-- MAPA REAL -->
     <section class="map-section">
@@ -68,20 +64,42 @@
         <span class="score">{{ site.puntaje_promedio?.toFixed(1) || "0.0" }}</span>
       </div>
 
-      <button class="favorite-btn">❤️ Marcar como favorito</button>
+      <button
+        class="favorite-btn"
+        :class="{ favorited: isFavorite }"
+        @click="toggleFavorite"
+      >
+        <span>{{ isFavorite ? '❤️' : '🤍' }}</span>
+        {{ isFavorite ? 'Favorito' : 'Marcar como favorito' }}
+      </button>
     </section>
   </div>
 </template>
 
 <script setup>
 import { ref } from "vue";
+import { useRouter } from "vue-router";
 import MapDetail from "@/components/MapDetail.vue";
+import { useAuth } from "@/composables/useAuth";
 
 const props = defineProps({
   site: { type: Object, required: true }
 });
 
-const showFull = ref(false)
+const showFull = ref(false);
+const isFavorite = ref(props.site.favorito || false);
+
+const { isAuthenticated, requireAuth } = useAuth();
+const router = useRouter();
+
+function toggleFavorite() {
+  if (!requireAuth()) return; // redirige si no está logueado
+
+  isFavorite.value = !isFavorite.value;
+
+  // TODO: llamar a la API para persistir el cambio
+  // await toggleFavoriteAPI(props.site.id, isFavorite.value);
+}
 </script>
 
 <style scoped>
@@ -340,8 +358,8 @@ const showFull = ref(false)
 
 .favorite-btn {
   padding: 0.65rem 1.4rem;
-  background: #fda4af;       
-  color: #7f1d1d;            
+  background: #fda4af;
+  color: #7f1d1d;
   border: none;
   border-radius: 9999px;
   cursor: pointer;
@@ -354,8 +372,13 @@ const showFull = ref(false)
 }
 
 .favorite-btn:hover {
-  background: #fb7185;       
+  background: #fb7185;
   transform: translateY(-2px);
+}
+
+.favorite-btn.favorited {
+  background: #f87171;
+  color: white;
 }
 
 /* Responsive */
