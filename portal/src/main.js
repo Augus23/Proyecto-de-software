@@ -3,5 +3,9 @@ import App from "./App.vue";
 import router from "./router";
 
 // import "./assets/main.css";
+import auth from "./services/authService";
 
-createApp(App).use(router).mount("#app");
+// Inicializar sesión antes de montar la app
+auth.init().finally(() => {
+  createApp(App).use(router).mount("#app");
+});

@@ -1,4 +1,4 @@
-from flask import render_template
+from flask import render_template, jsonify
 from dataclasses import dataclass
 
 
@@ -30,3 +30,18 @@ def internal_error(e):
         500, "Error interno", "Ha ocurrido un error inesperado en el servidor."
     )
     return render_template("error.html", error=error), 500
+
+
+def not_found_error(e):
+    """Maneja errores 404."""
+    return jsonify({"error": "Recurso no encontrado"}), 404
+
+
+def unauthorized_error(e):
+    """Maneja errores 401."""
+    return jsonify({"error": "No autorizado"}), 401
+
+
+def internal_server_error(e):
+    """Maneja errores 500."""
+    return jsonify({"error": "Error interno del servidor"}), 500

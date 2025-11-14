@@ -2,6 +2,7 @@ from minio import Minio
 from flask import current_app
 from datetime import timedelta
 
+
 class Storage:
     def __init__(self, app=None):
         self.client = None
@@ -23,13 +24,16 @@ class Storage:
         app.jinja_env.globals["minio_url"] = self._generate_url
 
         return app
-    
+
     def _generate_url(self, path: str) -> str:
         """
         Devuelve la URL pública o presignada de un objeto almacenado en MinIO.
         """
         bucket = current_app.config["MINIO_BUCKET"]
 
-        return self._client.presigned_get_object(bucket, path, expires=timedelta(hours=1))
-    
+        return self._client.presigned_get_object(
+            bucket, path, expires=timedelta(hours=1)
+        )
+
+
 storage = Storage()
