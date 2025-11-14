@@ -1,6 +1,6 @@
 <template>
   <div class="review-form">
-    <h3 class="title">{{ hasExisting ? 'Editar reseña' : 'Nueva reseña' }}</h3>
+    <h3 class="title">{{ hasExisting ? 'Reseña existente' : 'Nueva reseña' }}</h3>
     <form @submit.prevent="handleSubmit">
       <label class="field">
         <span>Puntuación</span>
@@ -16,7 +16,7 @@
       <p v-if="pendingInfo" class="info">{{ pendingInfo }}</p>
       <div class="actions">
         <button type="submit" :disabled="submitting">
-          {{ submitting ? 'Guardando…' : (hasExisting ? 'Guardar cambios' : 'Publicar') }}
+          {{ submitting ? 'Guardando…' : (hasExisting ? 'Publicar (editar no soportado)' : 'Publicar') }}
         </button>
         <button
           v-if="hasExisting"
@@ -27,12 +27,13 @@
         >Eliminar</button>
       </div>
     </form>
+    <p v-if="hasExisting" class="notice">La edición no está disponible con la especificación actual.</p>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { createReview, updateMyReview, deleteMyReview, validateReviewFields } from '@/services/reviewsService.js';
+import { createReview, deleteReview, validateReviewFields } from '@/services/reviewsService.js';
 
 // Props: el padre provee siteId y la reseña existente (si la obtuvo del API) y usuario.
 const props = defineProps({
@@ -48,7 +49,7 @@ const submitting = ref(false);
 const error = ref('');
 const pendingInfo = ref('');
 
-const hasExisting = computed(() => !!props.existingReview && (props.existingReview.id || props.existingReview._id || props.existingReview.text || props.existingReview.texto));
+const hasExisting = computed(() => !!props.existingReview && (props.existingReview.id));
 
 watch(() => props.existingReview, (nv) => {
   score.value = nv?.score ?? nv?.puntuacion ?? 5;
@@ -69,15 +70,17 @@ async function handleSubmit() {
   try {
     let resp;
     if (hasExisting.value) {
-      resp = await updateMyReview(props.siteId, { score: score.value, text: text.value });
-    } else {
-      resp = await createReview(props.siteId, { score: score.value, text: text.value });
+      // Edición no soportada: abortar y avisar
+      handleError('La edición de reseñas no está en la especificación actual.');
+      submitting.value = false;
+      return;
     }
+    resp = await createReview(props.siteId, { score: score.value, text: text.value });
     const st = (resp?.status || resp?.estado || '').toLowerCase();
     if (st && st !== 'approved' && st !== 'aprobada') {
       pendingInfo.value = 'Tu reseña está pendiente de aprobación.';
     }
-    emit('saved');
+    emit('saved', resp);
     // Mensaje claro al usuario (alert simple para mantener scope del issue)
     alert('Reseña guardada correctamente');
   } catch (e) {
@@ -93,8 +96,8 @@ async function confirmDelete() {
   submitting.value = true;
   error.value = '';
   try {
-    await deleteMyReview(props.siteId);
-    emit('deleted');
+    await deleteReview(props.siteId, props.existingReview.id);
+    emit('deleted', props.existingReview.id);
     alert('Reseña eliminada');
   } catch (e) {
     handleError(e?.message || 'Error eliminando la reseña');
@@ -115,4 +118,5 @@ button.secondary { background:#6b7280; }
 button.danger { background:#b91c1c; }
 .error { color:#b91c1c; font-size:.85rem; margin:.25rem 0; }
 .info { color:#1d4ed8; font-size:.8rem; margin:.25rem 0; }
+.notice { font-size:.7rem; color:#64748b; margin-top:.5rem; }
 </style>
