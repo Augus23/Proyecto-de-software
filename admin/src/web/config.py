@@ -1,9 +1,17 @@
 from os import environ
 from datetime import timedelta
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# Variables de OAuth (fuera de la clase para importar directo)
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+PORTAL_URL = os.getenv("PORTAL_URL", "http://localhost:5173")
 
 
 class Config:
-
     TESTING = False
     SECRET_KEY = "your_secret_key_here"
     SESSION_TYPE = "filesystem"
@@ -14,6 +22,18 @@ class Config:
         "pool_pre_ping": True,
     }
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+
+    # También las dejamos acá para acceder desde app.config
+    GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID
+    GOOGLE_CLIENT_SECRET = GOOGLE_CLIENT_SECRET
+    PORTAL_URL = PORTAL_URL
+
+    # Sesión
+    SESSION_TYPE = os.getenv("SESSION_TYPE", "filesystem")
+    SESSION_PERMANENT = os.getenv("SESSION_PERMANENT", "True") == "True"
+    PERMANENT_SESSION_LIFETIME = int(
+        os.getenv("PERMANENT_SESSION_LIFETIME", "86400")
+    )
 
 
 class ProductionConfig(Config):
@@ -48,5 +68,4 @@ config = {
     "testing": TestingConfig,
 }
 
-# Tamaño de página para paginación. Debería ser 25. Lo bajamos para la muestra.
 PER_PAGE = 2

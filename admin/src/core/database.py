@@ -1,5 +1,6 @@
 from flask_sqlalchemy_lite import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy import text
 
 db = SQLAlchemy()
 
@@ -25,7 +26,8 @@ def init_app(app):
 
 def reset_db():
     """
-    Reinicia completamente la base de datos eliminando y recreando todas las tablas.
+    Reinicia completamente la base de datos eliminando
+    y recreando todas las tablas.
 
     Descripción:
         Esta función importa los modelos necesarios para asegurar su registro
@@ -44,7 +46,28 @@ def reset_db():
     from src.core.board.sitio_tag import SitioTag  # noqa: F401
 
     print("Resetting database...")
-    Base.metadata.drop_all(bind=db.engine)
+
+    # DROP CASCADE manual para PostgreSQL
+    with db.engine.connect() as conn:
+        # Obtener todas las tablas del schema public
+        result = conn.execute(
+            text(
+                """
+            SELECT tablename FROM pg_tables
+            WHERE schemaname = 'public'
+        """
+            )
+        )
+        tables = [row[0] for row in result]
+
+        # Eliminar cada tabla con CASCADE
+        for table in tables:
+            print(f"Dropping table: {table}")
+            conn.execute(text(f'DROP TABLE IF EXISTS "{table}" CASCADE'))
+
+        conn.commit()
+
+    # Recrear todas las tablas
     Base.metadata.create_all(bind=db.engine)
     print("Database reset complete.")
 

@@ -1,86 +1,44 @@
-from flask import Flask, render_template
+from flask import Flask
 from flask_session import Session
 from src.core import database
 from src.web.handlers import error
 from src.web.config import config
-from src.core import seeds
-from src.web.controllers.sitio_controller import bp as sitio_bp
-from src.web.controllers.login import bp as login_bp
-from src.web.controllers.perfil import bp as perfil_bp
-from src.web.controllers.usuarios import bp as usuarios_bp
-from src.web.controllers.tags import bp as tags_bp
-from src.web.controllers.flags import bp as flags_bp
-from src.web.controllers.middlewares import register_middlewares
-from src.web.handlers.auth import is_authenticated
-from src.core.auth import has_permission_code
-from src.web.controllers.api.sitios.listar import sites_api
-from src.web.controllers.api.favoritos.listar import favorites
 from flask_cors import CORS
-from src.web.controllers.review_controller import bp as reviews_bp
-
-session_manager = Session()
 
 
 def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
-    app.config["SESSION_COOKIE_SAMESITE"] = "Strict"
-    app.config["SESSION_COOKIE_SECURE"] = False
-
-    # Initialize session
-    session_manager.init_app(app)
-    # Initialize database
     database.init_app(app)
+    Session(app)
 
-    # Flags for maintenance mode
-    register_middlewares(app)
+    # CORS
+    CORS(app, origins=app.config.get("CORS_ORIGINS", ["*"]))
 
-    CORS(
-        app,
-        resources={r"/api/*": {"origins": "http://localhost:5173"}},
-        supports_credentials=True,
-    )
+    # Blueprints
+    from src.web.controllers.api.auth import init_app as init_auth
 
-    @app.route("/")
-    def home():
-        return render_template("home.html")
+    init_auth(app)
 
-    # importar blueprints
-    app.register_blueprint(sitio_bp)
-    app.register_blueprint(login_bp)
-    app.register_blueprint(perfil_bp)
-    app.register_blueprint(usuarios_bp)
-    app.register_blueprint(tags_bp)
-    app.register_blueprint(flags_bp)
-    app.register_blueprint(sites_api)
-    app.register_blueprint(favorites)
-    app.register_blueprint(reviews_bp)
+    # Inicializar OAuth
+    from src.web.controllers.api.auth.google import init_oauth
 
-    @app.route("/moderacion_resenas")
-    def moderacion_resenas():
-        return render_template("moderacion_resenas.html")
-
-    @app.route("/validacion_propuestas")
-    def validacion_propuestas():
-        return render_template("validacion_propuestas.html")
+    init_oauth(app)
 
     # Register error handlers
-    app.register_error_handler(404, error.not_found)
-    app.register_error_handler(401, error.unauthorized)
-    app.register_error_handler(500, error.internal_error)
+    app.register_error_handler(404, error.not_found)  # ← sin "_error"
+    app.register_error_handler(401, error.unauthorized)  # ← sin "_error"
+    app.register_error_handler(500, error.internal_error)  # ← sin "_error"
 
-    # Register commands
-    @app.cli.command("reset-db")
+    @app.cli.command()
     def reset_db():
         database.reset_db()
 
-    @app.cli.command("seed-db")
+    @app.cli.command()
     def seed_db():
-        seeds.run()
+        from src.core import seeds
 
-    # Add to jinja
-    app.jinja_env.globals.update(is_authenticated=is_authenticated)
-    app.jinja_env.globals.update(has_permission=has_permission_code)
+        seeds.run()
 
     return app
