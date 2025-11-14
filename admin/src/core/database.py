@@ -44,6 +44,7 @@ def reset_db():
     from src.core.board.sitios import Sitio  # noqa: F401
     from src.core.board.tag import Tag  # noqa: F401
     from src.core.board.sitio_tag import SitioTag  # noqa: F401
+    from src.core.board.imagen import ImageSite  # noqa: F401
 
     print("Resetting database...")
 
