@@ -1,5 +1,5 @@
 <template>
-  <div class="site-card" @click="goToDetail" role="button" tabindex="0">
+  <div class="site-card" role="button" tabindex="0">
     <img
       :src="cover"
       alt="imagen del sitio"
@@ -23,6 +23,10 @@
       </div>
 
       <p v-if="ratingValue !== null" class="site-rating">⭐ {{ ratingValue }}</p>
+
+      <button @click="goToDetail" class="btn-detail">
+        Ver Detalle →
+      </button>
     </div>
   </div>
 </template>
@@ -39,7 +43,7 @@ const router = useRouter();
 
 function goToDetail() {
   const id = props.site.id ?? props.site._id;
-  if (id) router.push({ name: "Detalle", params: { id } }).catch(()=>{});
+  if (id) router.push({ name: "SitesDetail", params: { id } }).catch(()=>{});
 }
 
 // cover image fallback: cover | image | imagen | placeholder
@@ -140,5 +144,26 @@ const ratingValue = computed(() => {
   margin-top: 6px;
   font-size: 0.9rem;
   font-weight:600;
+}
+.btn-detail {
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, #0EA5E9 0%, #06B6D4 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(14, 165, 233, 0.3);
+  transition: all 0.3s ease;
+}
+.btn-detail:hover {
+  background: linear-gradient(135deg, #0284C7 0%, #0891B2 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(14, 165, 233, 0.4);
+}
+.btn-detail:active {
+  transform: translateY(0);
 }
 </style>
