@@ -35,13 +35,20 @@
       <h2>Tags</h2>
 
       <div v-if="site.tags?.length" class="tags-list">
-        <span v-for="tag in site.tags" :key="tag.id" class="tag">
-          {{ tag.nombre }}
-        </span>
+        <!-- Convertimos cada tag en un router-link clickeable -->
+        <router-link
+          v-for="tag in site.tags"
+          :key="tag.id || tag.slug || tag"
+          :to="{ name: 'SitesList', query: { tags: tag.id || tag.slug || tag } }"
+          class="tag"
+        >
+          {{ tag.nombre || tag.name || tag }}
+        </router-link>
       </div>
 
       <p v-else class="no-tags">Este sitio no tiene tags asociados.</p>
     </section>
+
 
     <!-- MAPA REAL -->
     <section class="map-section">
@@ -262,13 +269,22 @@ const showFull = ref(false)
 }
 
 .tag {
+  display: inline-block;
   padding: 0.5rem 0.75rem;
   background: #dbeafe;
   color: #1e40af;
   border-radius: 1rem;
   font-size: 0.9rem;
   font-weight: 500;
+  text-decoration: none; /* quita subrayado de link */
+  cursor: pointer;
+  transition: background 0.2s;
 }
+
+.tag:hover {
+  background: #bfdbfe; /* opcional, efecto hover igual que otros botones */
+}
+
 
 /* Map */
 .map-section h2 {
