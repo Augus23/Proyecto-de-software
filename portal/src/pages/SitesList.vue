@@ -367,6 +367,17 @@ onMounted(() => {
 .pagination { display:flex; justify-content:center; gap:1rem; margin:1rem 0; align-items:center; }
 .btn-clear { background:transparent; border:1px solid #e5e7eb; padding:0.3rem 0.6rem; border-radius:6px; }
 .sr { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
-.map-wrapper { margin-top: 0.75rem; }
+.map-wrapper {
+  margin-top:0.75rem;
+  display:flex;
+  justify-content:center;
+}
+.map-search {
+  width:100%;
+  max-width:860px; /* ajusta según tu preferencia */
+}
+@media (max-width:600px){
+  .map-search { max-width:100%; }
+}
 .map-hint { color:#6b7280; font-size:0.95rem; margin-top:0.25rem; }
 </style>

@@ -182,29 +182,24 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .map-search {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  display:flex;
+  flex-direction:column;
+  gap:0.5rem;
+  /* quitar efecto de estirarse si padre es flex */
 }
 .map-actions {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.radius-control {
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
-}
-.radius-value {
-  min-width: 4.5rem;
-  text-align: right;
+  display:flex;
+  gap:0.5rem;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
 }
 #map {
-  width: 100%;
-  height: 320px;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  width:100%;
+  height:320px;
+  border-radius:8px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.08);
 }
+.radius-control { display:inline-flex; gap:0.4rem; align-items:center; }
+.radius-value { min-width:4.5rem; text-align:right; }
 </style>
