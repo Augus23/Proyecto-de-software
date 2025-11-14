@@ -1,9 +1,10 @@
-from flask import redirect, session as flask_session, request
+from flask import Blueprint, redirect, session as flask_session, make_response
 from authlib.integrations.flask_client import OAuth
 from src.web.config import GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PORTAL_URL
-from . import bp
 
 oauth = OAuth()
+
+bp = Blueprint("api_auth_google", __name__, url_prefix="/api/auth")
 
 
 def init_oauth(app):
@@ -22,10 +23,9 @@ def init_oauth(app):
 
 @bp.get("/google")
 def google_login():
-    """Inicia el flujo de autenticación con Google OAuth."""
-    redirect_uri = request.host_url.rstrip("/") + "/api/auth/google/callback"
-    redirect_to = request.args.get("redirect", "/")
-    flask_session["redirect_after_login"] = redirect_to
+    """Inicia el flujo de autenticación con Google."""
+    # Usar el puerto del backend (5000) porque Google Cloud lo tiene asi
+    redirect_uri = "http://localhost:5000/api/auth/google/callback"
     return oauth.google.authorize_redirect(redirect_uri)
 
 
@@ -35,6 +35,7 @@ def google_callback():
     from src.core.database import db
     from src.core.auth.user import User
     from datetime import datetime, timezone
+    from flask import current_app
 
     try:
         token = oauth.google.authorize_access_token()
@@ -68,11 +69,19 @@ def google_callback():
         db.session.commit()
 
         # Guardar en sesión
+        flask_session.permanent = True
         flask_session["public_user_id"] = user.id
+        flask_session.modified = True
 
+        # Crear respuesta y forzar guardado de sesión
         redirect_to = flask_session.pop("redirect_after_login", "/")
-        return redirect(f"{PORTAL_URL}{redirect_to}")
+        response = make_response(redirect(f"{PORTAL_URL}{redirect_to}"))
+        current_app.session_interface.save_session(
+            current_app, flask_session, response
+        )
+
+        return response
 
     except Exception as e:
-        print(f"Error en Google callback: {e}")
+        print(f"Error en Google OAuth: {e}")
         return redirect(f"{PORTAL_URL}/?error=auth_failed")
