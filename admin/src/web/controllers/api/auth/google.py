@@ -24,7 +24,12 @@ def init_oauth(app):
 @bp.get("/google")
 def google_login():
     """Inicia el flujo de autenticación con Google."""
-    # Usar el puerto del backend (5000) porque Google Cloud lo tiene asi
+    from flask import request
+
+    # Guardar la URL de redirect en la sesión
+    redirect_after = request.args.get("redirect", "/")
+    flask_session["redirect_after_login"] = redirect_after
+
     redirect_uri = "http://localhost:5000/api/auth/google/callback"
     return oauth.google.authorize_redirect(redirect_uri)
 
