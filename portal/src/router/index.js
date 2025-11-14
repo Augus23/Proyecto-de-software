@@ -21,6 +21,11 @@ const routes = [
     component: () => import("@/pages/Favorites.vue"),
     meta: { requiresAuth: true },
   },
+  {
+    path: "/perfil",
+    name: "perfil",
+    component: () => import("../pages/Profile.vue"),
+  },
 ];
 
 const router = createRouter({

@@ -28,6 +28,19 @@
               <strong>{{ user.name }}</strong>
               <small>{{ user.email }}</small>
             </div>
+            
+            <div class="menu-options">
+              <RouterLink to="/perfil" @click="showMenu = false" class="menu-item">
+                👤 Perfil
+              </RouterLink>
+              <RouterLink to="/mis-resenas" @click="showMenu = false" class="menu-item">
+                ⭐ Mis reseñas
+              </RouterLink>
+              <RouterLink to="/favoritos" @click="showMenu = false" class="menu-item">
+                ❤️ Sitios favoritos
+              </RouterLink>
+            </div>
+            
             <button @click="handleLogout" class="btn-logout">
               Cerrar sesión
             </button>
@@ -168,6 +181,24 @@ onMounted(() => {
 .user-info small {
   color: #666;
   font-size: 0.85rem;
+}
+
+.menu-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.menu-item {
+  color: #1976d2;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.menu-item:hover {
+  color: #155a8a;
 }
 
 .btn-login {
