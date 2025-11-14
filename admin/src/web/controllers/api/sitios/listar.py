@@ -44,19 +44,27 @@ def _sitio_to_dict(sitio):
 
 
 def _parse_order_by(value):
-    """Normaliza el parámetro 'order_by'."""
-    normalized = (value or "latest").lower().strip()
-    valid_values = {"latest", "oldest", "popular", "rating-5-1", "rating-1-5"}
-
-    if normalized in valid_values:
-        return normalized
-
-    # Aceptar alias
-    alias_map = {
-        "rating_5_1": "rating-5-1",
-        "rating_1_5": "rating-1-5",
+    v = (value or "latest").lower().strip()
+    valid = {
+        "latest",
+        "oldest",
+        "popular",
+        "popular_desc",
+        "rating-5-1",
+        "rating-1-5",
+        "nombre_asc",
+        "nombre_desc",
     }
-    return alias_map.get(normalized, "latest")
+    if v in valid:
+        return v
+    # alias opcionales
+    if v == "name_asc":
+        return "nombre_asc"
+    if v == "name_desc":
+        return "nombre_desc"
+    if v == "popular_asc":
+        return "popular"  # menos visitados
+    return "latest"
 
 
 def _build_filters(args):

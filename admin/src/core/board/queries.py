@@ -26,19 +26,6 @@ def _ilike(col, text: str):
     return col.ilike(f"%{text}%")
 
 
-def _lower(col):
-    # case-insensitive estable (y funciona en SQLite/Postgres)
-    return func.lower(col)
-
-
-def _unaccent_if_available(col):
-    # si existe unaccent (Postgres), úsalo; sino, bajar a lower
-    try:
-        return func.unaccent(col)
-    except Exception:
-        return col
-
-
 def _apply_text_filter(query, texto: Optional[str]):
     if not texto:
         return query
