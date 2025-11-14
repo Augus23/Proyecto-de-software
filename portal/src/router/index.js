@@ -1,11 +1,39 @@
 import { createRouter, createWebHistory } from "vue-router";
 import HomePage from "@/pages/HomePage.vue";
 import SitesList from "@/pages/SitesList.vue";
+import auth from "@/services/authService";
 
 const routes = [
   { path: "/", name: "Home", component: HomePage },
   { path: "/sitios", name: "SitesList", component: SitesList },
   { path: "/listado", redirect: { name: "SitesList" } }, // redirect compatible con enlaces existentes
+
+  // Rutas protegidas (requieren autenticación)
+  {
+    path: "/mis-resenas",
+    name: "MyReviews",
+    component: () => import("@/pages/MyReviews.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/favoritos",
+    name: "Favorites",
+    component: () => import("@/pages/Favorites.vue"),
+    meta: { requiresAuth: true },
+  },
 ];
 
-export default createRouter({ history: createWebHistory(), routes });
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+});
+
+// Guard para rutas protegidas
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !auth.user.value) {
+    auth.loginWithGoogle(to.fullPath);
+    return false;
+  }
+});
+
+export default router;
