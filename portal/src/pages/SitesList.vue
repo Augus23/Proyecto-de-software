@@ -13,18 +13,16 @@
         <button class="btn-clear" @click="resetFilters">Limpiar</button>
 
         <div class="sort-control" title="Ordenar resultados">
-          <label for="sort-criterion" class="sr">Ordenar por</label>
-          <select id="sort-criterion" v-model="sortCriterion" @change="onSortChange">
-            <option value="name">Nombre</option>
-            <option value="score">Puntaje</option>
-            <option value="visits">Visitas</option>
-            <option value="date">Fecha de registro</option>
-          </select>
-
-          <label for="sort-direction" class="sr">Dirección</label>
-          <select id="sort-direction" v-model="sortDirection" @change="onSortChange">
-            <option value="desc">Descendente</option>
-            <option value="asc">Ascendente</option>
+          <label for="order-by" class="sr">Ordenar</label>
+          <select id="order-by" v-model="orderBy" @change="onSortChange">
+            <option value="latest">Más recientes</option>
+            <option value="oldest">Más antiguos</option>
+            <option value="nombre_asc">Nombre A→Z</option>
+            <option value="nombre_desc">Nombre Z→A</option>
+            <option value="rating-5-1">Mejor puntaje</option>
+            <option value="rating-1-5">Peor puntaje</option>
+            <option value="popular_desc">Más visitados</option>
+            <option value="popular">Menos visitados</option>
           </select>
         </div>
       </div>
@@ -131,8 +129,11 @@ const perPage = ref(parseInt(route.query.per_page || "12", 10) || 12);
 const showFilters = ref(false);
 
 // sorting: separate criterion + direction
-const sortCriterion = ref("date");
-const sortDirection = ref("desc");
+const orderBy = ref(
+  route.query.order_by ||
+  route.query.orderBy ||
+  "latest"
+);
 
 // tags state
 const availableTags = ref([]);
@@ -145,29 +146,6 @@ const mapLat = ref(route.query.lat ? Number(route.query.lat) : null);
 const mapLong = ref(route.query.long ? Number(route.query.long) : null);
 const mapRadius = ref(route.query.radius ? Number(route.query.radius) : 1000);
 
-// initialize sorting from incoming order_by param
-function parseOrderParam(ob) {
-  if (!ob) return { c: "date", d: "desc" };
-  const s = String(ob).toLowerCase();
-  if (s.startsWith("name")) {
-    return { c: "name", d: s.endsWith("_asc") ? "asc" : "desc" };
-  }
-  if (s.startsWith("best") || s.startsWith("score") || s.startsWith("puntaje")) {
-    return { c: "score", d: s.endsWith("_asc") ? "asc" : "desc" };
-  }
-  if (s.startsWith("popular") || s.startsWith("visits")) {
-    return { c: "visits", d: s.endsWith("_asc") ? "asc" : "desc" };
-  }
-  if (s.startsWith("latest") || s.startsWith("date")) {
-    return { c: "date", d: s.endsWith("_asc") ? "asc" : "desc" };
-  }
-  return { c: "date", d: "desc" };
-}
-
-const parsed = parseOrderParam(route.query.order_by || route.query.orderBy || route.query.orden || "");
-sortCriterion.value = parsed.c;
-sortDirection.value = parsed.d;
-
 // helpers to normalize tag identity/value
 function tagValue(t) {
   return (t && t.id !== undefined && t.id !== null) ? String(t.id) : (t && (t.slug || t.nombre || t.name) || String(t));
@@ -178,18 +156,11 @@ const totalPages = computed(() => Math.max(1, Math.ceil((meta.value.total || 0) 
 const metaText = computed(() => `${meta.value.total || 0} resultados — página ${meta.value.page || 1}`);
 
 const orderedByLabel = computed(() => {
-  const dirLabel = sortDirection.value === "asc" ? "ascendente" : "descendente";
-  if (sortCriterion.value === "name") return `Nombre (${dirLabel})`;
-  if (sortCriterion.value === "score") return `Puntaje (${dirLabel})`;
-  if (sortCriterion.value === "visits") return `Visitas (${dirLabel})`;
+  const dirLabel = orderBy.value.endsWith("_asc") ? "ascendente" : "descendente";
+  if (orderBy.value.startsWith("nombre")) return `Nombre (${dirLabel})`;
+  if (orderBy.value.startsWith("rating")) return `Puntaje (${dirLabel})`;
+  if (orderBy.value.startsWith("popular")) return `Visitas (${dirLabel})`;
   return `Fecha de registro (${dirLabel})`;
-});
-
-const orderByStr = computed(() => {
-  if (sortCriterion.value === "name") return sortDirection.value === "asc" ? "name_asc" : "name_desc";
-  if (sortCriterion.value === "score") return sortDirection.value === "asc" ? "best_asc" : "best";
-  if (sortCriterion.value === "visits") return sortDirection.value === "asc" ? "popular_asc" : "popular";
-  return sortDirection.value === "asc" ? "latest_asc" : "latest";
 });
 
 function collectTagsFromItems(itemsArr) {
@@ -219,7 +190,7 @@ async function load() {
     const resp = await fetchSites({
       page: page.value,
       perPage: perPage.value,
-      orderBy: orderByStr.value,
+      orderBy: orderBy.value,
       name: q.value || undefined,
       city: city.value || undefined,
       province: province.value || undefined,
@@ -245,20 +216,17 @@ function pushQuery() {
   const qp = {
     page: page.value,
     per_page: perPage.value,
-    order_by: orderByStr.value
+    order_by: orderBy.value
   };
   if (q.value) qp.name = q.value;
   if (city.value) qp.city = city.value;
-  if (province.value) qp.province = province.value;
+  if (province.value) qp.provincia = province.value;
   if (selectedTags.value.length) qp.tags = selectedTags.value.join(",");
   if (favorites.value) qp.favorites = "1";
   if (mapLat.value && mapLong.value) {
     qp.lat = String(mapLat.value);
     qp.long = String(mapLong.value);
     qp.radius = String(mapRadius.value || 1000);
-  } else {
-    // remove any map params if not set
-    // (router.replace merges, so explicitly don't add)
   }
   router.replace({ name: route.name || "SitesList", query: qp }).catch(()=>{});
 }
@@ -279,8 +247,7 @@ function resetFilters() {
   province.value = "";
   selectedTags.value = [];
   favorites.value = false;
-  sortCriterion.value = "date";
-  sortDirection.value = "desc";
+  orderBy.value = "latest";
   mapLat.value = null;
   mapLong.value = null;
   mapRadius.value = 1000;
@@ -311,6 +278,7 @@ function onMapUpdate(payload) {
 
 // react to back/forward changes
 watch(() => route.query, (nv) => {
+  orderBy.value = nv.order_by || nv.orderBy || "latest";
   q.value = nv.name || nv.q || "";
   city.value = nv.city || "";
   province.value = nv.province || "";
@@ -318,10 +286,6 @@ watch(() => route.query, (nv) => {
   favorites.value = nv.favorites === "1" || nv.favorites === "true";
   page.value = parseInt(nv.page || "1", 10) || 1;
   perPage.value = parseInt(nv.per_page || "12", 10) || 12;
-
-  const p = parseOrderParam(nv.order_by || nv.orderBy || nv.orden || "");
-  sortCriterion.value = p.c;
-  sortDirection.value = p.d;
 
   mapLat.value = nv.lat ? Number(nv.lat) : null;
   mapLong.value = nv.long ? Number(nv.long) : null;

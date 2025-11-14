@@ -57,15 +57,11 @@ def listar_sitios():
         "fecha_hasta": request.args.get("fecha_hasta", "").strip(),
         "visible": request.args.get("visible", "").strip(),
         "texto": request.args.get("texto", "").strip(),
-        "orden_campo": request.args.get(
-            "orden_campo", "fecha_registro"
-        ),  # default
-        "orden_direccion": request.args.get(
-            "orden_direccion", "asc"
-        ),  # default
+        "orden_campo": request.args.get("orden_campo", "fecha_registro"),
+        "orden_direccion": request.args.get("orden_direccion", "asc"),
         "tags": request.args.getlist("tags"),
     }
-
+    print("DEBUG controller filtros.tags =", filtros["tags"])
     sitios = board.get_sitios_filtrados(
         filtros=filtros, limit=PER_PAGE, offset=offset
     )
