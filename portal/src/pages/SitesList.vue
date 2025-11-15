@@ -38,9 +38,7 @@
         <label>Provincia
           <select v-model="province">
             <option value="">(Todas)</option>
-            <option value="Buenos Aires">Buenos Aires</option>
-            <option value="Santa Fe">Santa Fe</option>
-            <option value="Río Negro">Río Negro</option>
+            <option v-for="p in provincesList" :key="p" :value="p">{{ p }}</option>
           </select>
         </label>
 
@@ -69,7 +67,8 @@
           :initialLat="mapLat"
           :initialLong="mapLong"
           :initialRadius="mapRadius"
-          :sites="items"     
+          :sites="items"
+          :resetKey="mapResetKey"
           @update-location="onMapUpdate"
         />
         <div v-if="mapLat && mapLong" class="map-hint">
@@ -114,6 +113,13 @@ import { fetchSites } from "@/services/sitesService.js";
 const route = useRoute();
 const router = useRouter();
 
+const provincesList = [
+  "Buenos Aires","Catamarca","Chaco","Chubut","Córdoba","Corrientes",
+  "Entre Ríos","Formosa","Jujuy","La Pampa","La Rioja","Mendoza",
+  "Misiones","Neuquén","Río Negro","Salta","San Juan","San Luis",
+  "Santa Cruz","Santa Fe","Santiago del Estero","Tierra del Fuego","Tucumán"
+];
+
 const items = ref([]);
 const meta = ref({ page: 1, per_page: 12, total: 0 });
 const loading = ref(false);
@@ -121,7 +127,7 @@ const loading = ref(false);
 // local states mapped to query params
 const q = ref(route.query.name || route.query.q || "");
 const city = ref(route.query.city || "");
-const province = ref(route.query.province || "");
+const province = ref(route.query.provincia || route.query.province || ""); // unificar
 const favorites = ref(route.query.favorites === "1" || route.query.favorites === "true");
 const page = ref(parseInt(route.query.page || "1", 10) || 1);
 const perPage = ref(parseInt(route.query.per_page || "12", 10) || 12);
@@ -145,6 +151,8 @@ const selectedTags = ref(
 const mapLat = ref(route.query.lat ? Number(route.query.lat) : null);
 const mapLong = ref(route.query.long ? Number(route.query.long) : null);
 const mapRadius = ref(route.query.radius ? Number(route.query.radius) : 1000);
+
+const mapResetKey = ref(0);
 
 // helpers to normalize tag identity/value
 function tagValue(t) {
@@ -218,9 +226,9 @@ function pushQuery() {
     per_page: perPage.value,
     order_by: orderBy.value
   };
+  if (province.value) qp.provincia = province.value; // usar siempre 'provincia'
   if (q.value) qp.name = q.value;
   if (city.value) qp.city = city.value;
-  if (province.value) qp.provincia = province.value;
   if (selectedTags.value.length) qp.tags = selectedTags.value.join(",");
   if (favorites.value) qp.favorites = "1";
   if (mapLat.value && mapLong.value) {
@@ -252,6 +260,7 @@ function resetFilters() {
   mapLong.value = null;
   mapRadius.value = 1000;
   page.value = 1;
+  mapResetKey.value++; // NUEVO: fuerza reset del mapa
   pushQuery();
   load();
 }
@@ -278,10 +287,10 @@ function onMapUpdate(payload) {
 
 // react to back/forward changes
 watch(() => route.query, (nv) => {
+  province.value = nv.provincia || nv.province || "";
   orderBy.value = nv.order_by || nv.orderBy || "latest";
   q.value = nv.name || nv.q || "";
   city.value = nv.city || "";
-  province.value = nv.province || "";
   selectedTags.value = nv.tags ? String(nv.tags).split(",").map(s => s.trim()).filter(Boolean) : [];
   favorites.value = nv.favorites === "1" || nv.favorites === "true";
   page.value = parseInt(nv.page || "1", 10) || 1;

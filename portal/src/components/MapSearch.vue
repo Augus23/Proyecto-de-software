@@ -13,7 +13,6 @@
         />
         <span class="radius-value">{{ radius }} m</span>
       </label>
-      <button @click="clearSelection" type="button">Limpiar</button>
     </div>
     <div id="map" ref="mapEl" aria-label="Mapa de búsqueda"></div>
   </div>
@@ -29,6 +28,7 @@ const props = defineProps({
   initialLong: { type: Number, default: null },
   initialRadius: { type: Number, default: 1000 },
   sites: { type: Array, default: () => [] },
+  resetKey: { type: Number, default: 0 }, // NUEVO
 });
 
 const emit = defineEmits(["update-location"]);
@@ -38,17 +38,13 @@ let map = null;
 let marker = null;
 let circle = null;
 let sitesLayer = null; // capa para markers de sitios
-
-const radius = ref(props.initialRadius);
 const selLat = ref(props.initialLat);
 const selLong = ref(props.initialLong);
+const radius = ref(typeof props.initialRadius === "number" ? props.initialRadius : 1000);
 
 function applySelection() {
-  emit("update-location", {
-    lat: selLat.value,
-    long: selLong.value,
-    radius: radius.value,
-  });
+  emit("update-location", { lat: selLat.value, long: selLong.value, radius: radius.value });
+  refreshSitesLayer();
 }
 
 function placeMarker(latlng) {
@@ -103,28 +99,35 @@ async function locateMe() {
   );
 }
 
-function refreshSitesLayer() {
-  if (!map) return;
-  if (sitesLayer) {
+function hasSelection() {
+  return typeof selLat.value === "number" && typeof selLong.value === "number";
+}
+
+function clearSitesLayer() {
+  if (sitesLayer && map) {
     sitesLayer.clearLayers();
     map.removeLayer(sitesLayer);
+    sitesLayer = null;
   }
+}
+
+function refreshSitesLayer() {
+  if (!map) return;
+  // No dibujar marcadores si no hay selección: estado inicial sin marcas
+  if (!hasSelection()) {
+    clearSitesLayer();
+    return;
+  }
+  clearSitesLayer();
+  if (!Array.isArray(props.sites) || props.sites.length === 0) return;
+
   sitesLayer = L.layerGroup();
   for (const s of props.sites) {
-    if (
-      s &&
-      typeof s.latitud === "number" &&
-      typeof s.longitud === "number"
-    ) {
+    if (typeof s?.latitud === "number" && typeof s?.longitud === "number") {
       const m = L.marker([s.latitud, s.longitud]);
-      const tagList = (s.tags || [])
-        .slice(0, 5)
-        .map((t) => t.nombre || t.slug)
-        .join(", ");
+      const tagList = (s.tags || []).slice(0, 5).map(t => t.nombre || t.slug).join(", ");
       m.bindPopup(
-        `<strong>${s.nombre || "Sitio"}</strong><br/>${s.ciudad || ""} ${
-          s.provincia || ""
-        }<br/><small>${tagList}</small>`
+        `<strong>${s.nombre || "Sitio"}</strong><br/>${s.ciudad || ""} ${s.provincia || ""}<br/><small>${tagList}</small>`
       );
       sitesLayer.addLayer(m);
     }
@@ -132,13 +135,28 @@ function refreshSitesLayer() {
   sitesLayer.addTo(map);
 }
 
+// Al cambiar la lista de sitios, actualizar capa solo si hay selección
+watch(
+  () => props.sites,
+  () => refreshSitesLayer(),
+  { deep: true }
+);
+
+// Cuando el padre reinicia (botón Limpiar de la lista), limpiar mapa y marcadores
+watch(
+  () => props.resetKey,
+  () => {
+    clearSelection();     // borra marcador/círculo y selLat/selLong
+    clearSitesLayer();    // borra marcadores de sitios
+    radius.value = props.initialRadius ?? 1000;
+    if (map) map.setView([-34.6, -58.4], 5);
+  }
+);
+
+// onMounted: no forzar marcadores; solo se verán si initialLat/initialLong existen
 onMounted(() => {
   map = L.map(mapEl.value, { center: [-34.6, -58.4], zoom: 5 });
-
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "&copy; OpenStreetMap contributors",
-  }).addTo(map);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 
   map.on("click", (e) => {
     placeMarker(e.latlng);
@@ -149,9 +167,9 @@ onMounted(() => {
     const p = { lat: props.initialLat, lng: props.initialLong };
     map.setView(p, 12);
     placeMarker(p);
+    // Hay selección inicial -> permitir marcadores
+    refreshSitesLayer();
   }
-
-  refreshSitesLayer();
 });
 
 watch(radius, (r) => {
@@ -163,12 +181,15 @@ watch(radius, (r) => {
   });
 });
 
+// opcional: si cambia initialRadius desde el padre, actualizar el círculo
 watch(
-  () => props.sites,
-  () => {
-    refreshSitesLayer();
-  },
-  { deep: true }
+  () => props.initialRadius,
+  (nv) => {
+    if (typeof nv === "number") {
+      radius.value = nv;
+      if (circle) circle.setRadius(nv);
+    }
+  }
 );
 
 onBeforeUnmount(() => {
