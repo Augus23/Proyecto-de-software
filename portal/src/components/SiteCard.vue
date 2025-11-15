@@ -43,7 +43,13 @@ const router = useRouter();
 
 function goToDetail() {
   const id = props.site.id ?? props.site._id;
-  if (id) router.push({ name: "SitesDetail", params: { id } }).catch(()=>{});
+  if (!id) return;
+
+  router.push({
+    name: "SitesDetail",
+    params: { id },
+    query: router.currentRoute.value.query
+  }).catch(() => {});
 }
 
 // cover image fallback: cover | image | imagen | placeholder

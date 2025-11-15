@@ -1,6 +1,7 @@
 <template>
   <div class="content">
-    <router-link to="/" class="back-link">
+    <!-- Botón Volver -->
+    <router-link :to="{ name: 'SitesList', query: $route.query }" class="back-link">
       <span class="arrow">←</span> Volver al listado
     </router-link>
 
@@ -30,6 +31,13 @@
       </button>
     </section>
 
+    <!-- MAPA REAL -->
+    <section class="map-section">
+      <h2>Ubicación</h2>
+      <MapDetail :sitio="site" />
+    </section>
+
+
     <!-- TAGS -->
     <section class="tags-section">
       <h2>Tags</h2>
@@ -44,12 +52,6 @@
         </router-link>
       </div>
       <p v-else class="no-tags">Este sitio no tiene tags asociados.</p>
-    </section>
-
-    <!-- MAPA REAL -->
-    <section class="map-section">
-      <h2>Ubicación</h2>
-      <MapDetail :sitio="site" />
     </section>
 
     <!-- Calificación -->
@@ -103,26 +105,13 @@ function toggleFavorite() {
 </script>
 
 <style scoped>
-.site-detail-page {
-  padding: 1rem;
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.loading, .error {
-  text-align: center;
-  padding: 2rem;
-  font-size: 1.1rem;
-}
-
-.error {
-  color: #dc2626;
-}
-
 .content {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  padding: 1rem;
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
 /* Botón Volver - Azul/Celeste cuadrado redondeado */
@@ -401,5 +390,6 @@ function toggleFavorite() {
     width: 100%;
     justify-content: center;
   }
+
 }
 </style>
