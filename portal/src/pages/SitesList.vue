@@ -5,16 +5,17 @@
 
       <div class="search-row">
         <input
-          v-model="q"
-          @keydown.enter="applySearch"
-          placeholder="Buscar por nombre o descripción"
-        />
-        <button @click="applySearch">Buscar</button>
-        <button class="btn-clear" @click="resetFilters">Limpiar</button>
+          class="input"
+           v-model="q"
+           @keydown.enter="applySearch"
+           placeholder="Buscar por nombre o descripción"
+         />
+        <button class="btn btn-primary" @click="applySearch">Buscar</button>
+        <button class="btn btn-ghost" @click="resetFilters">Limpiar</button>
 
         <div class="sort-control" title="Ordenar resultados">
           <label for="order-by" class="sr">Ordenar</label>
-          <select id="order-by" v-model="orderBy" @change="onSortChange">
+          <select id="order-by" class="select" v-model="orderBy" @change="onSortChange">
             <option value="latest">Más recientes</option>
             <option value="oldest">Más antiguos</option>
             <option value="nombre_asc">Nombre A→Z</option>
@@ -27,84 +28,93 @@
         </div>
       </div>
 
-      <button class="filters-toggle" @click="showFilters = !showFilters">
-        Filtros
-      </button>
-
-      <div v-if="showFilters" class="filters-accordion">
-        <label>Ciudad
-          <input v-model="city" placeholder="Ej: La Plata" />
-        </label>
-        <label>Provincia
-          <select v-model="province">
-            <option value="">(Todas)</option>
-            <option v-for="p in provincesList" :key="p" :value="p">{{ p }}</option>
-          </select>
-        </label>
-
-        <fieldset class="tags-filter" v-if="availableTags.length">
-          <legend>Tags:</legend>
-          <div class="tags-list">
-            <label v-for="t in availableTags" :key="tagKey(t)">
-              <input type="checkbox" :value="tagValue(t)" v-model="selectedTags" />
-              {{ t.nombre || t.name || t.slug || tagValue(t) }}
-            </label>
-          </div>
-        </fieldset>
-
-        <label v-else>Tags (no disponibles aún)</label>
-
-        <label>
-          <input type="checkbox" v-model="favorites" /> Favoritos
-        </label>
-
-        <button @click="applyFilters">Aplicar</button>
-      </div>
-
-      <!-- MAPA: componente que emite 'update-location' -->
-      <div class="map-wrapper">
-        <MapSearch
-          :initialLat="mapLat"
-          :initialLong="mapLong"
-          :initialRadius="mapRadius"
-          :sites="items"
-          :resetKey="mapResetKey"
-          @update-location="onMapUpdate"
-        />
-        <div v-if="mapLat && mapLong" class="map-hint">
-          Buscando alrededor de {{ mapLat.toFixed(5) }}, {{ mapLong.toFixed(5) }}
-          — radio {{ mapRadius }} m
-        </div>
+      <div class="toolbar">
+        <button class="btn btn-ghost filters-toggle" @click="showFilters = !showFilters">
+          {{ showFilters ? "Ocultar filtros" : "Ver filtros" }}
+        </button>
+        <button class="btn btn-ghost" @click="showMap = !showMap">
+          {{ showMap ? "Ocultar mapa" : "Ver mapa" }}
+        </button>
       </div>
     </header>
 
-    <main>
-      <div class="results-meta">
-        <div>{{ metaText }}</div>
-        <div class="ordered-by">Ordenado por:
-          <strong>{{ orderedByLabel }}</strong>
+    <div class="page-grid">
+      <aside class="sidebar" v-if="showFiltersPanel">
+        <div class="filters-card">
+          <label>Ciudad
+            <input class="input" v-model="city" placeholder="Ej: La Plata" />
+          </label>
+
+          <label>Provincia
+            <select class="select" v-model="province">
+              <option value="">(Todas)</option>
+              <option v-for="p in provincesList" :key="p" :value="p">{{ p }}</option>
+            </select>
+          </label>
+
+          <fieldset class="tags-filter" v-if="availableTags.length">
+            <legend>Tags</legend>
+            <div class="tags-list">
+              <label class="tag" v-for="t in availableTags" :key="tagKey(t)">
+                <input class="tag-input" type="checkbox" :value="tagValue(t)" v-model="selectedTags" />
+                <span class="tag-text">{{ t.nombre || t.name || t.slug || tagValue(t) }}</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="favorite-check">
+            <input type="checkbox" v-model="favorites" /> Favoritos
+          </label>
+
+          <div class="filters-actions">
+            <button class="btn btn-outline" @click="resetFilters" type="button">Limpiar</button>
+            <button class="btn btn-primary" @click="applyFilters" type="button">Aplicar</button>
+          </div>
         </div>
-      </div>
+      </aside>
 
-      <div class="grid">
-        <SiteCard v-for="s in items" :key="s.id" :site="s" />
-      </div>
+      <section class="content">
+        <div class="map-wrapper" v-show="showMap">
+          <MapSearch
+            :initialLat="mapLat"
+            :initialLong="mapLong"
+            :initialRadius="mapRadius"
+            :sites="items"
+            :resetKey="mapResetKey"
+            @update-location="onMapUpdate"
+          />
+          <div v-if="mapLat && mapLong" class="map-hint">
+            Buscando alrededor de {{ mapLat.toFixed(5) }}, {{ mapLong.toFixed(5) }} — radio {{ mapRadius }} m
+          </div>
+        </div>
 
-      <div class="pagination">
-        <button :disabled="page <= 1" @click="goToPage(page - 1)">
-          Anterior
-        </button>
-        <span>Página {{ page }} / {{ totalPages }}</span>
-        <button :disabled="page >= totalPages" @click="goToPage(page + 1)">
-          Siguiente
-        </button>
-      </div>
-    </main>
+        <div class="results-meta">
+          <div>{{ metaText }}</div>
+          <div class="ordered-by">Ordenado por:
+            <strong>{{ orderedByLabel }}</strong>
+          </div>
+        </div>
+
+        <div class="grid">
+          <SiteCard v-for="s in items" :key="s.id" :site="s" />
+        </div>
+
+        <div class="pagination">
+          <button class="btn" :disabled="page <= 1" @click="goToPage(page - 1)">
+            Anterior
+          </button>
+          <span>Página {{ page }} / {{ totalPages }}</span>
+          <button class="btn" :disabled="page >= totalPages" @click="goToPage(page + 1)">
+            Siguiente
+          </button>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import SiteCard from "@/components/SiteCard.vue";
 import MapSearch from "@/components/MapSearch.vue";
@@ -124,37 +134,52 @@ const items = ref([]);
 const meta = ref({ page: 1, per_page: 12, total: 0 });
 const loading = ref(false);
 
-// local states mapped to query params
+// estados locales
 const q = ref(route.query.name || route.query.q || "");
 const city = ref(route.query.city || "");
-const province = ref(route.query.provincia || route.query.province || ""); // unificar
+const province = ref(route.query.provincia || route.query.province || "");
 const favorites = ref(route.query.favorites === "1" || route.query.favorites === "true");
 const page = ref(parseInt(route.query.page || "1", 10) || 1);
 const perPage = ref(parseInt(route.query.per_page || "12", 10) || 12);
 
 const showFilters = ref(false);
+const showMap = ref(true);
 
-// sorting: separate criterion + direction
-const orderBy = ref(
-  route.query.order_by ||
-  route.query.orderBy ||
-  "latest"
-);
+// detectar desktop para mostrar filtros siempre
+const isDesktop = ref(false);
+let mq;
+onMounted(() => {
+  mq = window.matchMedia("(min-width: 1024px)");
+  const update = () => (isDesktop.value = mq.matches);
+  if (mq.addEventListener) mq.addEventListener("change", update);
+  else mq.addListener(update);
+  update();
+});
+onBeforeUnmount(() => {
+  if (!mq) return;
+  const update = () => (isDesktop.value = mq.matches);
+  if (mq.removeEventListener) mq.removeEventListener("change", update);
+  else mq.removeListener(update);
+});
 
-// tags state
+const showFiltersPanel = computed(() => isDesktop.value || showFilters.value);
+
+// sorting
+const orderBy = ref(route.query.order_by || route.query.orderBy || "latest");
+
+// tags
 const availableTags = ref([]);
 const selectedTags = ref(
   route.query.tags ? String(route.query.tags).split(",").map(s => s.trim()).filter(Boolean) : []
 );
 
-// map selection
+// mapa
 const mapLat = ref(route.query.lat ? Number(route.query.lat) : null);
 const mapLong = ref(route.query.long ? Number(route.query.long) : null);
 const mapRadius = ref(route.query.radius ? Number(route.query.radius) : 1000);
-
 const mapResetKey = ref(0);
 
-// helpers to normalize tag identity/value
+// utils tags
 function tagValue(t) {
   return (t && t.id !== undefined && t.id !== null) ? String(t.id) : (t && (t.slug || t.nombre || t.name) || String(t));
 }
@@ -226,7 +251,7 @@ function pushQuery() {
     per_page: perPage.value,
     order_by: orderBy.value
   };
-  if (province.value) qp.provincia = province.value; // usar siempre 'provincia'
+  if (province.value) qp.provincia = province.value;
   if (q.value) qp.name = q.value;
   if (city.value) qp.city = city.value;
   if (selectedTags.value.length) qp.tags = selectedTags.value.join(",");
@@ -239,53 +264,24 @@ function pushQuery() {
   router.replace({ name: route.name || "SitesList", query: qp }).catch(()=>{});
 }
 
-function applySearch() {
-  page.value = 1;
-  pushQuery();
-  load();
-}
-function applyFilters() {
-  page.value = 1;
-  pushQuery();
-  load();
-}
+function applySearch() { page.value = 1; pushQuery(); load(); }
+function applyFilters() { page.value = 1; pushQuery(); load(); }
 function resetFilters() {
-  q.value = "";
-  city.value = "";
-  province.value = "";
-  selectedTags.value = [];
-  favorites.value = false;
+  q.value = ""; city.value = ""; province.value = "";
+  selectedTags.value = []; favorites.value = false;
   orderBy.value = "latest";
-  mapLat.value = null;
-  mapLong.value = null;
-  mapRadius.value = 1000;
-  page.value = 1;
-  mapResetKey.value++; // NUEVO: fuerza reset del mapa
-  pushQuery();
-  load();
+  mapLat.value = null; mapLong.value = null; mapRadius.value = 1000;
+  page.value = 1; mapResetKey.value++;
+  pushQuery(); load();
 }
-function goToPage(p) {
-  page.value = p;
-  pushQuery();
-  load();
-}
-
-function onSortChange() {
-  page.value = 1;
-  pushQuery();
-  load();
-}
-
+function goToPage(p) { page.value = p; pushQuery(); load(); }
+function onSortChange() { page.value = 1; pushQuery(); load(); }
 function onMapUpdate(payload) {
-  mapLat.value = payload.lat;
-  mapLong.value = payload.long;
+  mapLat.value = payload.lat; mapLong.value = payload.long;
   mapRadius.value = payload.radius || mapRadius.value;
-  page.value = 1;
-  pushQuery();
-  load();
+  page.value = 1; pushQuery(); load();
 }
 
-// react to back/forward changes
 watch(() => route.query, (nv) => {
   province.value = nv.provincia || nv.province || "";
   orderBy.value = nv.order_by || nv.orderBy || "latest";
@@ -295,62 +291,167 @@ watch(() => route.query, (nv) => {
   favorites.value = nv.favorites === "1" || nv.favorites === "true";
   page.value = parseInt(nv.page || "1", 10) || 1;
   perPage.value = parseInt(nv.per_page || "12", 10) || 12;
-
   mapLat.value = nv.lat ? Number(nv.lat) : null;
   mapLong.value = nv.long ? Number(nv.long) : null;
   mapRadius.value = nv.radius ? Number(nv.radius) : 1000;
-
   load();
 }, { immediate: true });
-
-onMounted(() => {
-  // initial load handled by watcher
-});
 </script>
 
 <style scoped>
-.sites-list-page { padding: 1rem; }
-.topbar { display:flex; flex-direction:column; gap:0.5rem; }
-.search-row { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }
-.search-row input { flex:1; min-width:180px; padding:0.5rem; }
-.sort-control { display:inline-flex; gap:0.45rem; align-items:center; margin-left:0.5rem; }
-.sort-control select { padding:0.35rem 0.5rem; border-radius:6px; border:1px solid #d1d5db; background:#fff; }
-.filters-toggle { display:block; margin-top:0.5rem; }
-.filters-accordion { display:flex; flex-direction:column; gap:0.5rem; margin-top:0.5rem; }
+/* Design tokens */
+.sites-list-page {
+  --c-bg: #f8fafc;
+  --c-card: #ffffff;
+  --c-text: #0f172a;
+  --c-muted: #64748b;
+  --c-border: #e5e7eb;
+  --c-ring: #93c5fd;
+  --c-primary: #0ea5e9;
+  --c-primary-600: #0284c7;
 
-.tags-list { display:flex; gap:0.6rem; flex-wrap:wrap; }
-.tags-list label { display:inline-flex; align-items:center; gap:0.3rem; }
+  padding: 1rem;
+  background: var(--c-bg);
+}
 
-.results-meta { display:flex; gap:1rem; align-items:center; color:#374151; margin-top:0.5rem; }
-.ordered-by { color:#4b5563; font-size:0.95rem; }
+/* Tipografía y contenedores */
+.topbar { display:flex; flex-direction:column; gap:0.75rem; margin-bottom:0.5rem; }
+h1 { font-size:1.35rem; font-weight:600; color:var(--c-text); }
 
-.grid {
-  display:grid;
-  grid-template-columns: 1fr;
-  gap:0.75rem;
-  margin-top:1rem;
-}
-/* tablet/desktop */
-@media(min-width:720px){
-  .grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media(min-width:1024px){
-  .grid { grid-template-columns: repeat(3, 1fr); }
-}
-.pagination { display:flex; justify-content:center; gap:1rem; margin:1rem 0; align-items:center; }
-.btn-clear { background:transparent; border:1px solid #e5e7eb; padding:0.3rem 0.6rem; border-radius:6px; }
-.sr { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
-.map-wrapper {
-  margin-top:0.75rem;
-  display:flex;
-  justify-content:center;
-}
-.map-search {
+/* Controles base */
+.input, .select {
   width:100%;
-  max-width:860px; /* ajusta según tu preferencia */
+  padding:0.6rem 0.7rem;
+  border:1px solid var(--c-border);
+  border-radius:10px;
+  background:#fff;
+  transition: box-shadow .15s ease, border-color .15s ease;
 }
-@media (max-width:600px){
-  .map-search { max-width:100%; }
+.input:focus, .select:focus {
+  outline:none;
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-ring) 45%, transparent);
 }
-.map-hint { color:#6b7280; font-size:0.95rem; margin-top:0.25rem; }
+
+/* Botones */
+.btn {
+  padding:0.55rem 0.9rem;
+  border-radius:10px;
+  border:1px solid #cbd5e1;
+  background:#fff;
+  color:var(--c-text);
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .02s ease;
+}
+.btn:hover { background:#f1f5f9; }
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background:var(--c-primary);
+  border-color:var(--c-primary);
+  color:#fff;
+}
+.btn-primary:hover { background:var(--c-primary-600); border-color:var(--c-primary-600); }
+.btn-ghost {
+  background:transparent;
+  border-color: var(--c-border);
+}
+.btn-outline {
+  background:transparent;
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+.btn-outline:hover {
+  background: color-mix(in srgb, var(--c-primary) 8%, white);
+}
+
+/* Barra de búsqueda y orden */
+.search-row { display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; }
+.search-row .input { flex:1; min-width:220px; }
+.sort-control { display:inline-flex; gap:0.45rem; align-items:center; margin-left:auto; }
+.sort-control .select { min-width:200px; }
+
+/* Toolbar secundaria */
+.toolbar { display:flex; gap:0.5rem; flex-wrap:wrap; }
+
+/* Layout principal */
+.page-grid { display:flex; flex-direction:column; gap:1rem; }
+
+/* Sidebar filtros */
+.sidebar { }
+.filters-card {
+  display:flex; flex-direction:column; gap:0.85rem;
+  padding:1rem;
+  border:1px solid var(--c-border);
+  border-radius:14px;
+  background:var(--c-card);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.filters-card label { color: var(--c-text); font-weight: 500; display:grid; gap:0.35rem; }
+.tags-filter { border:0; padding:0; margin:0; }
+.tags-filter > legend { font-weight:600; color:var(--c-text); margin-bottom:0.35rem; }
+
+/* Chips de tags */
+.tags-list { display:flex; gap:0.5rem; flex-wrap:wrap; }
+.tag {
+  display:inline-flex; align-items:center; gap:0.45rem;
+  padding:0.35rem 0.55rem; border-radius:999px;
+  border:1px solid var(--c-border);
+  background:#fff;
+  cursor:pointer;
+  user-select:none;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.tag-input {
+  appearance:none; inline-size:14px; block-size:14px; border-radius:4px;
+  border:1px solid var(--c-border); background:#fff; position:relative;
+}
+.tag-input:checked { border-color: var(--c-primary); background: var(--c-primary); }
+.tag-input:checked::after {
+  content:""; position:absolute; inset:3px; background:#fff; border-radius:2px;
+}
+.tag-text { font-size:0.92rem; color:#111827; }
+.tag-input:checked + .tag-text { color:#0b3954; }
+.tag:hover { border-color:#cbd5e1; background:#fafafa; }
+
+/* Acciones de filtros */
+.filters-actions { display:flex; gap:0.5rem; }
+
+/* Contenido derecha */
+.content { display:flex; flex-direction:column; gap:1rem; }
+
+/* Mapa compacto */
+.map-wrapper { display:flex; flex-direction:column; align-items:center; }
+.map-search { width:100%; max-width:640px; }
+.map-hint { color:var(--c-muted); font-size:0.92rem; margin-top:0.25rem; }
+
+/* Resultados */
+.results-meta { display:flex; gap:1rem; align-items:center; color:#334155; margin-top:0.25rem; }
+.ordered-by { color:#475569; font-size:0.95rem; }
+
+/* Grid tarjetas */
+.grid { display:grid; grid-template-columns: 1fr; gap:1rem; margin-top:0.25rem; }
+@media(min-width:768px){ .grid { grid-template-columns: repeat(2, 1fr); } }
+@media(min-width:1024px){ .grid { grid-template-columns: repeat(3, 1fr); } }
+@media(min-width:1280px){ .grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Paginación */
+.pagination { display:flex; justify-content:center; gap:1rem; margin:1rem 0; align-items:center; }
+.sr { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+
+/* Desktop: sidebar fijo y tarjetas a la derecha */
+@media(min-width:1024px){
+  .filters-toggle { display:none; }
+  .page-grid {
+    display:grid;
+    grid-template-columns: 300px minmax(0,1fr);
+    align-items:start;
+    gap:1.25rem;
+  }
+  .sidebar {
+    position: sticky;
+    top: 0.75rem;
+    height: calc(100vh - 1.5rem);
+    overflow:auto;
+    padding-bottom: .5rem;
+  }
+}
 </style>
