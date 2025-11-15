@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING
 from sqlalchemy.ext.associationproxy import association_proxy
 
 if TYPE_CHECKING:
+    from src.core.board.tag import Tag
+    from src.core.board.sitio_tag import SitioTag
+    from src.core.board.imagen import ImageSite
     from src.core.board.review import Review
 
 
@@ -39,6 +42,8 @@ class Sitio(Base):
     sitio_tags = relationship(
         "SitioTag", back_populates="sitio", cascade="all, delete-orphan"
     )
+
+    imagenes = relationship("ImageSite", back_populates="sitio", cascade="all, delete-orphan", order_by="ImageSite.order")
 
     # Proxy para acceder directamente a los tags
     tags = association_proxy("sitio_tags", "tag")

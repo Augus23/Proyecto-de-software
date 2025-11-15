@@ -3,6 +3,7 @@ from flask_session import Session
 from src.core import database
 from src.web.handlers import error
 from src.web.config import config
+from src.web.storage import storage
 from src.core import seeds
 from src.web.controllers.sitio_controller import bp as sitio_bp
 from src.web.controllers.login import bp as login_bp
@@ -25,13 +26,24 @@ def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
-    app.config["SESSION_COOKIE_SAMESITE"] = "Strict"
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["SESSION_COOKIE_SECURE"] = False
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
 
     # Initialize session
     session_manager.init_app(app)
     # Initialize database
     database.init_app(app)
+    # Initialize Minio
+    storage.init_app(app)
+
+    # Blueprints de autenticación OAuth
+    from src.web.controllers.api.auth.google import init_oauth
+
+    init_oauth(app)
+    from src.web.controllers.api.auth import init_app as init_auth
+
+    init_auth(app)
 
     # Flags for maintenance mode
     register_middlewares(app)

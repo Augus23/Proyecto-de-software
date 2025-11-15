@@ -7,6 +7,7 @@ from src.core.board.tag import Tag
 from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
 from src.core.board.flags import Flag
+from src.core.board.imagen import ImageSite 
 from src.core.board.sitios_historial import SiteHistory
 
 # Importar el builder desde el módulo nuevo
@@ -451,6 +452,33 @@ def get_flag_by_code(code):
         Flag | None: Instancia del flag o None si no existe.
     """
     return db.session.query(Flag).filter(Flag.code == code).first()
+
+def create_image(**kwargs):
+    image_site = ImageSite(**kwargs)
+    db.session.add(image_site)
+    db.session.commit()
+    return image_site
+
+def delete_image(id):
+    img = db.session.query(ImageSite).filter(ImageSite.id == id).first()
+    if img:
+        db.session.delete(img)
+        db.session.commit()
+
+def update_image(id, **kwargs):
+    img = db.session.get(ImageSite, id)
+    if not img:
+        return None
+    for key, value in kwargs.items():
+        setattr(img, key, value)
+    db.session.commit()
+    return img
+
+def get_image_by_id(id):
+    return db.session.query(ImageSite).filter(ImageSite.id == id).first()
+
+def return_images_by_sitio(sitio_id):
+    return db.session.query(ImageSite).filter(ImageSite.sitio_id == sitio_id).order_by(asc(ImageSite.order)).all()
 
 
 def create_review(**kwargs):
