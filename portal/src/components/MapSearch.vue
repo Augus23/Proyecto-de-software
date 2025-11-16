@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, onBeforeUnmount } from "vue";
+import { ref, onMounted, watch, onBeforeUnmount, nextTick } from "vue";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -28,7 +28,8 @@ const props = defineProps({
   initialLong: { type: Number, default: null },
   initialRadius: { type: Number, default: 1000 },
   sites: { type: Array, default: () => [] },
-  resetKey: { type: Number, default: 0 }, // NUEVO
+  resetKey: { type: Number, default: 0 },
+  visible: { type: Boolean, default: true }, // NUEVO: para v-show del padre
 });
 
 const emit = defineEmits(["update-location"]);
@@ -37,7 +38,19 @@ const mapEl = ref(null);
 let map = null;
 let marker = null;
 let circle = null;
-let sitesLayer = null; // capa para markers de sitios
+let sitesLayer = null;
+let ro = null; // ResizeObserver
+const onWindowResize = () => scheduleInvalidate();
+
+function scheduleInvalidate() {
+  if (!map) return;
+  // doble pasada por transiciones/layout
+  requestAnimationFrame(() => {
+    map.invalidateSize(false);
+    setTimeout(() => map && map.invalidateSize(false), 200);
+  });
+}
+
 const selLat = ref(props.initialLat);
 const selLong = ref(props.initialLong);
 const radius = ref(typeof props.initialRadius === "number" ? props.initialRadius : 1000);
@@ -146,10 +159,13 @@ watch(
 watch(
   () => props.resetKey,
   () => {
-    clearSelection();     // borra marcador/círculo y selLat/selLong
-    clearSitesLayer();    // borra marcadores de sitios
+    clearSelection();
+    clearSitesLayer();
     radius.value = props.initialRadius ?? 1000;
-    if (map) map.setView([-34.6, -58.4], 5);
+    if (map) {
+      map.setView([-34.6, -58.4], 5);
+      scheduleInvalidate();
+    }
   }
 );
 
@@ -163,14 +179,44 @@ onMounted(() => {
     applySelection();
   });
 
+  // observar cambios de tamaño del contenedor
+  if ("ResizeObserver" in window) {
+    ro = new ResizeObserver(() => scheduleInvalidate());
+    ro.observe(mapEl.value);
+  }
+  window.addEventListener("resize", onWindowResize, { passive: true });
+
+  // invalidar tras montar
+  scheduleInvalidate();
+
   if (props.initialLat != null && props.initialLong != null) {
     const p = { lat: props.initialLat, lng: props.initialLong };
     map.setView(p, 12);
     placeMarker(p);
-    // Hay selección inicial -> permitir marcadores
     refreshSitesLayer();
+    scheduleInvalidate();
   }
 });
+
+watch(() => props.visible, (v) => {
+  if (v) {
+    // al mostrarse nuevamente (v-show), Leaflet debe recalcular tamaño
+    nextTick(() => scheduleInvalidate());
+  }
+});
+
+watch(
+  () => props.resetKey,
+  () => {
+    clearSelection();
+    clearSitesLayer();
+    radius.value = props.initialRadius ?? 1000;
+    if (map) {
+      map.setView([-34.6, -58.4], 5);
+      scheduleInvalidate();
+    }
+  }
+);
 
 watch(radius, (r) => {
   if (circle && marker) circle.setRadius(r);
@@ -193,6 +239,8 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  if (ro) { try { ro.disconnect(); } catch(_){} ro = null; }
+  window.removeEventListener("resize", onWindowResize);
   if (map) {
     map.off();
     map.remove();
@@ -217,7 +265,9 @@ onBeforeUnmount(() => {
 }
 #map {
   width:100%;
+  min-height:280px;
   height:320px;
+  display:block;            /* asegura cálculo correcto */
   border-radius:8px;
   box-shadow:0 1px 3px rgba(0,0,0,0.08);
 }
