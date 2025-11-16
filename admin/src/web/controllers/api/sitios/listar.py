@@ -83,6 +83,8 @@ def _sitio_to_dict(sitio):
         or getattr(sitio, "state_of_conservation", None),
         "inserted_at": _iso_z(inserted),
         "updated_at": _iso_z(updated),
+        "puntaje_promedio": getattr(sitio, "puntaje_promedio", None),
+        "visitas": getattr(sitio, "visitas", None),
     }
 
 
