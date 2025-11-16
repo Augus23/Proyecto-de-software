@@ -1,5 +1,8 @@
 from flask import Blueprint, request, jsonify
 from src.core import board
+from src.web.controllers.validaciones.validacion_sitio import (
+    validar_query_sitios,
+)
 import re
 import traceback
 
@@ -153,56 +156,10 @@ def _build_filters(args):
     return filtros
 
 
-def _validate_query(args):
-    """Valida parámetros de query según la especificación. Devuelve
-    (errors, page, per_page)."""
-    errors = {}
-
-    # page (opcional) -> ajustar mínimo a 1
-    page = args.get("page", 1, type=int)
-    try:
-        page = int(page)
-    except Exception:
-        page = 1
-    if page < 1:
-        page = 1
-
-    # per_page: por especificación entre 1 y 100, si se provee y está fuera
-    # -> 400
-    per_page_present = "per_page" in args
-    per_page = args.get("per_page", 20, type=int)
-    try:
-        per_page = int(per_page)
-    except Exception:
-        per_page = None
-    if per_page_present:
-        if per_page is None or not (1 <= per_page <= 100):
-            errors.setdefault("per_page", []).append(
-                "Must be between 1 and 100"
-            )
-    # si no se proveyó, usar default 20
-    if per_page is None:
-        per_page = 20
-    per_page = max(1, min(100, per_page))
-
-    # lat / long: si se proveen, deben ser válidos
-    if "lat" in args:
-        lat = args.get("lat", type=float)
-        if lat is None or not (-90.0 <= float(lat) <= 90.0):
-            errors.setdefault("lat", []).append("Must be a valid latitude")
-    if "long" in args:
-        lng = args.get("long", type=float)
-        if lng is None or not (-180.0 <= float(lng) <= 180.0):
-            errors.setdefault("long", []).append("Must be a valid longitude")
-
-    return errors, page, per_page
-
-
 @sites_api.get("")
 def list_sites():
     try:
-        # Validación estricta de query params
-        errors, page, per_page = _validate_query(request.args)
+        errors, page, per_page = validar_query_sitios(request.args)
         if errors:
             return (
                 jsonify(
@@ -243,12 +200,14 @@ def list_sites():
         print("[api/sites] excepción:", e)
         traceback.print_exc()
 
-        status = 500
-        body = {
-            "error": {
-                "code": "server_error",
-                "message": "An unexpected error occurred",
-            }
-        }
-
-        return jsonify(body), status
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "server_error",
+                        "message": "An unexpected error occurred",
+                    }
+                }
+            ),
+            500,
+        )
