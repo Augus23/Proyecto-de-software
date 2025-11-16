@@ -52,17 +52,19 @@ const estado = computed(() => {
   return props.site.estado_conservacion || props.site.state_of_conservation || null;
 });
 
-// tags: aceptar [{nombre, name, slug}] o ["tag1","tag2"]
+// tags: API => [{ id, nombre, slug }] o strings
 const tagsList = computed(() => {
-  const t = props.site.tags;
-  if (!t) return [];
-  if (Array.isArray(t)) {
-    return t.map(item => {
-      if (typeof item === "string") return item;
-      return item.nombre || item.name || item.slug || "";
-    }).filter(Boolean);
-  }
-  return [];
+  const raw = props.site.tags || [];
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((t) => {
+      if (typeof t === "string") return t;
+      if (t && typeof t === "object") {
+        return t.nombre || t.slug || t.name || "";
+      }
+      return "";
+    })
+    .filter(Boolean);
 });
 
 // rating: prefer puntaje_promedio (es), then avg_rating, then rating
