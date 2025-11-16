@@ -18,7 +18,7 @@ def delete_site_review(site_id: int, review_id: int):
       - Si la reseña no existe o ya está eliminada, 404.
       - 204 sin contenido en éxito.
     """
-    user_id = session.get("user_id")
+    user_id = session.get("public_user_id")
     if not user_id:
         return _json_error("unauthorized", "Authentication required", http=401)
 

@@ -30,7 +30,7 @@ def create_site_review(site_id: int):
       }
     """
     # Autenticación por sesión (en este proyecto no manejamos Bearer Token aún)
-    user_id = session.get("user_id")
+    user_id = session.get("public_user_id")
     if not user_id:
         return _json_error("unauthorized", "Authentication required", http=401)
 

@@ -16,23 +16,19 @@ def get_site_review(site_id: int, review_id: int):
     """GET /api/sites/<site_id>/reviews/<review_id>
     Obtiene una reseña por ID siguiendo la especificación solicitada.
 
-    Reglas de acceso (simplificadas):
-      - Requiere autenticación (sesión con user_id).
-      - Si la reseña está Aprobada: cualquier usuario autenticado puede verla.
-      - Si la reseña NO está Aprobada: sólo el autor puede verla; caso
-      contrario 403.
+    Reglas de acceso:
+      - Si la reseña está Aprobada: cualquiera (público) puede verla.
+      - Si la reseña NO está Aprobada: sólo el autor autenticado (session
+        con `public_user_id`) puede verla.
     """
-    user_id = session.get("user_id")
-    if not user_id:
-        return _json_error("unauthorized", "Authentication required", http=401)
 
     # Validar site_id existente
     sitio = board.get_sitio_by_id(site_id)
     if not sitio:
         return _json_error("not_found", "Site not found", http=404)
 
-    # Validar review_id positivo (aunque el convert <int:> ya lo hace para
-    # enteros)
+    # Validar review_id positivo (aunque el convert <int:> ya lo hace
+    # paraenteros)
     if review_id <= 0:
         return _json_error(
             "invalid_data",
@@ -47,17 +43,43 @@ def get_site_review(site_id: int, review_id: int):
         # genérico
         return _json_error("not_found", "Site not found", http=404)
 
-    # Permisos: estado distinto de Aprobada -> sólo autor
+    # Si la reseña está aprobada, es pública
     estado = getattr(review.estado, "value", None)
-    if estado != "Aprobada" and review.user_id != user_id:
+    if estado == "Aprobada":
+        # Serializar y devolver
+        inserted = review.inserted_at
+        iso_inserted = (
+            inserted.astimezone(timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z")
+            if inserted
+            else None
+        )
+
+        response = {
+            "id": review.id,
+            "site_id": review.sitio_id,
+            "rating": review.puntuacion,
+            "comment": review.texto,
+            "inserted_at": iso_inserted,
+            "updated_at": iso_inserted,
+        }
+        return jsonify(response), 200
+
+    # Resto de casos: reseña no aprobada -> sólo autor autenticado puede verla
+    user_id = session.get("public_user_id")
+    if not user_id:
+        return _json_error("unauthorized", "Authentication required", http=401)
+
+    if review.user_id != user_id:
         return _json_error(
             "forbidden",
             "You do not have permission to access this review",
             http=403,
         )
 
+    # Autor autenticado: devolver la reseña (incluir estado si necesario)
     inserted = review.inserted_at
-    # El modelo no posee updated_at; reutilizamos inserted_at por ahora.
     iso_inserted = (
         inserted.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
         if inserted

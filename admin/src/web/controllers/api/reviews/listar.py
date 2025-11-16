@@ -30,16 +30,11 @@ def list_site_reviews(site_id: int):
     GET /api/sites/<site_id>/reviews
     Obtiene una lista paginada de reseñas para un sitio histórico específico.
 
-    Requiere autenticación (sesión con user_id).
-
     Query params:
       - page: número de página (mínimo 1). Default: 1
       - per_page: elementos por página (1 a 100). Default: 10
     """
     try:
-        # Autenticación por sesión (cookies)
-        # if not session.get("user_id"):
-        #    return jsonify({"error": "No autenticado"}), 401
 
         # Validación de sitio
         sitio = board.get_sitio_by_id(site_id)
