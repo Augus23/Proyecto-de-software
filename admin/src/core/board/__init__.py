@@ -1,13 +1,17 @@
 from datetime import datetime, timezone
-from sqlalchemy import asc, desc, or_, func
+from sqlalchemy import func, asc
+import math
 from src.core.database import db
 from src.core.board.sitios import Sitio
 from src.core.board.tag import Tag
 from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
 from src.core.board.flags import Flag
-from src.core.board.imagen import ImageSite 
+from src.core.board.imagen import ImageSite
 from src.core.board.sitios_historial import SiteHistory
+
+# Importar el builder desde el módulo nuevo
+from src.core.board.filtros_sitio import build_sitios_query
 
 # Asegura que los modelos del package board se importen (registra mappers)
 from src.core.board.review import Review, ReviewStatus
@@ -125,119 +129,6 @@ def delete_sitio(sitio):
     sitio.eliminado = True
     sitio.tags.clear()  # eliminar asociaciones con tags
     db.session.commit()
-
-
-def build_sitios_query(filtros):
-    """Construye una consulta dinámica de sitios según filtros.
-
-    Aplica filtros por ciudad, provincia, estado, fechas, visibilidad,
-    texto libre y etiquetas. También permite distintos órdenes.
-
-    Args:
-        filtros (dict): Diccionario con los criterios de filtrado.
-
-    Returns:
-        sqlalchemy.orm.Query: Objeto Query con filtros aplicados.
-    """
-    query = db.session.query(Sitio).filter(Sitio.eliminado.is_(False))
-
-    # filtros simples
-    if filtros.get("ciudad"):
-        query = query.filter(Sitio.ciudad.ilike(f"%{filtros['ciudad']}%"))
-    if filtros.get("provincia"):
-        query = query.filter(Sitio.provincia == filtros["provincia"])
-    if filtros.get("estado"):
-        query = query.filter(Sitio.estado_conservacion == filtros["estado"])
-    if filtros.get("fecha_desde"):
-        try:
-            fecha_desde = datetime.strptime(
-                filtros["fecha_desde"], "%Y-%m-%d"
-            ).date()
-            query = query.filter(Sitio.fecha_registro >= fecha_desde)
-        except Exception:
-            pass
-    if filtros.get("fecha_hasta"):
-        try:
-            fecha_hasta = datetime.strptime(
-                filtros["fecha_hasta"], "%Y-%m-%d"
-            ).date()
-            query = query.filter(Sitio.fecha_registro <= fecha_hasta)
-        except Exception:
-            pass
-    if filtros.get("visible") in ("1", "true", "on", True):
-        query = query.filter(Sitio.visible.is_(True))
-
-    # texto libre en nombre o descripcion breve
-    if filtros.get("texto"):
-        query = query.filter(
-            or_(
-                Sitio.nombre.ilike(f"%{filtros['texto']}%"),
-                Sitio.descripcion_breve.ilike(f"%{filtros['texto']}%"),
-            )
-        )
-
-    # --- tags: construir subquery de sitio_ids para filtrar por Sitio.id IN
-    #  (subq) ---
-    tags_raw = filtros.get("tags")
-    if tags_raw:
-        # normalizar a lista de strings
-        if isinstance(tags_raw, str):
-            tags_list = [t.strip() for t in tags_raw.split(",") if t.strip()]
-        elif isinstance(tags_raw, (list, tuple)):
-            tags_list = [str(t).strip() for t in tags_raw if str(t).strip()]
-        else:
-            tags_list = []
-
-        tag_ids = []
-        tag_slugs = []
-        for t in tags_list:
-            if str(t).isdigit():
-                try:
-                    tag_ids.append(int(t))
-                except Exception:
-                    continue
-            else:
-                tag_slugs.append(t)
-
-        if tag_ids or tag_slugs:
-            subq = db.session.query(SitioTag.sitio_id).join(
-                Tag, Tag.id == SitioTag.tag_id
-            )
-            conds = []
-            if tag_ids:
-                conds.append(Tag.id.in_(tag_ids))
-            if tag_slugs:
-                lower_slugs = [s.lower() for s in tag_slugs]
-                conds.append(func.lower(Tag.slug).in_(lower_slugs))
-                conds.append(func.lower(Tag.nombre).in_(lower_slugs))
-            subq = subq.filter(or_(*conds)).subquery()
-            query = query.filter(
-                Sitio.id.in_(db.session.query(subq.c.sitio_id))
-            )
-    # --- fin tags ---
-
-    # Orden por defecto o según filtros['order_by']
-    order_by = (
-        filtros.get("order_by") or filtros.get("orden_campo") or "latest"
-    ).lower()
-    if order_by == "popular":
-        query = query.order_by(
-            func.coalesce(Sitio.visitas, 0).desc(), Sitio.fecha_registro.desc()
-        )
-    elif order_by == "rating-5-1" or order_by == "mejor":
-        query = query.order_by(
-            func.coalesce(Sitio.puntaje_promedio, 0).desc(),
-            Sitio.fecha_registro.desc(),
-        )
-    elif order_by == "name_asc":
-        query = query.order_by(asc(Sitio.nombre))
-    elif order_by == "name_desc":
-        query = query.order_by(desc(Sitio.nombre))
-    else:
-        # latest por defecto
-        query = query.order_by(Sitio.fecha_registro.desc())
-
-    return query
 
 
 def get_sitios_filtrados(filtros, limit=12, offset=0):
@@ -561,17 +452,20 @@ def get_flag_by_code(code):
     """
     return db.session.query(Flag).filter(Flag.code == code).first()
 
+
 def create_image(**kwargs):
     image_site = ImageSite(**kwargs)
     db.session.add(image_site)
     db.session.commit()
     return image_site
 
+
 def delete_image(id):
     img = db.session.query(ImageSite).filter(ImageSite.id == id).first()
     if img:
         db.session.delete(img)
         db.session.commit()
+
 
 def update_image(id, **kwargs):
     img = db.session.get(ImageSite, id)
@@ -582,11 +476,18 @@ def update_image(id, **kwargs):
     db.session.commit()
     return img
 
+
 def get_image_by_id(id):
     return db.session.query(ImageSite).filter(ImageSite.id == id).first()
 
+
 def return_images_by_sitio(sitio_id):
-    return db.session.query(ImageSite).filter(ImageSite.sitio_id == sitio_id).order_by(asc(ImageSite.order)).all()
+    return (
+        db.session.query(ImageSite)
+        .filter(ImageSite.sitio_id == sitio_id)
+        .order_by(asc(ImageSite.order))
+        .all()
+    )
 
 
 def create_review(**kwargs):
@@ -831,3 +732,70 @@ def review_states():
         valor_legible}.
     """
     return [{"key": s.name, "label": s.value} for s in ReviewStatus]
+
+
+def get_sitios_en_radio(lat: float, long: float, radius: float):
+    """Devuelve sitios dentro de radius metros desde (lat, long) sin PostGIS.
+
+    Aplica un filtro inicial por bounding box en SQL y luego precisa la
+    distancia con Haversine en Python para quedarse solo con los que
+    están dentro del radio.
+    """
+    try:
+        lat_f = float(lat)
+        lng_f = float(long)
+        rad_f = float(radius)
+    except Exception:
+        return []
+
+    if not (-90.0 <= lat_f <= 90.0) or not (-180.0 <= lng_f <= 180.0):
+        return []
+    if rad_f <= 0:
+        return []
+
+    q = (
+        db.session.query(Sitio)
+        .filter(Sitio.eliminado.is_(False))
+        .filter(Sitio.latitud.isnot(None), Sitio.longitud.isnot(None))
+    )
+
+    # Bounding box aproximado
+    deg_lat = rad_f / 111_320.0
+    cos_lat = math.cos(math.radians(lat_f)) or 0.000001
+    deg_lng = rad_f / (111_320.0 * abs(cos_lat))
+
+    min_lat = lat_f - deg_lat
+    max_lat = lat_f + deg_lat
+    min_lng = lng_f - deg_lng
+    max_lng = lng_f + deg_lng
+
+    q = q.filter(
+        Sitio.latitud.between(min_lat, max_lat),
+        Sitio.longitud.between(min_lng, max_lng),
+    )
+
+    candidatos = q.all()
+
+    def haversine_m(a_lat, a_lng, b_lat, b_lng) -> float:
+        R = 6_371_000.0
+        dlat = math.radians(b_lat - a_lat)
+        dlon = math.radians(b_lng - a_lng)
+        la1 = math.radians(a_lat)
+        la2 = math.radians(b_lat)
+        h = (
+            math.sin(dlat / 2) ** 2
+            + math.cos(la1) * math.cos(la2) * math.sin(dlon / 2) ** 2
+        )
+        return 2 * R * math.asin(math.sqrt(h))
+
+    # Precisión final por distancia real
+    dentro = []
+    for s in candidatos:
+        try:
+            d = haversine_m(lat_f, lng_f, s.latitud, s.longitud)
+            if d <= rad_f:
+                dentro.append(s)
+        except Exception:
+            continue
+
+    return dentro

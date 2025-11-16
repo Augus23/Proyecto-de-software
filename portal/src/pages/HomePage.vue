@@ -9,7 +9,7 @@
         title="Más visitados"
         :sites="popularSites"
         :loading="loadingPopular"
-        @view-all="goToList('popular')"
+        @view-all="goToList('popular_desc')"
       />
 
       <SectionGrid
@@ -63,7 +63,7 @@ async function loadSites({ pageNum = 1, q = null } = {}) {
 async function loadPopular() {
   loadingPopular.value = true;
   try {
-    const resp = await fetchSites({ page: 1, perPage, orderBy: "popular" });
+    const resp = await fetchSites({ page: 1, perPage, orderBy: "popular_desc" });
     popularSites.value = resp.items || [];
   } finally {
     loadingPopular.value = false;

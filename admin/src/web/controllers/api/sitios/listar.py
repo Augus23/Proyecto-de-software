@@ -1,75 +1,132 @@
 from flask import Blueprint, request, jsonify
 from src.core import board
-from datetime import datetime
-import os
+from src.web.controllers.validaciones.validacion_sitio import (
+    validar_query_sitios,
+)
+import re
 import traceback
 
 sites_api = Blueprint("sites_api", __name__, url_prefix="/api/sites")
 
 
+def _iso_z(dt):
+    if not dt:
+        return None
+    try:
+        # Normalizar a string con sufijo Z
+        s = dt.isoformat()
+        if not s.endswith("Z"):
+            s += "Z"
+        return s
+    except Exception:
+        return None
+
+
+_slug_re = re.compile(r"[^a-z0-9]+", re.IGNORECASE)
+
+
+def _slugify(value: str) -> str:
+    if not value:
+        return ""
+    v = str(value).strip().lower()
+    v = _slug_re.sub("-", v).strip("-")
+    return v
+
+
 def _sitio_to_dict(sitio):
-    """Convierte un objeto Sitio a un diccionario JSON-friendly."""
+    """Convierte un objeto Sitio al esquema público de la API."""
+    # Tags como array de strings (slugs). Si no hay slug, usar nombre
+    # slugificado.
+    raw_tags = (
+        (getattr(sitio, "tags", None) or []) if hasattr(sitio, "tags") else []
+    )
+    tags = []
+    for t in raw_tags:
+        if isinstance(t, str):
+            tags.append(_slugify(t))
+        else:
+            slug = getattr(t, "slug", None) or _slugify(
+                getattr(t, "nombre", None) or getattr(t, "name", None) or ""
+            )
+            if slug:
+                tags.append(slug)
+
+    # Campos
+    inserted = getattr(sitio, "fecha_registro", None) or getattr(
+        sitio, "inserted_at", None
+    )
+    updated = getattr(sitio, "fecha_actualizacion", None) or getattr(
+        sitio, "updated_at", None
+    )
+
     return {
         "id": getattr(sitio, "id", None),
-        "nombre": getattr(sitio, "nombre", None),
-        "descripcion_breve": getattr(sitio, "descripcion_breve", None),
-        "descripcion_completa": getattr(sitio, "descripcion_completa", None),
-        "ciudad": getattr(sitio, "ciudad", None),
-        "provincia": getattr(sitio, "provincia", None),
-        "latitud": getattr(sitio, "latitud", None)
+        "name": getattr(sitio, "nombre", None) or getattr(sitio, "name", None),
+        "short_description": getattr(sitio, "descripcion_breve", None)
+        or getattr(sitio, "short_description", None),
+        "description": getattr(sitio, "descripcion_completa", None)
+        or getattr(sitio, "description", None),
+        "city": getattr(sitio, "ciudad", None) or getattr(sitio, "city", None),
+        "province": getattr(sitio, "provincia", None)
+        or getattr(sitio, "province", None),
+        "country": getattr(sitio, "pais", None)
+        or getattr(sitio, "country", None)
+        or "AR",
+        "lat": getattr(sitio, "latitud", None)
         or getattr(sitio, "lat", None)
         or getattr(sitio, "latitude", None),
-        "longitud": getattr(sitio, "longitud", None)
+        "long": getattr(sitio, "longitud", None)
         or getattr(sitio, "long", None)
         or getattr(sitio, "longitude", None),
-        "visible": getattr(sitio, "visible", None),
-        "estado_conservacion": getattr(sitio, "estado_conservacion", None)
+        "tags": tags,
+        "state_of_conservation": getattr(sitio, "estado_conservacion", None)
         or getattr(sitio, "state_of_conservation", None),
-        "fecha_registro": (
-            sitio.fecha_registro.isoformat()
-            if getattr(sitio, "fecha_registro", None)
-            else None
-        ),
-        "tags": [
-            {
-                "id": getattr(tag, "id", None),
-                "nombre": getattr(tag, "nombre", None),
-                "slug": getattr(tag, "slug", None),
-            }
-            for tag in getattr(sitio, "tags", []) or []
-        ],
+        "inserted_at": _iso_z(inserted),
+        "updated_at": _iso_z(updated),
+        "puntaje_promedio": getattr(sitio, "puntaje_promedio", None),
         "visitas": getattr(sitio, "visitas", None),
-        "puntaje_promedio": float(getattr(sitio, "puntaje_promedio", 0) or 0),
     }
 
 
 def _parse_order_by(value):
-    """Normaliza el parámetro 'order_by'."""
-    normalized = (value or "latest").lower().strip()
-    valid_values = {"latest", "oldest", "popular", "rating-5-1", "rating-1-5"}
-
-    if normalized in valid_values:
-        return normalized
-
-    # Aceptar alias
-    alias_map = {
-        "rating_5_1": "rating-5-1",
-        "rating_1_5": "rating-1-5",
+    v = (value or "latest").lower().strip()
+    valid = {
+        "latest",
+        "oldest",
+        "popular",
+        "popular_desc",
+        "rating-5-1",
+        "rating-1-5",
+        "nombre_asc",
+        "nombre_desc",
     }
-    return alias_map.get(normalized, "latest")
+    return v if v in valid else "latest"
 
 
 def _build_filters(args):
-    """Construye el diccionario de filtros esperado por
-    board.get_sitios_filtrados."""
+    """Construye el diccionario de filtros para board.get_sitios_filtrados."""
     name = args.get("name", type=str)
     description = args.get("description", type=str)
     city = args.get("city", type=str)
     province = args.get("province", type=str)
     tags = args.get("tags", type=str)
     order_by = _parse_order_by(args.get("order_by", "latest"))
+    lat = args.get("lat", type=float)
+    long = args.get("long", type=float)
+    radius = args.get("radius", type=float)
 
-    # Texto combinado (name + description)
+    # Usar geofiltro solo si los tres están presentes
+    if not (lat is not None and long is not None and radius is not None):
+        lat = long = radius = None
+    else:
+        # Limitar radio entre 50 m y 50 km
+        try:
+            radius = float(radius)
+        except Exception:
+            radius = None
+        if radius is not None:
+            radius = max(50.0, min(50_000.0, radius))
+
     texto = (
         " ".join(
             filter(
@@ -94,59 +151,65 @@ def _build_filters(args):
             [t.strip() for t in tags.split(",") if t.strip()] if tags else []
         ),
         "order_by": order_by,
+        "lat": lat,
+        "long": long,
+        "radius": radius,
     }
-
     return filtros
 
 
 @sites_api.get("")
 def list_sites():
     try:
-        # Paginación
-        page = max(1, request.args.get("page", 1, type=int))
-        per_page = max(1, min(25, request.args.get("per_page", 20, type=int)))
+        errors, page, per_page = validar_query_sitios(request.args)
+        if errors:
+            return (
+                jsonify(
+                    {
+                        "error": {
+                            "code": "invalid_query",
+                            "message": "Parameter validation failed",
+                            "details": errors,
+                        }
+                    }
+                ),
+                400,
+            )
+
         offset = (page - 1) * per_page
 
-        # Construir filtros
+        # Filtros (incluye geofiltro si está completo)
         filtros = _build_filters(request.args)
 
-        print(
-            f"[api/sites] filtros={filtros}, limit={per_page}, offset={offset}"
-        )
-
-        # Obtener datos
+        # Datos
         sitios = board.get_sitios_filtrados(
             filtros=filtros, limit=per_page, offset=offset
         )
         total = board.count_sitios_filtrados(filtros=filtros)
 
+        # Respuesta conforme a la especificación
         response = {
+            "data": [_sitio_to_dict(s) for s in sitios],
             "meta": {
                 "page": page,
                 "per_page": per_page,
                 "total": total,
-                "generated_at": datetime.utcnow().isoformat() + "Z",
             },
-            "items": [_sitio_to_dict(s) for s in sitios],
         }
-
         return jsonify(response), 200
 
     except Exception as e:
         print("[api/sites] excepción:", e)
         traceback.print_exc()
 
-        # Mostrar traza solo en desarrollo
-        if os.environ.get("FLASK_ENV") == "development":
-            return (
-                jsonify(
-                    {
-                        "error": "Error interno del servidor",
-                        "exception": str(e),
-                        "trace": traceback.format_exc(),
+        return (
+            jsonify(
+                {
+                    "error": {
+                        "code": "server_error",
+                        "message": "An unexpected error occurred",
                     }
-                ),
-                500,
-            )
-
-        return jsonify({"error": "Error interno del servidor"}), 500
+                }
+            ),
+            500,
+        )
