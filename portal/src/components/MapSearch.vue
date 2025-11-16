@@ -29,7 +29,7 @@ const props = defineProps({
   initialRadius: { type: Number, default: 1000 },
   sites: { type: Array, default: () => [] },
   resetKey: { type: Number, default: 0 },
-  visible: { type: Boolean, default: true }, // NUEVO: para v-show del padre
+  visible: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(["update-location"]);
@@ -39,25 +39,25 @@ let map = null;
 let marker = null;
 let circle = null;
 let sitesLayer = null;
-let ro = null; // ResizeObserver
-const onWindowResize = () => scheduleInvalidate();
+let ro = null;
+
+const selLat = ref(null);
+const selLong = ref(null);
+const radius = ref(typeof props.initialRadius === "number" ? props.initialRadius : 1000);
+
+// NUEVO: controla si se deben mostrar los marcadores de sitios
+const showSitesMarkers = ref(false);
 
 function scheduleInvalidate() {
   if (!map) return;
-  // doble pasada por transiciones/layout
   requestAnimationFrame(() => {
     map.invalidateSize(false);
-    setTimeout(() => map && map.invalidateSize(false), 200);
+    setTimeout(() => map && map.invalidateSize(false), 180);
   });
 }
 
-const selLat = ref(props.initialLat);
-const selLong = ref(props.initialLong);
-const radius = ref(typeof props.initialRadius === "number" ? props.initialRadius : 1000);
-
-function applySelection() {
-  emit("update-location", { lat: selLat.value, long: selLong.value, radius: radius.value });
-  refreshSitesLayer();
+function hasSelection() {
+  return typeof selLat.value === "number" && typeof selLong.value === "number";
 }
 
 function placeMarker(latlng) {
@@ -99,21 +99,31 @@ function clearSelection() {
   emit("update-location", { lat: null, long: null, radius: null });
 }
 
-async function locateMe() {
-  if (!navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const latlng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      map.setView(latlng, 13);
-      placeMarker(latlng);
-      applySelection();
-    },
-    () => {}
-  );
+function distanceMeters(aLat, aLon, bLat, bLon) {
+  const R = 6371000;
+  const dLat = (bLat - aLat) * Math.PI / 180;
+  const dLon = (bLon - aLon) * Math.PI / 180;
+  const lat1 = aLat * Math.PI / 180;
+  const lat2 = bLat * Math.PI / 180;
+  const sinDLat = Math.sin(dLat / 2);
+  const sinDLon = Math.sin(dLon / 2);
+  const h = sinDLat * sinDLat + Math.cos(lat1) * Math.cos(lat2) * sinDLon * sinDLon;
+  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
-function hasSelection() {
-  return typeof selLat.value === "number" && typeof selLong.value === "number";
+function applySelection() {
+  emit("update-location", { lat: selLat.value, long: selLong.value, radius: radius.value });
+  // Activar marcadores pero NO dibujar aún (evita el flash)
+  showSitesMarkers.value = true;
+}
+
+function buildPopup(s) {
+  const tags = Array.isArray(s.tags) ? s.tags.slice(0, 5).join(", ") : "";
+  const name = s.name || s.nombre || "Sitio";
+  const city = s.city || s.ciudad || "";
+  const prov = s.province || s.provincia || "";
+  const rating = s.puntaje_promedio != null ? `★ ${Number(s.puntaje_promedio).toFixed(1)}` : "";
+  return `<strong>${name}</strong><br/>${[city, prov].filter(Boolean).join(" ")}<br/><small>${tags}</small><br/><small>${rating}</small>`;
 }
 
 function clearSitesLayer() {
@@ -126,91 +136,93 @@ function clearSitesLayer() {
 
 function refreshSitesLayer() {
   if (!map) return;
-  // No dibujar marcadores si no hay selección: estado inicial sin marcas
-  if (!hasSelection()) {
-    clearSitesLayer();
-    return;
-  }
   clearSitesLayer();
+  if (!showSitesMarkers.value) return;
   if (!Array.isArray(props.sites) || props.sites.length === 0) return;
+
+  const hasSel = hasSelection();
+  const r = radius.value;
 
   sitesLayer = L.layerGroup();
   for (const s of props.sites) {
-    if (typeof s?.latitud === "number" && typeof s?.longitud === "number") {
-      const m = L.marker([s.latitud, s.longitud]);
-      const tagList = (s.tags || []).slice(0, 5).map(t => t.nombre || t.slug).join(", ");
-      m.bindPopup(
-        `<strong>${s.nombre || "Sitio"}</strong><br/>${s.ciudad || ""} ${s.provincia || ""}<br/><small>${tagList}</small>`
-      );
-      sitesLayer.addLayer(m);
+    const latlng = getSiteLatLng(s);
+    if (!latlng) continue;
+    // Si hay selección, descartar sitios fuera de radio
+    if (hasSel) {
+      const d = distanceMeters(selLat.value, selLong.value, latlng[0], latlng[1]);
+      if (d > r) continue;
     }
+    const m = L.marker(latlng);
+    m.bindPopup(buildPopup(s));
+    sitesLayer.addLayer(m);
   }
+
   sitesLayer.addTo(map);
-}
 
-// Al cambiar la lista de sitios, actualizar capa solo si hay selección
-watch(
-  () => props.sites,
-  () => refreshSitesLayer(),
-  { deep: true }
-);
-
-// Cuando el padre reinicia (botón Limpiar de la lista), limpiar mapa y marcadores
-watch(
-  () => props.resetKey,
-  () => {
-    clearSelection();
-    clearSitesLayer();
-    radius.value = props.initialRadius ?? 1000;
-    if (map) {
-      map.setView([-34.6, -58.4], 5);
+  // Ajustar vista solo si no hay selección (mostrar área general)
+  if (!hasSel && sitesLayer.getLayers().length) {
+    const bounds = L.latLngBounds([]);
+    sitesLayer.eachLayer(l => bounds.extend(l.getLatLng()));
+    if (bounds.isValid()) {
+      map.fitBounds(bounds.pad(0.15));
       scheduleInvalidate();
     }
   }
-);
+}
 
-// onMounted: no forzar marcadores; solo se verán si initialLat/initialLong existen
+function getSiteLatLng(s) {
+  // Acepta lat / long (nuevos), latitud / longitud (viejos) y string numérico
+  const rawLat = s.lat ?? s.latitud ?? s.latitude;
+  const rawLong = s.long ?? s.longitud ?? s.lng ?? s.longitude;
+  if (rawLat == null || rawLong == null) return null;
+  const la = typeof rawLat === "string" ? Number(rawLat) : rawLat;
+  const lo = typeof rawLong === "string" ? Number(rawLong) : rawLong;
+  if (!Number.isFinite(la) || !Number.isFinite(lo)) return null;
+  return [la, lo];
+}
+
 onMounted(() => {
   map = L.map(mapEl.value, { center: [-34.6, -58.4], zoom: 5 });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 
+  // Click en el mapa: colocar marcador y aplicar selección (sin dibujar todos de golpe)
   map.on("click", (e) => {
     placeMarker(e.latlng);
     applySelection();
+    // Redibujar filtrado inmediato (ahora sí con distancia)
+    refreshSitesLayer();
   });
 
-  // observar cambios de tamaño del contenedor
   if ("ResizeObserver" in window) {
     ro = new ResizeObserver(() => scheduleInvalidate());
     ro.observe(mapEl.value);
   }
-  window.addEventListener("resize", onWindowResize, { passive: true });
+  window.addEventListener("resize", scheduleInvalidate, { passive: true });
 
-  // invalidar tras montar
-  scheduleInvalidate();
-
+  // Solo centrar si vienen coords, sin crear marcador
   if (props.initialLat != null && props.initialLong != null) {
-    const p = { lat: props.initialLat, lng: props.initialLong };
-    map.setView(p, 12);
-    placeMarker(p);
-    refreshSitesLayer();
-    scheduleInvalidate();
+    map.setView({ lat: props.initialLat, lng: props.initialLong }, 12);
   }
+
+  scheduleInvalidate();
 });
 
-watch(() => props.visible, (v) => {
-  if (v) {
-    // al mostrarse nuevamente (v-show), Leaflet debe recalcular tamaño
-    nextTick(() => scheduleInvalidate());
-  }
-});
+watch(
+  () => props.sites,
+  () => {
+    // Redibuja solo si ya se activó mostrar marcadores
+    if (showSitesMarkers.value) refreshSitesLayer();
+  },
+  { deep: true }
+);
 
 watch(
   () => props.resetKey,
   () => {
     clearSelection();
     clearSitesLayer();
-    radius.value = props.initialRadius ?? 1000;
+    showSitesMarkers.value = false;
+    radius.value = typeof props.initialRadius === "number" ? props.initialRadius : 1000;
     if (map) {
       map.setView([-34.6, -58.4], 5);
       scheduleInvalidate();
@@ -220,27 +232,21 @@ watch(
 
 watch(radius, (r) => {
   if (circle && marker) circle.setRadius(r);
-  emit("update-location", {
-    lat: selLat.value,
-    long: selLong.value,
-    radius: r,
-  });
+  emit("update-location", { lat: selLat.value, long: selLong.value, radius: r });
+  // Refiltrar por nuevo radio
+  if (showSitesMarkers.value) refreshSitesLayer();
 });
 
-// opcional: si cambia initialRadius desde el padre, actualizar el círculo
 watch(
-  () => props.initialRadius,
-  (nv) => {
-    if (typeof nv === "number") {
-      radius.value = nv;
-      if (circle) circle.setRadius(nv);
-    }
+  () => props.visible,
+  (v) => {
+    if (v) nextTick(() => scheduleInvalidate());
   }
 );
 
 onBeforeUnmount(() => {
-  if (ro) { try { ro.disconnect(); } catch(_){} ro = null; }
-  window.removeEventListener("resize", onWindowResize);
+  if (ro) { try { ro.disconnect(); } catch {} }
+  window.removeEventListener("resize", scheduleInvalidate);
   if (map) {
     map.off();
     map.remove();
