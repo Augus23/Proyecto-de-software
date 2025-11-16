@@ -2,7 +2,9 @@
 // Servicio según especificación vigente: listar reseñas aprobadas y crear/eliminar.
 // No incluye endpoints /me (el backend no los expone según aclaración).
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000';
+import { user } from "./authService";
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 function base() { return API_BASE.replace(/\/+$/, ''); }
 function sitePath(siteId) { return `${base()}/api/sites/${encodeURIComponent(siteId)}`; }
