@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import func
+from sqlalchemy import func, asc
 import math
 from src.core.database import db
 from src.core.board.sitios import Sitio
@@ -7,7 +7,7 @@ from src.core.board.tag import Tag
 from src.core.board.sitio_tag import SitioTag
 from src.core.auth.user import User
 from src.core.board.flags import Flag
-from src.core.board.imagen import ImageSite 
+from src.core.board.imagen import ImageSite
 from src.core.board.sitios_historial import SiteHistory
 
 # Importar el builder desde el módulo nuevo
@@ -145,7 +145,6 @@ def get_sitios_filtrados(filtros, limit=12, offset=0):
         list[Sitio]: Lista de sitios que cumplen con los filtros aplicados.
     """
     q = build_sitios_query(filtros)
-    print("SQL:", q.statement.compile(compile_kwargs={"literal_binds": True}))
     return q.limit(limit).offset(offset).all()
 
 
@@ -453,17 +452,20 @@ def get_flag_by_code(code):
     """
     return db.session.query(Flag).filter(Flag.code == code).first()
 
+
 def create_image(**kwargs):
     image_site = ImageSite(**kwargs)
     db.session.add(image_site)
     db.session.commit()
     return image_site
 
+
 def delete_image(id):
     img = db.session.query(ImageSite).filter(ImageSite.id == id).first()
     if img:
         db.session.delete(img)
         db.session.commit()
+
 
 def update_image(id, **kwargs):
     img = db.session.get(ImageSite, id)
@@ -474,11 +476,18 @@ def update_image(id, **kwargs):
     db.session.commit()
     return img
 
+
 def get_image_by_id(id):
     return db.session.query(ImageSite).filter(ImageSite.id == id).first()
 
+
 def return_images_by_sitio(sitio_id):
-    return db.session.query(ImageSite).filter(ImageSite.sitio_id == sitio_id).order_by(asc(ImageSite.order)).all()
+    return (
+        db.session.query(ImageSite)
+        .filter(ImageSite.sitio_id == sitio_id)
+        .order_by(asc(ImageSite.order))
+        .all()
+    )
 
 
 def create_review(**kwargs):
