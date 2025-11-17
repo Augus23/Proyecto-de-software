@@ -19,6 +19,7 @@ from src.web.controllers.api.favoritos.listar import favorites
 from src.web.controllers.api.reviews.listar import reviews_api
 from flask_cors import CORS
 from src.web.controllers.review_controller import bp as reviews_bp
+from src.web.controllers.api.reviews import crear
 
 session_manager = Session()
 
