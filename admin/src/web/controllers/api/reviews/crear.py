@@ -29,7 +29,7 @@ def create_site_review(site_id: int):
         "comment": string (opcional)
       }
     """
-    # Autenticación por sesión (en este proyecto no manejamos Bearer Token aún)
+    # Autenticación por sesión
     user_id = session.get("public_user_id")
     if not user_id:
         return _json_error("unauthorized", "Authentication required", http=401)
@@ -57,7 +57,7 @@ def create_site_review(site_id: int):
 
     # Validar rating 1..5 (entero)
     try:
-        # Aceptar números que representen enteros (p.ej. 4.0)
+        # Aceptar números que representen enteros
         rating_int = int(rating)
         if float(rating) != float(rating_int):
             details.setdefault("rating", []).append("Must be an integer")

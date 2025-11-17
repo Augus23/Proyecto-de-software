@@ -7,8 +7,9 @@ from sqlalchemy import (
     Enum as SQLEnum,
     Boolean,
     CheckConstraint,
-    UniqueConstraint,
     String,
+    Index,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
@@ -61,7 +62,17 @@ class Review(Base):
         CheckConstraint(
             "puntuacion >= 1 AND puntuacion <= 5", name="ck_puntuacion_range"
         ),
-        UniqueConstraint("user_id", "sitio_id", name="uq_user_sitio_review"),
+        # Unicidad lógica: un usuario solo puede tener UNA reseña activa por
+        # sitio.
+        # Permitimos crear una nueva si la anterior fue eliminada
+        # (eliminada=true).
+        Index(
+            "uq_user_sitio_review_active",
+            "user_id",
+            "sitio_id",
+            unique=True,
+            postgresql_where=text("eliminada = false"),
+        ),
     )
 
     def __repr__(self) -> str:
