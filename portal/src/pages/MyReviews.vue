@@ -20,15 +20,15 @@
       <div v-if="reviews.length > 0" class="reviews-list">
         <div v-for="r in reviews" :key="r.id" class="review-card">
           <div class="review-header">
-            <RouterLink :to="`/sitios/${r.site_id || r.sitio_id}`" class="site-link">
-              {{ r.sitio_nombre || `Sitio #${r.site_id || r.sitio_id}` }}
+            <RouterLink :to="`/sitios/${r.sitio_id}`" class="site-link">
+              {{ `Sitio #${r.site_id}` }}
             </RouterLink>
             <span class="rating">
-              <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= (r.puntuacion || r.rating || r.score) }">★</span>
-              <span class="rating-num">{{ r.puntuacion || r.rating || r.score }}/5</span>
+              <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= r.puntuacion }">★</span>
+              <span class="rating-num">{{ r.puntuacion }}/5</span>
             </span>
           </div>
-          <p class="comment">{{ r.texto || r.comment || r.text }}</p>
+          <p class="comment">{{ r.texto }}</p>
           <div class="meta">
             <span>Creada: {{ formatDate(r.inserted_at) }}</span>
             <span v-if="r.updated_at">· Actualizada: {{ formatDate(r.updated_at) }}</span>
