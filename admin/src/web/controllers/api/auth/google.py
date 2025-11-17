@@ -46,6 +46,21 @@ def google_callback():
         token = oauth.google.authorize_access_token()
         user_info = token.get("userinfo")
 
+        # Normalizar nombre y apellido
+        full_name = user_info.get("name") or ""
+        given = user_info.get("given_name")
+        family = user_info.get("family_name")
+
+        if not given:
+            if full_name:
+                given = full_name.split()[0]
+            else:
+                given = user_info["email"].split("@")[0]
+
+        if family is None and full_name:
+            parts = full_name.split()
+            family = parts[-1] if len(parts) > 1 else None
+
         # Crear o actualizar usuario público
         user = (
             db.session.query(User)
@@ -57,18 +72,22 @@ def google_callback():
             user = User(
                 google_id=user_info["sub"],
                 email=user_info["email"],
-                name=user_info.get("name") or user_info["email"].split("@")[0],
+                name=given,  # ← nombre
                 avatar=user_info.get("picture"),
-                surname=None,
+                surname=family,  # ← apellido (puede ser None)
                 _password=None,
                 is_admin=False,
                 active=True,
-                role_id=None,
+                role_id=1,
             )
             db.session.add(user)
         else:
-            user.name = user_info.get("name") or user.name
-            user.avatar = user_info.get("picture")
+            user.name = given or user.name
+            if family is not None:
+                user.surname = family
+            if not user.role_id:
+                user.role_id = 1
+            user.avatar = user_info.get("picture") or user.avatar
             user.updated_at = datetime.now(timezone.utc)
 
         db.session.commit()
