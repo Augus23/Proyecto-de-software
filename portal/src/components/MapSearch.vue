@@ -181,6 +181,36 @@ function getSiteLatLng(s) {
   return [la, lo];
 }
 
+function locateMe() {
+  if (!("geolocation" in navigator)) {
+    console.warn("Geolocation no soportada por el navegador");
+    return;
+  }
+  // Nota: requiere HTTPS (o localhost) para funcionar
+  const isLocal =
+    ["localhost", "127.0.0.1", "::1"].includes(location.hostname);
+  if (!window.isSecureContext && !isLocal) {
+    console.warn("Geolocation requiere HTTPS o localhost");
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const latlng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (map) {
+        map.setView(latlng, 13);
+        scheduleInvalidate();
+      }
+      placeMarker(latlng);
+      applySelection();
+      refreshSitesLayer(); // dibuja solo dentro del radio
+    },
+    (err) => {
+      console.warn("No se pudo obtener ubicación:", err?.message || err);
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+  );
+}
+
 onMounted(() => {
   map = L.map(mapEl.value, { center: [-34.6, -58.4], zoom: 5 });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);

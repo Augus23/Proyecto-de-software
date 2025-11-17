@@ -75,7 +75,7 @@ function onScroll() {
 
 const pages = computed(() => {
   const items = Array.isArray(props.sites) ? props.sites.length : 0;
-  const visible = vw.value >= 640 ? 3 : 2;
+  const visible = vw.value >= 640 ? 4 : 2; // antes 3 -> ahora 4
   return Math.max(1, Math.ceil(items / visible));
 });
 
@@ -187,8 +187,8 @@ onBeforeUnmount(() => {
 }
 @media (min-width: 640px) {
   .carousel-item {
-    flex: 0 0 calc(33.333% - 0.5rem);
-    max-width: calc(33.333% - 0.5rem);
+    flex: 0 0 calc(25% - 0.5625rem);  /* 4 por vista */
+    max-width: calc(25% - 0.5625rem);
   }
 }
 
