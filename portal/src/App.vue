@@ -1,6 +1,12 @@
 <!-- filepath: c:\Users\pedro\code\portal\src\App.vue -->
 <template>
   <div id="app">
+    <!-- Banner de error -->
+    <div v-if="showError" class="error-banner">
+      <p>{{ errorMessage }}</p>
+      <button @click="showError = false">✕</button>
+    </div>
+
     <nav class="navbar">
       <div class="navbar-brand">
         <RouterLink to="/">Portal de Sitios</RouterLink>
@@ -61,13 +67,55 @@
 <script setup>
 import { RouterView, RouterLink } from "vue-router";
 import { user, init, logout } from "@/services/authService";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue"; // ← Agregar watch
+import { useRoute, useRouter } from 'vue-router';
 
 const showMenu = ref(false);
+const showError = ref(false);
+const errorMessage = ref('');
+
+const route = useRoute();
+const router = useRouter();
+
+// ← CAMBIAR: Usar watch en vez de onMounted para detectar query params
+watch(() => route.query.error, (error) => {
+  console.log('🟢 Query param "error" cambió:', error);
+  
+  const errorMessages = {
+    'not_found': '❌ La página solicitada no existe.',
+    'server_error': '❌ Error del servidor. Intentá nuevamente.',
+    'auth_failed': '❌ Error al autenticar con Google. Intentá de nuevo.',
+    'login_failed': '❌ No se pudo iniciar sesión. Intentá de nuevo.',
+  };
+  
+  if (error && errorMessages[error]) {
+    console.log('🔴 Mostrando error:', error);
+    showError.value = true;
+    errorMessage.value = errorMessages[error];
+    
+    setTimeout(() => {
+      showError.value = false;
+      router.replace({ query: {} });
+    }, 5000);
+  }
+}, { immediate: true }); // ← immediate: true para que se ejecute al montar
 
 onMounted(() => {
   init();
+  
+  // Click fuera del menú para cerrarlo
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.user-menu')) {
+      showMenu.value = false;
+    }
+  });
 });
+
+function dismissError() {
+  showError.value = false;
+  // Limpiar el parámetro de error de la URL
+  router.replace({ query: {} });
+}
 
 function loginWithGoogle() {
   // Ir directo al backend para OAuth
@@ -94,6 +142,53 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.error-banner {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f44336;
+  color: white;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.error-banner p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.error-banner button {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.error-banner button:hover {
+  opacity: 0.8;
+}
+
 .navbar {
   display: flex;
   justify-content: space-between;

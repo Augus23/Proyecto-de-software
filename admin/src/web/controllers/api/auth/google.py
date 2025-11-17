@@ -1,4 +1,11 @@
-from flask import Blueprint, redirect, session as flask_session, make_response
+from flask import (
+    Blueprint,
+    redirect,
+    session as flask_session,
+    make_response,
+    request,
+    current_app,
+)
 from authlib.integrations.flask_client import OAuth
 from src.web.config import GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PORTAL_URL
 
@@ -15,7 +22,7 @@ def init_oauth(app):
         client_id=GOOGLE_CLIENT_ID,
         client_secret=GOOGLE_CLIENT_SECRET,
         server_metadata_url=(
-            "https://accounts.google.com/" ".well-known/openid-configuration"
+            "https://accounts.google.com/.well-known/openid-configuration"
         ),
         client_kwargs={"scope": "openid email profile"},
     )
@@ -24,14 +31,16 @@ def init_oauth(app):
 @bp.get("/google")
 def google_login():
     """Inicia el flujo de autenticación con Google."""
-    from flask import request
+    try:
+        redirect_after = request.args.get("redirect", "/")
+        flask_session["redirect_after_login"] = redirect_after
 
-    # Guardar la URL de redirect en la sesión
-    redirect_after = request.args.get("redirect", "/")
-    flask_session["redirect_after_login"] = redirect_after
+        redirect_uri = "http://localhost:5000/api/auth/google/callback"
+        return oauth.google.authorize_redirect(redirect_uri)
 
-    redirect_uri = "http://localhost:5000/api/auth/google/callback"
-    return oauth.google.authorize_redirect(redirect_uri)
+    except Exception as e:
+        print(f"❌ Error iniciando OAuth: {e}")
+        return redirect(f"{PORTAL_URL}/?error=login_failed"), 302
 
 
 @bp.get("/google/callback")
@@ -40,13 +49,11 @@ def google_callback():
     from src.core.database import db
     from src.core.auth.user import User
     from datetime import datetime, timezone
-    from flask import current_app
 
     try:
         token = oauth.google.authorize_access_token()
         user_info = token.get("userinfo")
 
-        # Normalizar nombre y apellido
         full_name = user_info.get("name") or ""
         given = user_info.get("given_name")
         family = user_info.get("family_name")
@@ -61,7 +68,6 @@ def google_callback():
             parts = full_name.split()
             family = parts[-1] if len(parts) > 1 else None
 
-        # Crear o actualizar usuario público
         user = (
             db.session.query(User)
             .filter_by(google_id=user_info["sub"])
@@ -72,9 +78,9 @@ def google_callback():
             user = User(
                 google_id=user_info["sub"],
                 email=user_info["email"],
-                name=given,  # ← nombre
+                name=given,
                 avatar=user_info.get("picture"),
-                surname=family,  # ← apellido (puede ser None)
+                surname=family,
                 _password=None,
                 is_admin=False,
                 active=True,
@@ -92,12 +98,10 @@ def google_callback():
 
         db.session.commit()
 
-        # Guardar en sesión
         flask_session.permanent = True
         flask_session["public_user_id"] = user.id
         flask_session.modified = True
 
-        # Crear respuesta y forzar guardado de sesión
         redirect_to = flask_session.pop("redirect_after_login", "/")
         response = make_response(redirect(f"{PORTAL_URL}{redirect_to}"))
         current_app.session_interface.save_session(
@@ -107,5 +111,5 @@ def google_callback():
         return response
 
     except Exception as e:
-        print(f"Error en Google OAuth: {e}")
-        return redirect(f"{PORTAL_URL}/?error=auth_failed")
+        print(f"❌ Error en OAuth callback: {e}")
+        return redirect(f"{PORTAL_URL}/?error=auth_failed"), 302
