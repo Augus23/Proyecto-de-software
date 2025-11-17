@@ -69,9 +69,9 @@
           </span>
         </div>
 
-        <span class="score">
-          {{ site.puntaje_promedio?.toFixed(1) || "0.0" }}
-        </span>
+        <p class="reviews-count">
+          {{ site.reviews_count || 0 }} reseña{{ (site.reviews_count || 0) === 1 ? '' : 's' }}
+        </p>
       </div>
 
       <button
@@ -433,6 +433,13 @@ function openReviewForm() {
 .add-review-btn:hover {
   background: #111827;
 }
+
+.reviews-count {
+  font-size: 0.95rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
 
 
 /* Responsive */
