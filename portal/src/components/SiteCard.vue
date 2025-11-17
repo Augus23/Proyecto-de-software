@@ -29,19 +29,23 @@
 <script setup>
 import { computed } from "vue";
 import { useRouter } from "vue-router";
+import { buildPublicImageUrl } from "@/utils/minio.js";
 
 const props = defineProps({ site: { type: Object, required: true } });
-
 const router = useRouter();
 function goToDetail() {
-  if (props.site.id) {
-    router.push({ name: "Detalle", params: { id: props.site.id } }).catch(()=>{});
-  }
+  if (props.site.id) router.push({ name: "Detalle", params: { id: props.site.id } }).catch(()=>{});
 }
 
-const cover = computed(() => props.site.cover || "/placeholder.jpg");
+// Obtener portada desde site.images (portrait true)
+const cover = computed(() => {
+  if (props.site.cover) return props.site.cover; // por compatibilidad si existiera
+  const imgs = Array.isArray(props.site.images) ? props.site.images : [];
+  const portraitImg = imgs.find(i => i && i.portrait);
+  const url = portraitImg?.url || null;
+  return buildPublicImageUrl(url) || "/placeholder.jpg";
+});
 
-// Puntaje desde la API privada: columna puntaje_promedio (num)
 const ratingValue = computed(() => {
   const v = props.site?.puntaje_promedio;
   if (v == null) return null;
@@ -50,7 +54,6 @@ const ratingValue = computed(() => {
   return (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, "");
 });
 
-// API pública: tags = array de strings
 const tagsList = computed(() =>
   Array.isArray(props.site.tags) ? props.site.tags.map(String).filter(Boolean) : []
 );

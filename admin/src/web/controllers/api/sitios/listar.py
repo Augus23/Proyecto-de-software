@@ -35,8 +35,7 @@ def _slugify(value: str) -> str:
 
 def _sitio_to_dict(sitio):
     """Convierte un objeto Sitio al esquema público de la API."""
-    # Tags como array de strings (slugs). Si no hay slug, usar nombre
-    # slugificado.
+    # Tags
     raw_tags = (
         (getattr(sitio, "tags", None) or []) if hasattr(sitio, "tags") else []
     )
@@ -51,13 +50,30 @@ def _sitio_to_dict(sitio):
             if slug:
                 tags.append(slug)
 
-    # Campos
+    # Timestamps
     inserted = getattr(sitio, "fecha_registro", None) or getattr(
         sitio, "inserted_at", None
     )
     updated = getattr(sitio, "fecha_actualizacion", None) or getattr(
         sitio, "updated_at", None
     )
+
+    # NUEVO: imágenes del sitio (url/title/description/order/portrait)
+    raw_images = getattr(sitio, "imagenes", []) or []
+    images = []
+    for im in raw_images:
+        images.append(
+            {
+                "id": getattr(im, "id", None),
+                "url": getattr(
+                    im, "url", None
+                ),  # clave/objeto en MinIO (p.ej. sitios/{id}/file.jpg)
+                "title": getattr(im, "title", None),
+                "description": getattr(im, "description", None),
+                "order": getattr(im, "order", None),
+                "portrait": bool(getattr(im, "portrait", False)),
+            }
+        )
 
     return {
         "id": getattr(sitio, "id", None),
@@ -85,6 +101,7 @@ def _sitio_to_dict(sitio):
         "updated_at": _iso_z(updated),
         "puntaje_promedio": getattr(sitio, "puntaje_promedio", None),
         "visitas": getattr(sitio, "visitas", None),
+        "images": images,
     }
 
 
