@@ -7,10 +7,10 @@
 
     <!-- Encabezado -->
     <header class="site-header">
-      <h1>{{ site.nombre }}</h1>
-      <p class="location">{{ site.ciudad }}, {{ site.provincia }}</p>
-      <span class="chip" :class="`chip-${site.estado_conservacion?.toLowerCase()}`">
-        {{ site.estado_conservacion }}
+      <h1>{{ site.name }}</h1>
+      <p class="location">{{ site.city }}, {{ site.province }}</p>
+      <span class="chip" :class="`chip-${site.state_of_conservation?.toLowerCase()}`">
+        {{ site.state_of_conservation }}
       </span>
     </header>
 
@@ -25,7 +25,7 @@
     <!-- Descripción -->
     <section class="description-section">
       <h2>Descripción</h2>
-      <p>{{ showFull ? site.descripcion_completa : site.descripcion_breve }}</p>
+      <p>{{ showFull ? site.description : site.short_description }}</p>
       <button class="toggle-btn" @click="showFull = !showFull">
         {{ showFull ? "Ver menos ▲" : "Ver más ▼" }}
       </button>
@@ -37,10 +37,10 @@
       <MapDetail :sitio="site" />
     </section>
 
-
     <!-- TAGS -->
     <section class="tags-section">
       <h2>Tags</h2>
+
       <div v-if="site.tags?.length" class="tags-list">
         <router-link
           v-for="tag in site.tags"
@@ -51,6 +51,7 @@
           {{ tag.nombre || tag.name || tag }}
         </router-link>
       </div>
+
       <p v-else class="no-tags">Este sitio no tiene tags asociados.</p>
     </section>
 
@@ -59,11 +60,18 @@
       <div class="rating-info">
         <h2>Calificación promedio</h2>
         <div class="stars">
-          <span v-for="n in 5" :key="n" :class="{ filled: n <= Math.round(site.puntaje_promedio) }">
+          <span
+            v-for="n in 5"
+            :key="n"
+            :class="{ filled: n <= Math.round(site.puntaje_promedio) }"
+          >
             {{ n <= Math.round(site.puntaje_promedio) ? "★" : "☆" }}
           </span>
         </div>
-        <span class="score">{{ site.puntaje_promedio?.toFixed(1) || "0.0" }}</span>
+
+        <span class="score">
+          {{ site.puntaje_promedio?.toFixed(1) || "0.0" }}
+        </span>
       </div>
 
       <button
@@ -75,6 +83,20 @@
         {{ isFavorite ? 'Favorito' : 'Marcar como favorito' }}
       </button>
     </section>
+
+    <!-- Reseñas -->
+    <section class="reviews-section">
+      <div class="reviews-header">
+        <h2>Reseñas</h2>
+
+        <button class="add-review-btn" @click="openReviewForm">
+          Agregar reseña
+        </button>
+      </div>
+
+      <ReviewList :siteId="site.id" />
+    </section>
+
   </div>
 </template>
 
@@ -83,6 +105,7 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import MapDetail from "@/components/MapDetail.vue";
 import { useAuth } from "@/composables/useAuth";
+import ReviewList from "@/components/ReviewList.vue";
 
 const props = defineProps({
   site: { type: Object, required: true }
@@ -95,12 +118,9 @@ const { isAuthenticated, requireAuth } = useAuth();
 const router = useRouter();
 
 function toggleFavorite() {
-  if (!requireAuth()) return; // redirige si no está logueado
-
+  if (!requireAuth()) return;
   isFavorite.value = !isFavorite.value;
-
-  // TODO: llamar a la API para persistir el cambio
-  // await toggleFavoriteAPI(props.site.id, isFavorite.value);
+  // TODO: llamar a la API
 }
 </script>
 
@@ -152,6 +172,19 @@ function toggleFavorite() {
   color: #111827;
 }
 
+.site-header {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+
 .location {
   color: #6b7280;
   font-size: 1.1rem;
@@ -165,6 +198,7 @@ function toggleFavorite() {
   font-size: 0.85rem;
   font-weight: 600;
   text-transform: capitalize;
+  width: auto; 
 }
 
 .chip-bueno {
@@ -369,6 +403,31 @@ function toggleFavorite() {
   background: #f87171;
   color: white;
 }
+
+.reviews-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.add-review-btn {
+  padding: 0.6rem 1.2rem;
+  background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+  transition: all 0.3s ease;
+}
+
+.add-review-btn:hover {
+  background: #111827;
+}
+
 
 /* Responsive */
 @media (max-width: 720px) {

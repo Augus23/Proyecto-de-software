@@ -3,7 +3,7 @@
     <LMap
       v-if="hasCoordinates"
       :zoom="14"
-      :center="[sitio.latitud, sitio.longitud]"
+      :center="[sitio.lat, sitio.long]"
       style="height: 350px; width: 100%; border-radius: 12px; overflow: hidden;"
     >
       <LTileLayer
@@ -12,10 +12,10 @@
       />
 
       <!-- Marcador -->
-      <LMarker :lat-lng="[sitio.latitud, sitio.longitud]">
+      <LMarker :lat-lng="[sitio.lat, sitio.long]">
         <LPopup>
-          <strong>{{ sitio.nombre }}</strong><br />
-          {{ sitio.descripcion_breve }}
+          <strong>{{ sitio.name }}</strong><br />
+          {{ sitio.short_description }}
         </LPopup>
       </LMarker>
     </LMap>
@@ -32,7 +32,7 @@ import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 
-// Fix para los íconos de Leaflet
+// Fix para íconos Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -40,7 +40,6 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 });
 
-// Props
 const props = defineProps({
   sitio: {
     type: Object,
@@ -48,12 +47,12 @@ const props = defineProps({
   },
 });
 
-// Validar que existan coordenadas
+// Verificar coordenadas usando lat/long nuevos
 const hasCoordinates = computed(() => {
   return (
     props.sitio &&
-    typeof props.sitio.latitud === "number" &&
-    typeof props.sitio.longitud === "number"
+    typeof props.sitio.lat === "number" &&
+    typeof props.sitio.long === "number"
   );
 });
 </script>

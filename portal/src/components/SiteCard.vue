@@ -22,6 +22,10 @@
       <p class="site-date" v-if="site.inserted_at">
         Agregado: {{ formattedInserted }}
       </p>
+
+      <button class="detail-btn" @click.stop="goToDetail">
+        Ver detalle
+      </button>
     </div>
   </div>
 </template>
@@ -35,8 +39,11 @@ const props = defineProps({ site: { type: Object, required: true } });
 const router = useRouter();
 function goToDetail() {
   if (props.site.id) {
-    router.push({ name: "Detalle", params: { id: props.site.id }, 
-    query: router.currentRoute.value.query }).catch(()=>{});
+    router.push({
+      name: "SitesDetail",
+      params: { id: props.site.id },
+      query: router.currentRoute.value.query
+    }).catch(() => {});
   }
 }
 
@@ -76,4 +83,30 @@ const formattedInserted = computed(() => {
 .tag { background:#eef2ff; color:#1e293b; padding:.18rem .4rem; font-size:.72rem; border-radius:999px; }
 .tag.more { background:#e5e7eb; color:#374151; }
 .site-date { margin:0; font-size:.7rem; color:#64748b; }
+
+.detail-btn {
+  margin-top: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  background: var(--c-primary);
+  color: #fff;
+
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+
+  transition: background 0.2s, transform 0.1s;
+}
+
+.detail-btn:hover {
+  background: var(--c-primary-600);
+  transform: translateY(-1px);
+}
+
+.detail-btn:active {
+  transform: translateY(0);
+}
+
 </style>
