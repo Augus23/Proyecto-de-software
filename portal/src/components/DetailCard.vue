@@ -122,6 +122,12 @@ function toggleFavorite() {
   isFavorite.value = !isFavorite.value;
   // TODO: llamar a la API
 }
+
+function openReviewForm() {
+  if (!requireAuth()) return; // si no está logueado, bloquear
+  router.push({ name: "SiteReviews", params: { siteId: props.site.id } });
+}
+
 </script>
 
 <style scoped>
