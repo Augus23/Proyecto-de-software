@@ -17,6 +17,7 @@ from src.core.auth import has_permission_code
 from src.web.controllers.api.sitios.listar import sites_api
 from src.web.controllers.api.favoritos.listar import favorites
 from src.web.controllers.api.sitios.detalle import sites_detail_api
+from src.web.controllers.api.reviews.listar import reviews_api
 from flask_cors import CORS
 from src.web.controllers.review_controller import bp as reviews_bp
 
@@ -68,6 +69,7 @@ def create_app(env="development", static_folder="../../static"):
     app.register_blueprint(flags_bp)
     app.register_blueprint(sites_api)
     app.register_blueprint(favorites)
+    app.register_blueprint(reviews_api)
     app.register_blueprint(reviews_bp)
     app.register_blueprint(sites_detail_api)
 
