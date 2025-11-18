@@ -22,11 +22,6 @@
             <p>{{ user.email }}</p>
           </div>
         </div>
-        
-        <!-- Nota informativa -->
-        <div class="info-banner">
-          <p>ℹ️ Este perfil es de solo lectura. La información se sincroniza automáticamente con tu cuenta de Google.</p>
-        </div>
       </div>
       
       <div v-else class="no-user">

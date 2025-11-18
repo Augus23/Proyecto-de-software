@@ -77,6 +77,22 @@ export async function deleteReview(siteId, reviewId) {
   }
   return { ok: true };
 }
+  
+// Nueva función para obtener MIS reseñas (usuario autenticado)
+export async function getMyReviews({ page = 1, perPage = 10 } = {}) {
+  const url = `${API_BASE}/api/sites/reviews/me?page=${page}&per_page=${perPage}`
+  const res = await fetch(url, {
+    method: 'GET',
+    credentials: 'include',
+    headers: { 'Accept': 'application/json' }
+  })
+  if (!res.ok) {
+    const txt = await res.text()
+    throw new Error(`Error ${res.status}: ${txt}`)
+  }
+  const json = await res.json()
+  return json.items || json.reviews || json.data || []
+}
 
 
 async function parseErrorResponse(res) {
