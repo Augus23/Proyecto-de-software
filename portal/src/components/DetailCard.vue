@@ -7,28 +7,27 @@
 
     <!-- Encabezado -->
     <header class="site-header">
-      <h1>{{ site.name }}</h1>
-      <p class="location">{{ site.city }}, {{ site.province }}</p>
-      <span class="chip" :class="`chip-${site.state_of_conservation?.toLowerCase()}`">
-        {{ site.state_of_conservation }}
+      <h1>{{ site.name || site.nombre }}</h1>
+      <p class="location">{{ site.city || site.ciudad }}, {{ site.province || site.provincia }}</p>
+      <span class="chip" :class="`chip-${(site.state_of_conservation || site.estado_conservacion)?.toLowerCase()}`">
+        {{ site.state_of_conservation || site.estado_conservacion }}
       </span>
     </header>
 
     <!-- Imágenes (portada + carrusel) -->
-    <section class="images-section">
-      <!-- Portada (siempre se muestra, con placeholder si no hay) -->
+    <section class="images-section" v-if="allImages.length">
+      <!-- Portada -->
       <div class="hero-image">
         <img :src="cover.url" :alt="cover.alt" />
       </div>
 
-      <!-- Carrusel (solo si hay más imágenes además de la portada) -->
+      <!-- Carrusel -->
       <div class="carousel" v-if="carouselImages.length">
-        <button class="nav prev" @click="prev">‹</button>
+        <button class="nav prev" @click="prev" aria-label="Imagen anterior">‹</button>
         <div class="viewport">
           <div
             class="track"
             :style="{ transform: `translateX(-${currentIndex * slideWidth}px)` }"
-            ref="trackEl"
           >
             <div
               v-for="img in carouselImages"
@@ -40,30 +39,40 @@
             </div>
           </div>
         </div>
-        <button class="nav next" @click="next">›</button>
+        <button class="nav next" @click="next" aria-label="Imagen siguiente">›</button>
 
-        <!-- Indicadores -->
         <div class="dots">
           <button
-            v-for="(img,i) in carouselImages"
+            v-for="(img, i) in carouselImages"
             :key="img.id || i"
             :class="['dot', { active: i === currentIndex }]"
             @click="go(i)"
-          />
+            :aria-label="`Ir a imagen ${i + 1} de ${carouselImages.length}`"
+          >
+            <span aria-hidden="true"></span>
+          </button>
         </div>
-      </div>
 
-      <!-- Mensaje cuando no hay galería -->
-      <p v-else-if="allImages.length <= 1" class="no-gallery">
-        Este sitio no tiene imágenes adicionales en la galería.
-      </p>
+      </div>
     </section>
+
+    <!-- ⚠️ Si no hay imágenes -->
+    <section class="images-section" v-else>
+      <div class="no-images">
+        📷 Este sitio no tiene imágenes disponibles.
+      </div>
+    </section>
+
 
     <!-- Descripción -->
     <section class="description-section">
       <h2>Descripción</h2>
-      <p>{{ showFull ? site.description : site.short_description }}</p>
-      <button class="toggle-btn" @click="showFull = !showFull">
+      <p>{{ showFull ? (site.description || site.descripcion_completa) : (site.short_description || site.descripcion_breve) }}</p>
+      <button
+        class="toggle-btn"
+        @click="showFull = !showFull"
+        :aria-expanded="showFull.toString()"
+      >
         {{ showFull ? "Ver menos ▲" : "Ver más ▼" }}
       </button>
     </section>
@@ -77,8 +86,7 @@
     <!-- TAGS -->
     <section class="tags-section">
       <h2>Tags</h2>
-
-      <div v-if="site.tags?.length" class="tags-list">
+      <div v-if="(site.tags && site.tags.length)" class="tags-list">
         <router-link
           v-for="tag in site.tags"
           :key="tag.id || tag.slug || tag"
@@ -88,7 +96,6 @@
           {{ tag.nombre || tag.name || tag }}
         </router-link>
       </div>
-
       <p v-else class="no-tags">Este sitio no tiene tags asociados.</p>
     </section>
 
@@ -113,10 +120,15 @@
         class="favorite-btn"
         :class="{ favorited: isFavorite }"
         @click="toggleFavorite"
+        :aria-pressed="isFavorite.toString()"
+        :aria-label="isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito'"
       >
-        <span>{{ isFavorite ? '❤️' : '🤍' }}</span>
-        {{ isFavorite ? 'Favorito' : 'Marcar como favorito' }}
+        <span aria-hidden="true">{{ isFavorite ? '❤️' : '🤍 Favorito' }}</span>
+        <span class="sr-only">
+          {{ isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito' }}
+        </span>
       </button>
+
     </section>
 
     <!-- Reseñas -->
@@ -173,7 +185,7 @@ const cover = computed(() => {
   return (
     allImages.value.find(i => i.portrait) ||
     allImages.value[0] ||
-    { url: "/placeholder.jpg", alt: "Sin imagen disponible" } // ← Siempre retorna algo
+    { url: "/placeholder.jpg", alt: "sin imagen" }
   );
 });
 
@@ -184,7 +196,6 @@ const carouselImages = computed(() =>
 /* Carrusel */
 const currentIndex = ref(0);
 const slideWidth = 150; // px ancho fijo (puedes ajustar)
-const trackEl = ref(null);
 
 function next() {
   if (!carouselImages.value.length) return;
@@ -292,6 +303,20 @@ function openReviewForm() {
   object-fit: cover;
 }
 
+.no-images {
+  width: 100%;
+  height: 300px;
+  background: #f3f4f6;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+
 .nav {
   position: absolute;
   top: calc(50% - 18px);
@@ -336,6 +361,24 @@ function openReviewForm() {
   transform: scale(1.25);
 }
 
+.dots button span {
+  display: none;
+}
+
+.map-section {
+  background: #fff;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.map-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  color: #111827;
+}
+
+
 /* Botón Volver */
 .back-link {
   display: inline-flex;
@@ -359,7 +402,7 @@ function openReviewForm() {
 .back-link .arrow { font-size: 1.2rem; transition: transform 0.3s ease; }
 .back-link:hover .arrow { transform: translateX(-3px); }
 
-/* Header */
+/* Header (resto igual) */
 .site-header h1 {
   font-size: 2rem;
   margin: 0 0 0.5rem;
@@ -443,29 +486,7 @@ function openReviewForm() {
   cursor: pointer;
   transition: background 0.2s;
 }
-
-.tag:hover {
-  background: #bfdbfe; /* opcional, efecto hover igual que otros botones */
-}
-
-
-/* Map */
-.map-section h2 {
-  font-size: 1.5rem;
-  margin: 0 0 0.75rem;
-  color: #111827;
-}
-
-.map-placeholder {
-  width: 100%;
-  height: 350px;
-  background: #e5e7eb;
-  border-radius: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #6b7280;
-}
+.tag:hover { background: #bfdbfe; }
 
 .rating-section {
   display: flex;
@@ -518,16 +539,19 @@ function openReviewForm() {
 .add-review-btn:hover { background: #111827; }
 .reviews-count { font-size: 0.95rem; color: #6b7280; margin-top: 0.25rem; }
 
-/* Mensaje sin galería */
-.no-gallery {
-  text-align: center;
-  padding: 1rem;
-  color: #6b7280;
-  font-style: italic;
-  background: #f9fafb;
-  border-radius: 8px;
-  margin-top: 0.5rem;
+/* Utilizado para accesibilidad: contenido solo visible para lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
+
 
 /* Responsive */
 @media (max-width: 720px) {
