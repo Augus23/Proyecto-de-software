@@ -25,26 +25,18 @@ export async function listApprovedReviews(siteId, { page = 1, perPage = 10 } = {
 }
 
 // (Sin función getMyReview: no existe endpoint especificado para obtener la reseña del usuario)
+
 export async function getMyReview(siteId) {
-  const url = `${sitePath(siteId)}/reviews/mine`;
+  const url = `${sitePath(siteId)}/reviews/me`;
   const res = await fetch(url, { credentials: 'include' });
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Error obteniendo mi reseña (${res.status}): ${text}`);
+    // devolver null si no autenticado o no existe
+    if (res.status === 401) return { review: null, notAuthenticated: true };
+    const txt = await res.text();
+    throw new Error(`Error obteniendo mi reseña (${res.status}): ${txt}`);
   }
-  const raw = await res.json();
-  if (!raw || raw.review === null) return null;
-  const src = raw.review ? raw.review : raw; // compatibilidad por respuesta sin envoltura
-  return {
-    id: src.id,
-    site_id: src.site_id,
-    score: src.rating,
-    text: src.comment,
-    status: src.status || src.estado,
-    reject_reason: src.reject_reason || src.motivo_rechazo || null,
-    inserted_at: src.inserted_at,
-    updated_at: src.updated_at,
-  };
+  const json = await res.json();
+  return json; // { review: {...} } o { review: null }
 }
 
 export async function createReview(siteId, { score, text }) {
@@ -67,13 +59,13 @@ export async function createReview(siteId, { score, text }) {
     score: raw.rating,
     text: raw.comment,
     status: raw.status || raw.estado,
-    reject_reason: raw.reject_reason || raw.motivo_rechazo || null,
+    estado: raw.estado,
+    motivo_rechazo: raw.motivo_rechazo,
     inserted_at: raw.inserted_at,
     updated_at: raw.updated_at,
   };
 }
 
-// (Sin función update: la especificación actual no define endpoint de edición)
 
 export async function deleteReview(siteId, reviewId) {
   const url = `${sitePath(siteId)}/reviews/${encodeURIComponent(reviewId)}`;

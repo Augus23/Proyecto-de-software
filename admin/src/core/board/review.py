@@ -71,7 +71,12 @@ class Review(Base):
             "user_id",
             "sitio_id",
             unique=True,
-            postgresql_where=text("eliminada = false"),
+            # Permitir crear una nueva reseña si la anterior fue eliminada
+            # o fue rechazada. Esto evita que un estado 'Rechazada' bloquee
+            # la creación de una reseña nueva por el mismo usuario.
+            postgresql_where=text(
+                "eliminada = false AND estado != 'Rechazada'"
+            ),
         ),
     )
 

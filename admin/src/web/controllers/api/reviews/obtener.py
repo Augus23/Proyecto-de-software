@@ -63,8 +63,6 @@ def get_site_review(site_id: int, review_id: int):
             "comment": review.texto,
             "inserted_at": iso_inserted,
             "updated_at": iso_inserted,
-            "status": estado,
-            "reject_reason": None,
         }
         return jsonify(response), 200
 
@@ -95,7 +93,5 @@ def get_site_review(site_id: int, review_id: int):
         "comment": review.texto,
         "inserted_at": iso_inserted,
         "updated_at": iso_inserted,
-        "status": estado,
-        "reject_reason": getattr(review, "motivo_rechazo", None),
     }
     return jsonify(response), 200

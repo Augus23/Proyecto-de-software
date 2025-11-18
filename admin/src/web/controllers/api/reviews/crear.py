@@ -108,8 +108,6 @@ def create_site_review(site_id: int, current_user):
         )
 
     inserted = review.inserted_at or datetime.now(timezone.utc)
-    # Estado inicial (enum value legible) y sin motivo de rechazo
-    estado_value = getattr(review.estado, "value", None)
     response = {
         "id": review.id,
         "site_id": site_id,
@@ -121,7 +119,5 @@ def create_site_review(site_id: int, current_user):
         "updated_at": inserted.astimezone(timezone.utc)
         .isoformat()
         .replace("+00:00", "Z"),
-        "status": estado_value,
-        "reject_reason": None,
     }
     return jsonify(response), 201

@@ -1,6 +1,6 @@
 <template>
   <div class="review-form">
-    <h3 class="title">{{ hasExisting ? 'Reseña existente' : 'Nueva reseña' }}</h3>
+    <h3 class="title">{{ hasExisting && !isRejected ? 'Reseña existente' : (isRejected ? 'Tu reseña fue rechazada' : 'Nueva reseña') }}</h3>
     <form @submit.prevent="handleSubmit">
       <label class="field">
         <span>Puntuación</span>
@@ -14,9 +14,10 @@
       </label>
       <p v-if="error" class="error">{{ error }}</p>
       <p v-if="pendingInfo" class="info">{{ pendingInfo }}</p>
+      <p v-if="isRejected" class="info">Motivo de rechazo: {{ props.existingReview?.motivo_rechazo }}</p>
       <div class="actions">
-        <button type="submit" :disabled="submitting">
-          {{ submitting ? 'Guardando…' : (hasExisting ? 'Publicar (editar no soportado)' : 'Publicar') }}
+        <button type="submit" :disabled="submitting || (hasExisting && !isRejected)">
+          {{ submitting ? 'Guardando…' : 'Publicar' }}
         </button>
         <button
           v-if="hasExisting"
@@ -27,10 +28,7 @@
         >Eliminar</button>
       </div>
     </form>
-    <p v-if="hasExisting && isRejected" class="rejected-reason">
-      Reseña rechazada: {{ existingRejectReason || 'sin motivo proporcionado' }}
-    </p>
-    <p v-if="hasExisting && !isRejected" class="notice">La edición no está disponible con la especificación actual.</p>
+    <p v-if="hasExisting && pendingInfo" class="notice">{{ pendingInfo }}</p>
   </div>
 </template>
 
@@ -53,9 +51,7 @@ const error = ref('');
 const pendingInfo = ref('');
 
 const hasExisting = computed(() => !!props.existingReview && (props.existingReview.id));
-const existingStatus = computed(() => props.existingReview?.status || props.existingReview?.estado || null);
-const isRejected = computed(() => (existingStatus.value || '').toLowerCase() === 'rechazada' || (existingStatus.value || '').toLowerCase() === 'rejected');
-const existingRejectReason = computed(() => props.existingReview?.reject_reason || props.existingReview?.motivo_rechazo || null);
+const isRejected = computed(() => !!props.existingReview && (String(props.existingReview?.estado || '').toLowerCase() === 'rechazada'));
 
 watch(() => props.existingReview, (nv) => {
   score.value = nv?.score ?? nv?.puntuacion ?? 5;
@@ -72,22 +68,23 @@ async function handleSubmit() {
   pendingInfo.value = '';
   const validationMsg = validateReviewFields({ score: score.value, text: text.value });
   if (validationMsg) { handleError(validationMsg); return; }
+
+  // No está permitido editar reseñas. Si existe una reseña y NO está
+  // rechazada, bloquear el envío y pedir eliminación explícita.
+  if (hasExisting.value && !isRejected.value) {
+    handleError('No puedes editar la reseña. Si quieres publicar otra, elimina la existente.');
+    return;
+  }
+
   submitting.value = true;
   try {
-    let resp;
-    if (hasExisting.value) {
-      // Edición no soportada: abortar y avisar
-      handleError('La edición de reseñas no está en la especificación actual.');
-      submitting.value = false;
-      return;
-    }
-    resp = await createReview(props.siteId, { score: score.value, text: text.value });
+    // Si no hay reseña previa, o la previa fue rechazada, creamos una nueva
+    const resp = await createReview(props.siteId, { score: score.value, text: text.value });
     const st = (resp?.status || resp?.estado || '').toLowerCase();
     if (st && st !== 'approved' && st !== 'aprobada') {
       pendingInfo.value = 'Tu reseña está pendiente de aprobación.';
     }
     emit('saved', resp);
-    // Mensaje claro al usuario (alert simple para mantener scope del issue)
     alert('Reseña guardada correctamente');
   } catch (e) {
     handleError(e?.message || 'Error guardando la reseña');

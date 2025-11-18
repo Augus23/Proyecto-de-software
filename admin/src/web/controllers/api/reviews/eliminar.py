@@ -1,6 +1,7 @@
 from flask import session, jsonify
 from src.core import board
 from src.web.controllers.api.reviews.listar import reviews_api
+from src.web.controllers.api.auth.helpers import require_public_auth
 
 
 def _json_error(code: str, message: str, http=400):
@@ -8,7 +9,8 @@ def _json_error(code: str, message: str, http=400):
 
 
 @reviews_api.delete("/<int:site_id>/reviews/<int:review_id>")
-def delete_site_review(site_id: int, review_id: int):
+@require_public_auth
+def delete_site_review(site_id: int, review_id: int, current_user):
     """DELETE /api/sites/<site_id>/reviews/<review_id>
     Elimina (lógicamente) una reseña por su ID.
 
@@ -18,7 +20,7 @@ def delete_site_review(site_id: int, review_id: int):
       - Si la reseña no existe o ya está eliminada, 404.
       - 204 sin contenido en éxito.
     """
-    user_id = session.get("public_user_id")
+    user_id = int(current_user.id)
     if not user_id:
         return _json_error("unauthorized", "Autenticación requerida", http=401)
 
