@@ -281,4 +281,16 @@ function openReviewForm() {
 @media (max-width: 720px) {
   .back-link { width: 100%; justify-content: center; }
 }
+
+@media (max-width: 640px) {
+  .header-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .btn-favorite {
+    width: 100%;
+    justify-content: center;
+  }
+}
 </style>
