@@ -14,11 +14,43 @@
       </span>
     </header>
 
-    <!-- Imágenes -->
-    <section class="images-section">
-      <div class="hero-image">Imagen de portada (espacio reservado)</div>
-      <div class="gallery">
-        <div v-for="i in 4" :key="i" class="gallery-item">Imagen {{ i }}</div>
+    <!-- Imágenes (portada + carrusel) -->
+    <section class="images-section" v-if="allImages.length">
+      <!-- Portada -->
+      <div class="hero-image">
+        <img :src="cover.url" :alt="cover.alt" />
+      </div>
+
+      <!-- Carrusel -->
+      <div class="carousel" v-if="carouselImages.length">
+        <button class="nav prev" @click="prev">‹</button>
+        <div class="viewport">
+          <div
+            class="track"
+            :style="{ transform: `translateX(-${currentIndex * slideWidth}px)` }"
+            ref="trackEl"
+          >
+            <div
+              v-for="img in carouselImages"
+              :key="img.id"
+              class="slide"
+              :style="{ width: slideWidth + 'px' }"
+            >
+              <img :src="img.url" :alt="img.alt" loading="lazy" />
+            </div>
+          </div>
+        </div>
+        <button class="nav next" @click="next">›</button>
+
+        <!-- Indicadores -->
+        <div class="dots">
+          <button
+            v-for="(img,i) in carouselImages"
+            :key="img.id || i"
+            :class="['dot', { active: i === currentIndex }]"
+            @click="go(i)"
+          />
+        </div>
       </div>
     </section>
 
@@ -63,17 +95,15 @@
           <span
             v-for="n in 5"
             :key="n"
-            :class="{ filled: n <= Math.round(site.puntaje_promedio) }"
+            :class="{ filled: n <= Math.round(site.puntaje_promedio || site.avg_rating || 0) }"
           >
-            {{ n <= Math.round(site.puntaje_promedio) ? "★" : "☆" }}
+            {{ n <= Math.round(site.puntaje_promedio || site.avg_rating || 0) ? "★" : "☆" }}
           </span>
         </div>
-
         <p class="reviews-count">
           {{ site.reviews_count || 0 }} reseña{{ (site.reviews_count || 0) === 1 ? '' : 's' }}
         </p>
       </div>
-
       <button
         class="favorite-btn"
         :class="{ favorited: isFavorite }"
@@ -88,24 +118,22 @@
     <section class="reviews-section">
       <div class="reviews-header">
         <h2>Reseñas</h2>
-
         <button class="add-review-btn" @click="openReviewForm">
           Agregar reseña
         </button>
       </div>
-
       <ReviewList :siteId="site.id" />
     </section>
-
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { useRouter } from "vue-router";
 import MapDetail from "@/components/MapDetail.vue";
 import { useAuth } from "@/composables/useAuth";
 import ReviewList from "@/components/ReviewList.vue";
+import { buildPublicImageUrl } from "@/utils/minio.js";
 
 const props = defineProps({
   site: { type: Object, required: true }
@@ -113,21 +141,82 @@ const props = defineProps({
 
 const showFull = ref(false);
 const isFavorite = ref(props.site.favorito || false);
-
-const { isAuthenticated, requireAuth } = useAuth();
+const { requireAuth } = useAuth();
 const router = useRouter();
 
+/* Imagenes */
+const rawImages = computed(() => {
+  // acepta site.images / site.imagenes
+  const arr = props.site.images || props.site.imagenes || [];
+  return Array.isArray(arr) ? arr : [];
+});
+
+const allImages = computed(() =>
+  rawImages.value
+    .filter(i => i && (i.url || i.path))
+    .map(i => ({
+      id: i.id,
+      url: buildPublicImageUrl(i.url || i.path) || "/placeholder.jpg",
+      portrait: !!i.portrait,
+      order: i.order ?? 999,
+      alt: props.site.name || props.site.nombre || "imagen sitio"
+    }))
+    .sort((a,b) => a.order - b.order)
+);
+
+const cover = computed(() => {
+  return (
+    allImages.value.find(i => i.portrait) ||
+    allImages.value[0] ||
+    { url: "/placeholder.jpg", alt: "sin imagen" }
+  );
+});
+
+const carouselImages = computed(() =>
+  allImages.value.filter(i => i.id !== cover.value.id)
+);
+
+/* Carrusel */
+const currentIndex = ref(0);
+const slideWidth = 150; // px ancho fijo (puedes ajustar)
+const trackEl = ref(null);
+
+function next() {
+  if (!carouselImages.value.length) return;
+  currentIndex.value =
+    (currentIndex.value + 1) % carouselImages.value.length;
+}
+function prev() {
+  if (!carouselImages.value.length) return;
+  currentIndex.value =
+    (currentIndex.value - 1 + carouselImages.value.length) %
+    carouselImages.value.length;
+}
+function go(i) {
+  if (i >= 0 && i < carouselImages.value.length) currentIndex.value = i;
+}
+
+/* Auto-play opcional (comentar si no se quiere) */
+let timer = null;
+onMounted(() => {
+  if (carouselImages.value.length > 1) {
+    timer = setInterval(next, 5000);
+  }
+});
+onBeforeUnmount(() => {
+  if (timer) clearInterval(timer);
+});
+
+/* Favoritos / reseñas */
 function toggleFavorite() {
   if (!requireAuth()) return;
   isFavorite.value = !isFavorite.value;
-  // TODO: llamar a la API
+  // TODO: API
 }
-
 function openReviewForm() {
-  if (!requireAuth()) return; // si no está logueado, bloquear
+  if (!requireAuth()) return;
   router.push({ name: "SiteReviews", params: { siteId: props.site.id } });
 }
-
 </script>
 
 <style scoped>
@@ -140,7 +229,109 @@ function openReviewForm() {
   margin: 0 auto;
 }
 
-/* Botón Volver - Azul/Celeste cuadrado redondeado */
+/* Portada */
+.hero-image {
+  width: 100%;
+  height: 300px;
+  background: #e5e7eb;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Carrusel */
+.carousel {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  padding: .75rem .75rem 1.75rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+.viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.track {
+  display: flex;
+  gap: .5rem;
+  transition: transform .4s ease;
+  will-change: transform;
+  padding-bottom: .25rem;
+}
+
+.slide {
+  flex: 0 0 auto;
+  height: 110px;
+  border-radius: 8px;
+  background: #f3f4f6;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav {
+  position: absolute;
+  top: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: rgba(0,0,0,.35);
+  color: #fff;
+  font-size: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  backdrop-filter: blur(2px);
+  transition: background .2s;
+}
+.nav:hover { background: rgba(0,0,0,.55); }
+.nav.prev { left: 8px; }
+.nav.next { right: 8px; }
+
+.dots {
+  position: absolute;
+  left: 0;
+  bottom: .4rem;
+  width: 100%;
+  display:flex;
+  justify-content:center;
+  gap:.4rem;
+}
+.dot {
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#d1d5db;
+  border:none;
+  cursor:pointer;
+  transition: background .25s, transform .25s;
+}
+.dot.active {
+  background:#0EA5E9;
+  transform: scale(1.25);
+}
+
+/* Botón Volver */
 .back-link {
   display: inline-flex;
   align-items: center;
@@ -155,21 +346,13 @@ function openReviewForm() {
   transition: all 0.3s ease;
   width: fit-content;
 }
-
 .back-link:hover {
   background: linear-gradient(135deg, #0284C7 0%, #0891B2 100%);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
 }
-
-.back-link .arrow {
-  font-size: 1.2rem;
-  transition: transform 0.3s ease;
-}
-
-.back-link:hover .arrow {
-  transform: translateX(-3px);
-}
+.back-link .arrow { font-size: 1.2rem; transition: transform 0.3s ease; }
+.back-link:hover .arrow { transform: translateX(-3px); }
 
 /* Header */
 .site-header h1 {
@@ -177,7 +360,6 @@ function openReviewForm() {
   margin: 0 0 0.5rem;
   color: #111827;
 }
-
 .site-header {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -189,14 +371,11 @@ function openReviewForm() {
   gap: 0.5rem;
   align-items: flex-start;
 }
-
-
 .location {
   color: #6b7280;
   font-size: 1.1rem;
   margin: 0 0 0.5rem;
 }
-
 .chip {
   display: inline-block;
   padding: 0.4rem 0.8rem;
@@ -204,81 +383,28 @@ function openReviewForm() {
   font-size: 0.85rem;
   font-weight: 600;
   text-transform: capitalize;
-  width: auto; 
 }
+.chip-bueno { background: #d1fae5; color: #065f46; }
+.chip-regular { background: #fef3c7; color: #92400e; }
+.chip-malo { background: #fee2e2; color: #991b1b; }
 
-.chip-bueno {
-  background: #d1fae5;
-  color: #065f46;
-}
-
-.chip-regular {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.chip-malo {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-/* Images */
-.images-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.hero-image {
-  width: 100%;
-  height: 300px;
-  background: #e5e7eb;
-  border-radius: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #6b7280;
-}
-
-.gallery {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-}
-
-.gallery-item {
-  min-width: 150px;
-  height: 120px;
-  background: #f3f4f6;
-  border-radius: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #9ca3af;
-  font-size: 0.9rem;
-}
-
-/* Description */
+/* Descripción / resto se mantiene */
 .description-section {
   background: #fff;
   padding: 1.25rem;
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
-
 .description-section h2 {
   margin: 0 0 0.75rem;
   font-size: 1.5rem;
   color: #111827;
 }
-
 .description-section p {
   line-height: 1.6;
   color: #374151;
   margin: 0 0 0.75rem;
 }
-
-/* Botón Ver más/menos - Azul/Celeste cuadrado redondeado */
 .toggle-btn {
   padding: 0.6rem 1.2rem;
   background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
@@ -291,30 +417,15 @@ function openReviewForm() {
   box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
   transition: all 0.3s ease;
 }
-
 .toggle-btn:hover {
   background: linear-gradient(135deg, #2563EB 0%, #0891B2 100%);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
-.toggle-btn:active {
-  transform: translateY(0);
-}
-
-/* Tags */
-.tags-section h2 {
-  font-size: 1.25rem;
-  margin: 0 0 0.75rem;
-  color: #111827;
-}
-
-.tags-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
+/* Tags / rating / reviews (igual que antes) */
+.tags-section h2 { font-size: 1.25rem; margin: 0 0 0.75rem; color: #111827; }
+.tags-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .tag {
   display: inline-block;
   padding: 0.5rem 0.75rem;
@@ -323,7 +434,7 @@ function openReviewForm() {
   border-radius: 1rem;
   font-size: 0.9rem;
   font-weight: 500;
-  text-decoration: none; /* quita subrayado de link */
+  text-decoration: none;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -351,7 +462,6 @@ function openReviewForm() {
   color: #6b7280;
 }
 
-/* Rating */
 .rating-section {
   display: flex;
   justify-content: space-between;
@@ -362,29 +472,9 @@ function openReviewForm() {
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
-
-.rating-info h2 {
-  font-size: 1.25rem;
-  margin: 0 0 0.5rem;
-  color: #111827;
-}
-
-.stars {
-  font-size: 1.5rem;
-  color: #d1d5db;
-}
-
-.stars .filled {
-  color: #fbbf24;
-}
-
-.score {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #374151;
-  margin-left: 0.5rem;
-}
-
+.rating-info h2 { font-size: 1.25rem; margin: 0 0 0.5rem; color: #111827; }
+.stars { font-size: 1.5rem; color: #d1d5db; }
+.stars .filled { color: #fbbf24; }
 .favorite-btn {
   padding: 0.65rem 1.4rem;
   background: #fda4af;
@@ -399,16 +489,8 @@ function openReviewForm() {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   transition: background 0.2s, transform 0.2s;
 }
-
-.favorite-btn:hover {
-  background: #fb7185;
-  transform: translateY(-2px);
-}
-
-.favorite-btn.favorited {
-  background: #f87171;
-  color: white;
-}
+.favorite-btn:hover { background: #fb7185; transform: translateY(-2px); }
+.favorite-btn.favorited { background: #f87171; color: white; }
 
 .reviews-header {
   display: flex;
@@ -416,7 +498,6 @@ function openReviewForm() {
   align-items: center;
   margin-bottom: 0.75rem;
 }
-
 .add-review-btn {
   padding: 0.6rem 1.2rem;
   background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
@@ -429,39 +510,16 @@ function openReviewForm() {
   box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
   transition: all 0.3s ease;
 }
-
-.add-review-btn:hover {
-  background: #111827;
-}
-
-.reviews-count {
-  font-size: 0.95rem;
-  color: #6b7280;
-  margin-top: 0.25rem;
-}
-
-
+.add-review-btn:hover { background: #111827; }
+.reviews-count { font-size: 0.95rem; color: #6b7280; margin-top: 0.25rem; }
 
 /* Responsive */
 @media (max-width: 720px) {
-  .site-header h1 {
-    font-size: 1.5rem;
-  }
-  
-  .rating-section {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  
-  .favorite-btn {
-    width: 100%;
-    justify-content: center;
-  }
-  
-  .back-link {
-    width: 100%;
-    justify-content: center;
-  }
-
+  .site-header h1 { font-size: 1.5rem; }
+  .rating-section { flex-direction: column; align-items: flex-start; }
+  .favorite-btn { width: 100%; justify-content: center; }
+  .back-link { width: 100%; justify-content: center; }
+  .nav.prev, .nav.next { top: calc(50% - 16px); }
+  .slide { height: 90px; }
 }
 </style>
