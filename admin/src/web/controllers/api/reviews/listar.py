@@ -119,7 +119,7 @@ def list_my_reviews():
     - per_page: elementos por página (1 a 100). Default: 10
     """
     try:
-        user_id = session.get("public_user_id")
+        user_id = flask_session.get("public_user_id")
         if not user_id:
             return jsonify({"error": "No autenticado"}), 401
 
