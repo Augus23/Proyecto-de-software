@@ -41,12 +41,8 @@ const sites = ref([]);
 const loading = ref(false);
 const page = ref(1);
 const perPage = 6;
-
-// sección "Más visitados"
 const popularSites = ref([]);
 const loadingPopular = ref(false);
-
-// nueva sección "Mejor puntuados"
 const bestSites = ref([]);
 const loadingBest = ref(false);
 
@@ -59,7 +55,6 @@ async function loadSites({ pageNum = 1, q = null } = {}) {
     loading.value = false;
   }
 }
-
 async function loadPopular() {
   loadingPopular.value = true;
   try {
@@ -69,7 +64,6 @@ async function loadPopular() {
     loadingPopular.value = false;
   }
 }
-
 async function loadBest() {
   loadingBest.value = true;
   try {
@@ -80,15 +74,20 @@ async function loadBest() {
   }
 }
 
+// MODIFICADO: redirigir a SitesList con el término como filtro
 function onSearch(term) {
-  page.value = 1;
-  loadSites({ pageNum: 1, q: term });
+  const value = (term || "").trim();
+  router.push({
+    name: "SitesList",
+    query: {
+      name: value || undefined,
+      order_by: "latest",
+      page: 1
+    }
+  }).catch(()=>{});
 }
 
 function goToList(orderBy = "latest") {
-  console.log("goToList called ->", orderBy);
-  const r = router.getRoutes().find(rt => rt.name === "SitesList");
-  console.log("route SitesList exists:", !!r, r);
   router.push({ name: "SitesList", query: { order_by: orderBy } }).catch(()=>{});
 }
 
