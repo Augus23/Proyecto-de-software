@@ -1,7 +1,10 @@
 <template>
   <div class="review-form">
-    <h3 class="title">{{ hasExisting && !isRejected ? 'Reseña existente' : (isRejected ? 'Tu reseña fue rechazada' : 'Nueva reseña') }}</h3>
-    <form @submit.prevent="handleSubmit">
+    <h3 class="title">
+      {{ isApproved ? 'Tu reseña aprobada' : (hasExisting && !isRejected ? 'Reseña existente' : (isRejected ? 'Tu reseña fue rechazada' : 'Nueva reseña')) }}
+    </h3>
+    <div v-if="isApproved" class="info">Ya publicaste una reseña aprobada. Elimina la actual si deseas crear otra.</div>
+    <form v-else @submit.prevent="handleSubmit">
       <label class="field">
         <span>Puntuación</span>
         <select v-model.number="score">
@@ -53,6 +56,7 @@ const pendingInfo = ref('');
 
 const hasExisting = computed(() => !!props.existingReview && (props.existingReview.id));
 const isRejected = computed(() => !!props.existingReview && (String(props.existingReview?.estado || '').toLowerCase() === 'rechazada'));
+const isApproved = computed(() => !!props.existingReview && ['aprobada','approved'].includes(String(props.existingReview?.estado || '').toLowerCase()));
 
 watch(() => props.existingReview, (nv) => {
   score.value = nv?.score ?? nv?.puntuacion ?? 5;
