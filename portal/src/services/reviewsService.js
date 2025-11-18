@@ -65,7 +65,7 @@ export async function deleteReview(siteId, reviewId) {
 }
   
 // Nueva función para obtener MIS reseñas (usuario autenticado)
-export async function getMyReviews({ page = 1, perPage = 50 } = {}) {
+export async function getMyReviews({ page = 1, perPage = 10 } = {}) {
   const url = `${API_BASE}/api/sites/reviews/me?page=${page}&per_page=${perPage}`
   const res = await fetch(url, {
     method: 'GET',

@@ -1,180 +1,244 @@
 <template>
-  <div class="page">
-    <h1>Mis reseñas</h1>
-    <p class="subtitle">Reseñas que dejaste en sitios turísticos</p>
+  <div class="my-reviews-page">
+    <header class="page-header">
+      <h1>Mis Reseñas</h1>
+      <p class="subtitle">Administra las reseñas que has publicado en diferentes sitios</p>
+    </header>
 
-    <!-- Loading -->
-    <div v-if="loading" class="empty-state">
+    <!-- Estado de carga inicial -->
+    <div v-if="loading && !reviews.length" class="state-card loading-state">
+      <div class="spinner"></div>
       <p>Cargando tus reseñas...</p>
     </div>
 
-    <!-- Error -->
-    <div v-else-if="error" class="empty-state error">
+    <!-- Estado de error -->
+    <div v-else-if="error && !reviews.length" class="state-card error-state">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <h3>Error al cargar</h3>
       <p>{{ error }}</p>
-      <RouterLink to="/sitios" class="btn-primary">Explorar sitios</RouterLink>
+      <button @click="loadMyReviews" class="btn-retry">Reintentar</button>
     </div>
 
-    <!-- Contenido -->
-    <div v-else>
-      <!-- Lista de reseñas (si hay) -->
-      <div v-if="reviews.length > 0" class="reviews-list">
-        <div v-for="r in reviews" :key="r.id" class="review-card">
-          <div class="review-header">
-            <RouterLink :to="`/sitios/${r.sitio_id}`" class="site-link">
-              {{ `Sitio #${r.site_id}` }}
-            </RouterLink>
-            <span class="rating">
-              <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= r.puntuacion }">★</span>
-              <span class="rating-num">{{ r.puntuacion }}/5</span>
-            </span>
-          </div>
-          <p class="comment">{{ r.texto }}</p>
-          <div class="meta">
-            <span>Creada: {{ formatDate(r.inserted_at) }}</span>
-            <span v-if="r.updated_at">· Actualizada: {{ formatDate(r.updated_at) }}</span>
-          </div>
-        </div>
-      </div>
+    <!-- Estado vacío -->
+    <div v-else-if="!reviews.length" class="state-card empty-state">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+      </svg>
+      <h3>No tienes reseñas aún</h3>
+      <p>Explora sitios turísticos y comparte tu experiencia</p>
+      <RouterLink to="/sitios" class="btn-primary">Explorar Sitios</RouterLink>
+    </div>
 
-      <!-- Empty state (si no hay reseñas) -->
-      <div v-else class="empty-state">
-        <p>Aún no has dejado ninguna reseña.</p>
-        <RouterLink to="/sitios" class="btn-primary">Explorar sitios</RouterLink>
+    <!-- Reutilizamos ReviewList con el diseño unificado -->
+    <div v-else class="reviews-wrapper">
+      <div class="reviews-summary">
+        <span class="count">{{ meta.total }} {{ meta.total === 1 ? 'reseña' : 'reseñas' }}</span>
       </div>
+      
+      <ReviewList
+        :initial-reviews="reviews"
+        :initial-meta="meta"
+        :show-site-name="true"
+        :hide-title="true"
+        :show-pagination="true"
+        empty-message="No tienes reseñas aún."
+        @page-change="changePage"
+        @review-deleted="handleDelete"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { getMyReviews } from '@/services/reviewsService'
+import ReviewList from '@/components/ReviewList.vue'
 
 const reviews = ref([])
+const meta = ref({ page: 1, per_page: 10, total: 0 })
 const loading = ref(true)
 const error = ref('')
 
-function formatDate(iso) {
-  if (!iso) return ''
+async function loadMyReviews() {
+  loading.value = true
+  error.value = ''
   try {
-    return new Date(iso).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })
-  } catch {
-    return iso
-  }
-}
-
-onMounted(async () => {
-  try {
-    reviews.value = await getMyReviews({ page: 1, perPage: 50 })
-  } catch (e) {
-    console.error('Error cargando reseñas:', e)
-    error.value = e?.message || 'No se pudieron cargar tus reseñas.'
+    const response = await getMyReviews({ 
+      page: meta.value.page, 
+      perPage: meta.value.per_page 
+    })
+    
+    if (response && typeof response === 'object' && 'items' in response) {
+      reviews.value = response.items || []
+      meta.value = response.meta || { 
+        page: meta.value.page, 
+        per_page: meta.value.per_page, 
+        total: response.items?.length || 0 
+      }
+    } else if (Array.isArray(response)) {
+      reviews.value = response
+      meta.value.total = response.length
+    } else {
+      reviews.value = []
+      meta.value.total = 0
+    }
+  } catch (err) {
+    console.error('[MyReviews] Error cargando reseñas:', err)
+    error.value = err?.message || 'No se pudieron cargar tus reseñas. Por favor, intenta más tarde.'
+    reviews.value = []
   } finally {
     loading.value = false
   }
+}
+
+function changePage(newPage) {
+  meta.value.page = newPage
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  loadMyReviews()
+}
+
+function handleDelete(reviewId) {
+  reviews.value = reviews.value.filter(r => r.id !== reviewId)
+  meta.value.total = Math.max(0, meta.value.total - 1)
+  
+  if (reviews.value.length === 0 && meta.value.page > 1) {
+    meta.value.page--
+    loadMyReviews()
+  }
+}
+
+onMounted(() => {
+  loadMyReviews()
 })
 </script>
 
 <style scoped>
-.page {
-  padding: 2rem 0;
-}
-h1 {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-  color: #212121;
-}
-.subtitle {
-  color: #616161;
-  margin-bottom: 2rem;
+.my-reviews-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
 }
 
-/* Empty state y loading */
-.empty-state {
+.page-header {
+  margin-bottom: 2rem;
   text-align: center;
-  padding: 4rem 2rem;
+}
+
+.page-header h1 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 0.5rem;
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* Estados (loading, error, empty) */
+.state-card {
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  padding: 3rem 2rem;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
-.empty-state p {
-  color: #757575;
-  margin-bottom: 1.5rem;
+
+.state-card .icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  stroke-width: 1.5;
 }
-.empty-state.error p {
-  color: #d32f2f;
+
+.state-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 0.5rem;
 }
-.btn-primary {
-  display: inline-block;
+
+.state-card p {
+  font-size: 0.95rem;
+  color: #6b7280;
+  margin: 0 0 1.5rem;
+}
+
+.loading-state .icon {
+  color: #3b82f6;
+}
+
+.error-state .icon {
+  color: #ef4444;
+}
+
+.empty-state .icon {
+  color: #9ca3af;
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 1rem;
+  border: 4px solid #e5e7eb;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn-primary,
+.btn-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: #1976d2;
-  color: white;
-  text-decoration: none;
-  border-radius: 4px;
+  font-size: 0.95rem;
   font-weight: 500;
+  color: white;
+  background: #1976d2;
+  border: none;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
   transition: all 0.2s;
 }
-.btn-primary:hover {
+
+.btn-primary:hover,
+.btn-retry:hover {
   background: #1565c0;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
 }
 
-/* Lista de reseñas */
-.reviews-list {
-  display: grid;
-  gap: 1rem;
-}
-.review-card {
+/* Contenedor de reseñas */
+.reviews-wrapper {
   background: white;
-  border-radius: 8px;
-  padding: 1rem 1.25rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  transition: box-shadow 0.2s;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
-.review-card:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+
+.reviews-summary {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
 }
-.review-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
-}
-.site-link {
-  color: #1976d2;
-  text-decoration: none;
+
+.count {
+  font-size: 0.95rem;
   font-weight: 600;
-  font-size: 1rem;
-}
-.site-link:hover {
-  text-decoration: underline;
-}
-.rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  color: #ffa000;
-}
-.star {
-  font-size: 1rem;
-  opacity: 0.25;
-}
-.star.filled {
-  opacity: 1;
-}
-.rating-num {
-  color: #616161;
-  font-size: 0.875rem;
-  margin-left: 0.35rem;
-}
-.comment {
-  color: #333;
-  line-height: 1.5;
-  margin: 0.5rem 0;
-}
-.meta {
-  color: #757575;
-  font-size: 0.85rem;
+  color: #374151;
 }
 </style>
