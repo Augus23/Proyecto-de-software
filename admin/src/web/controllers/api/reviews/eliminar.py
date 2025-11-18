@@ -20,17 +20,17 @@ def delete_site_review(site_id: int, review_id: int):
     """
     user_id = session.get("public_user_id")
     if not user_id:
-        return _json_error("unauthorized", "Authentication required", http=401)
+        return _json_error("unauthorized", "Autenticación requerida", http=401)
 
     review = board.get_review_by_id(review_id)
     # board.get_review_by_id ya filtra eliminadas; si None -> no existe
     if not review or review.sitio_id != site_id:
-        return _json_error("not_found", "Review not found", http=404)
+        return _json_error("not_found", "Reseña no encontrada", http=404)
 
     if review.user_id != user_id:
         return _json_error(
             "forbidden",
-            "You do not have permission to delete this review",
+            "No tienes permiso para eliminar esta reseña",
             http=403,
         )
 
@@ -38,7 +38,7 @@ def delete_site_review(site_id: int, review_id: int):
         board.delete_review(review_id)
     except Exception:
         return _json_error(
-            "server_error", "An unexpected error occurred", http=500
+            "server_error", "Ocurrió un error inesperado", http=500
         )
 
     # 204 No Content

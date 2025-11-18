@@ -8,7 +8,12 @@
     <div class="grid">
       <ReviewList :site-id="siteId" ref="listRef" @loaded="onListLoaded" />
       <div class="form-wrapper">
+        <div v-if="!currentUser" class="auth-hint">
+          <p>Para escribir una reseña, iniciá sesión.</p>
+          <a class="btn-login-google" :href="loginUrl">Continuar con Google</a>
+        </div>
         <ReviewForm
+          v-else
           :site-id="siteId"
           :existing-review="myReview"
           :current-user="currentUser"
@@ -31,7 +36,12 @@ const props = defineProps({ siteId: { type: [String, Number], required: true } }
 
 const listRef = ref(null);
 const myReview = ref(null);
-const currentUser = ref({ id: 'session-user' }); // marcador simbólico; si backend responde 401 el formulario muestra error.
+// Si no hay endpoint de sesión, dejar en null para mostrar el botón de login.
+const currentUser = ref(null);
+
+// Construimos la URL de login con proxy (dev) o absoluta (si se configuró VITE_API_URL)
+const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const loginUrl = `${apiBase}/api/auth/google` || '/api/auth/google';
 
 function onListLoaded() {
   // Hook disponible si necesitamos métricas o acciones futuras
@@ -56,6 +66,8 @@ function handleDeleted() {
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); align-items: start; }
 .form-wrapper { min-height: 220px; }
 .auth-hint { border:1px dashed #94a3b8; border-radius:8px; padding:.9rem; font-size:.85rem; background:#f8fafc; color:#334155; }
+.btn-login-google { display:inline-block; margin-top:.6rem; background:#fff; border:1px solid #d1d5db; color:#111827; padding:.45rem .9rem; border-radius:6px; text-decoration:none; font-weight:500; }
+.btn-login-google:hover { background:#f3f4f6; }
 .loading { font-size: .85rem; color: #64748b; }
 @media (min-width: 960px) {
   .grid { grid-template-columns: 1fr 1fr; }

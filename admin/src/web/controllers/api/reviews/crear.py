@@ -32,18 +32,18 @@ def create_site_review(site_id: int):
     # Autenticación por sesión
     user_id = session.get("public_user_id")
     if not user_id:
-        return _json_error("unauthorized", "Authentication required", http=401)
+        return _json_error("unauthorized", "Autenticación requerida", http=401)
 
     # Validación de sitio
     sitio = board.get_sitio_by_id(site_id)
     if not sitio:
-        return _json_error("not_found", "Site not found", http=404)
+        return _json_error("not_found", "Sitio no encontrado", http=404)
 
     # Parsear cuerpo JSON
     try:
         data = request.get_json(force=True, silent=False) or {}
     except Exception:
-        return _json_error("invalid_data", "Invalid JSON body")
+        return _json_error("invalid_data", "Cuerpo JSON inválido")
 
     rating = data.get("rating")
     body_site_id = data.get("site_id")
@@ -53,27 +53,31 @@ def create_site_review(site_id: int):
 
     # Validar site_id coherente si viene en body
     if body_site_id is not None and int(body_site_id) != int(site_id):
-        details.setdefault("site_id", []).append("Must match path parameter")
+        details.setdefault("site_id", []).append(
+            "Debe coincidir con el parámetro de la ruta"
+        )
 
     # Validar rating 1..5 (entero)
     try:
         # Aceptar números que representen enteros
         rating_int = int(rating)
         if float(rating) != float(rating_int):
-            details.setdefault("rating", []).append("Must be an integer")
+            details.setdefault("rating", []).append(
+                "Debe ser un número entero"
+            )
     except Exception:
         details.setdefault("rating", []).append(
-            "Required and must be a number"
+            "Requerido y debe ser un número"
         )
         rating_int = None
 
     if rating_int is not None and not (1 <= rating_int <= 5):
-        details.setdefault("rating", []).append("Must be between 1 and 5")
+        details.setdefault("rating", []).append("Debe estar entre 1 y 5")
 
     # Si hay errores de validación, responder 400 con details
     if details:
         return _json_error(
-            "invalid_data", "Invalid input data", details=details
+            "invalid_data", "Datos de entrada inválidos", details=details
         )
 
     # Crear reseña (queda Pendiente por default). UniqueConstraint (user_id,
@@ -90,13 +94,15 @@ def create_site_review(site_id: int):
         # Probablemente por unique (una reseña por usuario y sitio)
         return _json_error(
             "invalid_data",
-            "Invalid input data",
-            details={"review": ["User already has a review for this site"]},
+            "Datos de entrada inválidos",
+            details={
+                "review": ["El usuario ya tiene una reseña para este sitio"]
+            },
         )
     except Exception:
         db.session.rollback()
         return _json_error(
-            "server_error", "An unexpected error occurred", http=500
+            "server_error", "Ocurrió un error inesperado", http=500
         )
 
     inserted = review.inserted_at or datetime.now(timezone.utc)
