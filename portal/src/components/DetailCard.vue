@@ -94,10 +94,12 @@
 </template>
 
 <script setup>
-import { ref, computed, defineAsyncComponent } from "vue";
+import { ref, computed, defineAsyncComponent, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
+import { user } from "@/services/authService";
 import { buildPublicImageUrl } from "@/utils/minio.js";
+import { checkFavorite, addFavorite, removeFavorite } from "@/services/favoritesService";
 import ImageCarousel from "@/components/ImageCarousel.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
 import SiteDescription from "@/components/SiteDescription.vue";
@@ -110,7 +112,8 @@ const props = defineProps({
   site: { type: Object, required: true }
 });
 
-const isFavorite = ref(props.site.favorito || false);
+const isFavorite = ref(false);
+const isLoadingFavorite = ref(false);
 const { requireAuth } = useAuth();
 const router = useRouter();
 
@@ -143,23 +146,75 @@ const carouselImages = computed(() =>
   allImages.value.filter(i => i.id !== cover.value.id)
 );
 
-/* Favoritos / reseñas */
-function toggleFavorite() {
-  if (!requireAuth()) return;
-  isFavorite.value = !isFavorite.value;
-  // TODO: API
+/* Función para verificar favorito */
+async function checkFavoriteStatus() {
+  if (!user.value) {
+    isFavorite.value = false;
+    return;
+  }
+  
+  try {
+    const result = await checkFavorite(props.site.id);
+    isFavorite.value = result.is_favorite;
+  } catch (error) {
+    console.error("Error verificando favorito:", error);
+    isFavorite.value = false;
+  }
 }
+
+/* Verificar estado de favorito al montar */
+onMounted(() => {
+  checkFavoriteStatus();
+});
+
+/* Vigilar cambios en el usuario */
+watch(() => user.value, (newValue) => {
+  if (newValue) {
+    checkFavoriteStatus();
+  } else {
+    isFavorite.value = false;
+  }
+});
+
+/* Vigilar cambios en el ID del sitio */
+watch(() => props.site.id, () => {
+  checkFavoriteStatus();
+});
+
+/* Favoritos */
+async function toggleFavorite() {
+  if (!requireAuth()) return;
+  
+  if (isLoadingFavorite.value) return;
+  
+  isLoadingFavorite.value = true;
+  const previousState = isFavorite.value;
+  
+  try {
+    if (isFavorite.value) {
+      await removeFavorite(props.site.id);
+      isFavorite.value = false;
+    } else {
+      await addFavorite(props.site.id);
+      isFavorite.value = true;
+    }
+  } catch (error) {
+    console.error("Error al actualizar favorito:", error);
+    isFavorite.value = previousState;
+    alert("Error al actualizar favorito. Por favor, intenta de nuevo.");
+  } finally {
+    isLoadingFavorite.value = false;
+  }
+}
+
 function openReviewForm() {
-  // Construir la ruta destino (reseñas del sitio)
   const targetRoute = router.resolve({
     name: "SiteReviews",
     params: { siteId: props.site.id }
   }).fullPath;
 
-  // Si no está autenticado, enviar esa ruta como redirect
   if (!requireAuth(targetRoute)) return;
 
-  // Ya autenticado, navegar directamente
   router.push(targetRoute);
 }
 </script>
