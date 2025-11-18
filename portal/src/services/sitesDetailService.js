@@ -1,0 +1,20 @@
+// src/services/siteDetailService.js
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000";
+const API_URL = `${API_BASE.replace(/\/+$/, "")}/api/sites`;
+
+export async function fetchSiteById(id) {
+  if (!id) throw new Error("Se requiere un ID de sitio.");
+
+  const url = `${API_URL}/${id}`;
+  const res = await fetch(url, { credentials: "include" });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Error al obtener sitio ${id}: ${text}`);
+  }
+
+  const json = await res.json();
+  return json.data;
+}
+
