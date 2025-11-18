@@ -4,7 +4,6 @@
 
 import { user } from "./authService";
 
-// Forzamos el backend local para alinear cookies de sesión
 const API_BASE = 'http://localhost:5000';
 
 function base() { return API_BASE.replace(/\/+$/, ''); }
