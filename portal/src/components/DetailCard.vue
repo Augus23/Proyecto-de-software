@@ -248,21 +248,25 @@ function openReviewForm() {
 /* Portada */
 .hero-image {
   width: 100%;
-  height: 300px;
+  max-width: 600px;      /* opcional: ancho máximo en pantallas grandes */
+  aspect-ratio: 1 / 1;   /* fuerza la proporción cuadrada */
+  margin: 0 auto;        /* centra horizontalmente */
   background: #e5e7eb;
   border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
+  display: block;
+  position: relative;
 }
+
 .hero-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: cover;     /* recorta sin deformar */
+  display: block;
 }
 
 /* Carrusel */
+/* espacio para los botones dentro del carrusel */
 .carousel {
   position: relative;
   background: #fff;
@@ -270,24 +274,58 @@ function openReviewForm() {
   padding: .75rem .75rem 1.75rem;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  overflow: visible; /* permitir que los botones sobresalgan */
 }
 
+/* dejo espacio lateral dentro de la viewport para que no se tapen las slides */
 .viewport {
-  overflow: hidden;
+  overflow-x: auto;     /* scroll horizontal */
+  overflow-y: hidden;
   width: 100%;
+  padding: 0 56px;
+  box-sizing: border-box;
 }
 
+
+/* Contenedor interno del carrusel */
 .track {
-  display: flex;
-  gap: .5rem;
-  transition: transform .4s ease;
-  will-change: transform;
-  padding-bottom: .25rem;
+  display: flex;       /* en fila */
+  flex-wrap: nowrap;   /* no saltar */
+  transition: transform 0.3s ease; /* por si movés con JS */
 }
 
+/* botones por encima de todo */
+.nav {
+  position: absolute;
+  top: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: rgba(0,0,0,.35);
+  color: #fff;
+  font-size: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  backdrop-filter: blur(2px);
+  transition: background .2s;
+  z-index: 20;            /* <<< importante */
+}
+
+/* ajusto posición para que queden fuera del contenido y centrados verticalmente */
+.nav.prev { left: 12px; }
+.nav.next { right: 12px; }
+
+/* Reduce posibilidad de interacción involuntaria con la imagen debajo del botón */
+.nav { pointer-events: auto; }
+
+/* Slides: definimos un ancho fijo que se respeta en JS */
 .slide {
   flex: 0 0 auto;
-  height: 110px;
+  width: 200px;   /* <-- Mantener coherencia con slideWidth en JS */
+  height: 140px;
   border-radius: 8px;
   background: #f3f4f6;
   overflow: hidden;
@@ -296,11 +334,11 @@ function openReviewForm() {
   align-items: center;
   justify-content: center;
 }
-
 .slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
 .no-images {
