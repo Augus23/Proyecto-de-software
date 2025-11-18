@@ -1,7 +1,6 @@
 // src/services/sitesService.js
-
-const API_BASE =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:5000";
+import constants from "../constants.js";
+const API_BASE = constants.VITE_API_URL || "http://127.0.0.1:5000";
 
 export async function fetchSites({
   page = 1,

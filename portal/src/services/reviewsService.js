@@ -3,8 +3,8 @@
 // No incluye endpoints /me (el backend no los expone según aclaración).
 
 import { user } from "./authService";
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import constants from "../constants.js";
+const API_BASE = constants.VITE_API_URL || 'http://localhost:5000';
 
 function base() { return API_BASE.replace(/\/+$/, ''); }
 function sitePath(siteId) { return `${base()}/api/sites/${encodeURIComponent(siteId)}`; }
