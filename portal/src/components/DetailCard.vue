@@ -21,39 +21,14 @@
         <img :src="cover.url" :alt="cover.alt" />
       </div>
 
-      <!-- Carrusel -->
-      <div class="carousel" v-if="carouselImages.length">
-        <button class="nav prev" @click="prev" aria-label="Imagen anterior">‹</button>
-        <div class="viewport">
-          <div
-            class="track"
-            :style="{ transform: `translateX(-${currentIndex * slideWidth}px)` }"
-          >
-            <div
-              v-for="img in carouselImages"
-              :key="img.id"
-              class="slide"
-              :style="{ width: slideWidth + 'px' }"
-            >
-              <img :src="img.url" :alt="img.alt" loading="lazy" />
-            </div>
-          </div>
-        </div>
-        <button class="nav next" @click="next" aria-label="Imagen siguiente">›</button>
-
-        <div class="dots">
-          <button
-            v-for="(img, i) in carouselImages"
-            :key="img.id || i"
-            :class="['dot', { active: i === currentIndex }]"
-            @click="go(i)"
-            :aria-label="`Ir a imagen ${i + 1} de ${carouselImages.length}`"
-          >
-            <span aria-hidden="true"></span>
-          </button>
-        </div>
-
-      </div>
+      <!-- Carrusel extraído -->
+      <ImageCarousel
+        v-if="carouselImages.length"
+        :images="carouselImages"
+        :slideWidth="200"
+        :autoPlay="carouselImages.length > 1"
+        :interval="5000"
+      />
     </section>
 
     <!-- ⚠️ Si no hay imágenes -->
@@ -145,12 +120,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import MapDetail from "@/components/MapDetail.vue";
 import { useAuth } from "@/composables/useAuth";
 import ReviewList from "@/components/ReviewList.vue";
 import { buildPublicImageUrl } from "@/utils/minio.js";
+import ImageCarousel from "@/components/ImageCarousel.vue";
 
 const props = defineProps({
   site: { type: Object, required: true }
@@ -192,36 +168,6 @@ const cover = computed(() => {
 const carouselImages = computed(() =>
   allImages.value.filter(i => i.id !== cover.value.id)
 );
-
-/* Carrusel */
-const currentIndex = ref(0);
-const slideWidth = 150; // px ancho fijo (puedes ajustar)
-
-function next() {
-  if (!carouselImages.value.length) return;
-  currentIndex.value =
-    (currentIndex.value + 1) % carouselImages.value.length;
-}
-function prev() {
-  if (!carouselImages.value.length) return;
-  currentIndex.value =
-    (currentIndex.value - 1 + carouselImages.value.length) %
-    carouselImages.value.length;
-}
-function go(i) {
-  if (i >= 0 && i < carouselImages.value.length) currentIndex.value = i;
-}
-
-/* Auto-play opcional (comentar si no se quiere) */
-let timer = null;
-onMounted(() => {
-  if (carouselImages.value.length > 1) {
-    timer = setInterval(next, 5000);
-  }
-});
-onBeforeUnmount(() => {
-  if (timer) clearInterval(timer);
-});
 
 /* Favoritos / reseñas */
 function toggleFavorite() {
@@ -265,81 +211,7 @@ function openReviewForm() {
   display: block;
 }
 
-/* Carrusel */
-/* espacio para los botones dentro del carrusel */
-.carousel {
-  position: relative;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  padding: .75rem .75rem 1.75rem;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.06);
-  overflow: visible; /* permitir que los botones sobresalgan */
-}
-
-/* dejo espacio lateral dentro de la viewport para que no se tapen las slides */
-.viewport {
-  overflow-x: auto;     /* scroll horizontal */
-  overflow-y: hidden;
-  width: 100%;
-  padding: 0 56px;
-  box-sizing: border-box;
-}
-
-
-/* Contenedor interno del carrusel */
-.track {
-  display: flex;       /* en fila */
-  flex-wrap: nowrap;   /* no saltar */
-  transition: transform 0.3s ease; /* por si movés con JS */
-}
-
-/* botones por encima de todo */
-.nav {
-  position: absolute;
-  top: calc(50% - 18px);
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: rgba(0,0,0,.35);
-  color: #fff;
-  font-size: 20px;
-  border-radius: 50%;
-  cursor: pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  backdrop-filter: blur(2px);
-  transition: background .2s;
-  z-index: 20;            /* <<< importante */
-}
-
-/* ajusto posición para que queden fuera del contenido y centrados verticalmente */
-.nav.prev { left: 12px; }
-.nav.next { right: 12px; }
-
-/* Reduce posibilidad de interacción involuntaria con la imagen debajo del botón */
-.nav { pointer-events: auto; }
-
-/* Slides: definimos un ancho fijo que se respeta en JS */
-.slide {
-  flex: 0 0 auto;
-  width: 200px;   /* <-- Mantener coherencia con slideWidth en JS */
-  height: 140px;
-  border-radius: 8px;
-  background: #f3f4f6;
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+/* Eliminado: estilos del carrusel, ahora están en ImageCarousel.vue */
 
 .no-images {
   width: 100%;
@@ -354,54 +226,6 @@ function openReviewForm() {
   font-style: italic;
 }
 
-
-.nav {
-  position: absolute;
-  top: calc(50% - 18px);
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: rgba(0,0,0,.35);
-  color: #fff;
-  font-size: 20px;
-  border-radius: 50%;
-  cursor: pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  backdrop-filter: blur(2px);
-  transition: background .2s;
-}
-.nav:hover { background: rgba(0,0,0,.55); }
-.nav.prev { left: 8px; }
-.nav.next { right: 8px; }
-
-.dots {
-  position: absolute;
-  left: 0;
-  bottom: .4rem;
-  width: 100%;
-  display:flex;
-  justify-content:center;
-  gap:.4rem;
-}
-.dot {
-  width:10px;
-  height:10px;
-  border-radius:50%;
-  background:#d1d5db;
-  border:none;
-  cursor:pointer;
-  transition: background .25s, transform .25s;
-}
-.dot.active {
-  background:#0EA5E9;
-  transform: scale(1.25);
-}
-
-.dots button span {
-  display: none;
-}
 
 .map-section {
   background: #fff;
