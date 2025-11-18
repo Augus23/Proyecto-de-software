@@ -818,3 +818,19 @@ def get_sitios_en_radio(lat: float, long: float, radius: float):
             continue
 
     return dentro
+
+
+def incrementar_visitas(sitio_id):
+    """Incrementa el contador de visitas de un sitio.
+
+    Args:
+        sitio_id (int): ID del sitio.
+
+    Returns:
+        Sitio | None: Sitio actualizado o None si no existe.
+    """
+    sitio = get_sitio_by_id(sitio_id)
+    if sitio and not sitio.eliminado:
+        sitio.visitas = (sitio.visitas or 0) + 1
+        db.session.commit()
+    return sitio
