@@ -14,8 +14,8 @@ export async function listApprovedReviews(siteId, { page = 1, perPage = 10 } = {
   const url = `${sitePath(siteId)}/reviews?page=${page}&per_page=${perPage}`; // backend ya filtra sólo aprobadas
   const res = await fetch(url, { credentials: 'include' });
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Error listando reseñas (${res.status}): ${text}`);
+    const msg = await parseErrorResponse(res);
+    throw new Error(msg);
   }
   const json = await res.json();
   return {
@@ -32,8 +32,8 @@ export async function getMyReview(siteId) {
   if (!res.ok) {
     // devolver null si no autenticado o no existe
     if (res.status === 401) return { review: null, notAuthenticated: true };
-    const txt = await res.text();
-    throw new Error(`Error obteniendo mi reseña (${res.status}): ${txt}`);
+    const msg = await parseErrorResponse(res);
+    throw new Error(msg);
   }
   const json = await res.json();
   return json; // { review: {...} } o { review: null }
@@ -49,8 +49,8 @@ export async function createReview(siteId, { score, text }) {
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    const textBody = await res.text();
-    throw new Error(`No se pudo crear la reseña (${res.status}): ${textBody}`);
+    const msg = await parseErrorResponse(res);
+    throw new Error(msg);
   }
   const raw = await res.json();
   return {
@@ -72,10 +72,56 @@ export async function deleteReview(siteId, reviewId) {
   const res = await fetch(url, { method: 'DELETE', credentials: 'include' });
   if (res.status === 404) return { ok: false, notFound: true };
   if (!res.ok) {
-    const textBody = await res.text();
-    throw new Error(`No se pudo eliminar la reseña (${res.status}): ${textBody}`);
+    const msg = await parseErrorResponse(res);
+    throw new Error(msg);
   }
   return { ok: true };
+}
+
+
+async function parseErrorResponse(res) {
+  // Try to parse JSON error payloads produced by the backend, and turn them
+  // into a readable single-line message for the UI.
+  let text = '';
+  try {
+    const json = await res.json();
+    // Backend uses { error: { code: '...', message: '...', details: {...} } }
+    if (json?.error) {
+      const err = json.error;
+      if (err.message) text = String(err.message);
+      // If there are details, try to flatten them
+      if (!text && err.details) {
+        const parts = [];
+        for (const k of Object.keys(err.details || {})) {
+          const v = err.details[k];
+          if (Array.isArray(v)) parts.push(`${k}: ${v.join(', ')}`);
+          else parts.push(`${k}: ${String(v)}`);
+        }
+        text = parts.join(' / ');
+      }
+    }
+    // Fallbacks
+    if (!text && json?.message) text = String(json.message);
+    if (!text && typeof json === 'string') text = json;
+  } catch (e) {
+    // not JSON or parse error
+  }
+
+  if (!text) {
+    // Use status and statusText as a last resort
+    text = `${res.status} ${res.statusText || ''}`.trim();
+  }
+
+  // Map some common backend codes/messages to friendlier Spanish messages
+  // (extend as needed)
+  if (/unauthorized|No autenticado|401/i.test(text)) return 'Debes iniciar sesión para realizar esta acción.';
+  if (/not_found|Sitio no encontrado|Reseña no encontrada|404/i.test(text)) return 'El recurso solicitado no existe.';
+  if (/invalid_data|Datos de entrada inválidos|invalid_data/i.test(text)) {
+    // Prefer showing the backend message if present
+    return text || 'Los datos proporcionados son inválidos. Revisa el formulario.';
+  }
+
+  return text;
 }
 
 // Helper de validación (puede reutilizarse en componentes sin duplicar lógica).
