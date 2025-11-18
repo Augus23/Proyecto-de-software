@@ -15,8 +15,9 @@
       <p v-if="error" class="error">{{ error }}</p>
       <p v-if="pendingInfo" class="info">{{ pendingInfo }}</p>
       <p v-if="isRejected" class="info">Motivo de rechazo: {{ props.existingReview?.motivo_rechazo }}</p>
+      <p v-if="isRejected" class="notice">Para publicar otra reseña primero debes eliminar esta reseña rechazada.</p>
       <div class="actions">
-        <button type="submit" :disabled="submitting || (hasExisting && !isRejected)">
+        <button type="submit" :disabled="submitting || hasExisting">
           {{ submitting ? 'Guardando…' : 'Publicar' }}
         </button>
         <button
@@ -69,10 +70,11 @@ async function handleSubmit() {
   const validationMsg = validateReviewFields({ score: score.value, text: text.value });
   if (validationMsg) { handleError(validationMsg); return; }
 
-  // No está permitido editar reseñas. Si existe una reseña y NO está
-  // rechazada, bloquear el envío y pedir eliminación explícita.
-  if (hasExisting.value && !isRejected.value) {
-    handleError('No puedes editar la reseña. Si quieres publicar otra, elimina la existente.');
+  // No está permitido editar reseñas. Si existe cualquier reseña previa
+  // (pendiente, aprobada o rechazada) el usuario debe eliminarla primero
+  // para poder publicar una nueva.
+  if (hasExisting.value) {
+    handleError('Primero elimina la reseña existente para poder publicar otra.');
     return;
   }
 
