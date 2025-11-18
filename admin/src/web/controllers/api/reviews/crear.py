@@ -6,6 +6,8 @@ from src.core import board
 from src.core.database import db
 from src.web.controllers.api.reviews.listar import reviews_api
 
+from web.controllers.api.auth.helpers import require_public_auth
+
 
 def _json_error(code: str, message: str, http=400, details=None):
     payload = {"error": {"code": code, "message": message}}
@@ -13,9 +15,9 @@ def _json_error(code: str, message: str, http=400, details=None):
         payload["error"]["details"] = details
     return jsonify(payload), http
 
-
+@require_public_auth
 @reviews_api.post("/<int:site_id>/reviews")
-def create_site_review(site_id: int):
+def create_site_review(current_user, site_id: int):
     """
     POST /api/sites/<site_id>/reviews
     Crea una nueva reseña para un sitio histórico específico.
@@ -30,9 +32,9 @@ def create_site_review(site_id: int):
       }
     """
     # Autenticación por sesión
-    user_id = session.get("public_user_id")
+    user_id = int(current_user.id)
     if not user_id:
-        return _json_error("unauthorized", "Autenticación requerida", http=401)
+        return _json_error("unauthorized", "Autenticacion requerida", http=401)
 
     # Validación de sitio
     sitio = board.get_sitio_by_id(site_id)
