@@ -14,31 +14,57 @@
       </RouterLink>
     </div>
     
-    <div v-else class="favorites-grid">
-      <div v-for="fav in favorites" :key="fav.id" class="favorite-card">
-        <img 
-          v-if="fav.imagen" 
-          :src="buildImageUrl(fav.imagen)" 
-          :alt="fav.nombre" 
-          class="card-image"
-        />
-        <div v-else class="card-image-placeholder">
-          Sin imagen
-        </div>
-        
-        <div class="card-content">
-          <h3>{{ fav.nombre }}</h3>
-          <p class="location">{{ fav.ciudad }}, {{ fav.provincia }}</p>
+    <div v-else>
+      <div class="favorites-grid">
+        <div v-for="fav in favorites" :key="fav.id" class="favorite-card">
+          <img 
+            v-if="fav.imagen" 
+            :src="buildImageUrl(fav.imagen)" 
+            :alt="fav.nombre" 
+            class="card-image"
+          />
+          <div v-else class="card-image-placeholder">
+            Sin imagen
+          </div>
           
-          <div class="card-actions">
-            <RouterLink :to="`/sitios/${fav.sitio_id}`" class="btn-view">
-              Ver sitio
-            </RouterLink>
-            <button @click="removeFav(fav.sitio_id)" class="btn-remove">
-              Quitar
-            </button>
+          <div class="card-content">
+            <h3>{{ fav.nombre }}</h3>
+            <p class="location">{{ fav.ciudad }}, {{ fav.provincia }}</p>
+            
+            <div class="card-actions">
+              <RouterLink :to="`/sitios/${fav.sitio_id}`" class="btn-view">
+                Ver sitio
+              </RouterLink>
+              <button @click="removeFav(fav.sitio_id)" class="btn-remove">
+                Quitar
+              </button>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- Paginación -->
+      <div class="pagination">
+        <button 
+          @click="changePage(meta.page - 1)" 
+          :disabled="meta.page === 1"
+          class="pagination-btn"
+        >
+          ← Anterior
+        </button>
+        
+        <div class="pagination-info">
+          Página {{ meta.page }} de {{ meta.total_pages || 1 }}
+          <span class="total-items">({{ meta.total }} favoritos)</span>
+        </div>
+        
+        <button 
+          @click="changePage(meta.page + 1)" 
+          :disabled="meta.page >= meta.total_pages || meta.total_pages === 0"
+          class="pagination-btn"
+        >
+          Siguiente →
+        </button>
       </div>
     </div>
   </div>
@@ -53,20 +79,26 @@ import { useRouter } from 'vue-router';
 const favorites = ref([]);
 const loading = ref(true);
 const router = useRouter();
+const meta = ref({
+  page: 1,
+  per_page: 12,
+  total: 0,
+  total_pages: 0
+});
 
 onMounted(async () => {
   await loadFavorites();
 });
 
-async function loadFavorites() {
+async function loadFavorites(page = 1) {
   loading.value = true;
   try {
-    const response = await listUserFavorites();
+    const response = await listUserFavorites(page, meta.value.per_page);
     favorites.value = response.data || [];
+    meta.value = response.meta || meta.value;
   } catch (err) {
     console.error('Error cargando favoritos:', err);
     if (err.message.includes('401')) {
-      // No autenticado, redirigir al login
       router.push('/?error=auth_failed');
     }
   } finally {
@@ -85,10 +117,26 @@ async function removeFav(sitioId) {
     await removeFavorite(sitioId);
     // Remover de la lista local
     favorites.value = favorites.value.filter(f => f.sitio_id !== sitioId);
+    // Actualizar el contador total
+    meta.value.total--;
+    
+    // Si la página actual queda vacía y no es la primera, ir a la anterior
+    if (favorites.value.length === 0 && meta.value.page > 1) {
+      await loadFavorites(meta.value.page - 1);
+    }
   } catch (err) {
     console.error('Error al quitar favorito:', err);
     alert('No se pudo quitar el favorito. Intenta de nuevo.');
   }
+}
+
+async function changePage(newPage) {
+  if (newPage < 1 || newPage > meta.value.total_pages) return;
+  
+  // Scroll suave hacia arriba
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  
+  await loadFavorites(newPage);
 }
 </script>
 
@@ -151,6 +199,7 @@ h1 {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
+  margin-bottom: 2rem;
 }
 
 .favorite-card {
@@ -235,6 +284,58 @@ h1 {
   background: #d32f2f;
 }
 
+/* Paginación */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.pagination-btn {
+  padding: 0.75rem 1.5rem;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+  min-width: 120px;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: #1565c0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+}
+
+.pagination-btn:disabled {
+  background: #e0e0e0;
+  color: #9e9e9e;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pagination-info {
+  font-weight: 600;
+  color: #212121;
+  text-align: center;
+}
+
+.total-items {
+  display: block;
+  font-size: 0.85rem;
+  color: #757575;
+  font-weight: 400;
+  margin-top: 0.25rem;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .page {
@@ -243,6 +344,15 @@ h1 {
   
   .favorites-grid {
     grid-template-columns: 1fr;
+  }
+
+  .pagination {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .pagination-btn {
+    width: 100%;
   }
 }
 </style>

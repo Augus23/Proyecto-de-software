@@ -844,3 +844,38 @@ def toggle_favorito(sitio_id: int, user_id: int) -> bool:
         db.session.add(nuevo_favorito)
         db.session.commit()
         return True
+
+
+def get_favoritos_by_user(
+    user_id: int, limit: int, offset: int
+) -> list[Sitio]:
+    """Obtiene la lista de sitios favoritos de un usuario.
+
+    Args:
+        user_id (int): ID del usuario.
+
+    Returns:
+        list[Sitio]: Lista de sitios favoritos del usuario.
+    """
+    favoritos = (
+        db.session.query(Sitio)
+        .join(Favorito, Favorito.sitio_id == Sitio.id)
+        .filter(Favorito.user_id == user_id, Sitio.eliminado.is_(False))
+        .order_by(asc(Sitio.nombre))
+        .limit(limit)
+        .offset(offset)
+        .all()
+    )
+    return favoritos
+
+
+def count_favoritos_by_user(user_id):
+    """Cuenta el total de favoritos de un usuario.
+
+    Args:
+        user_id (int): ID del usuario.
+
+    Returns:
+        int: Cantidad total de favoritos.
+    """
+    return db.session.query(Favorito).filter_by(user_id=user_id).count()
