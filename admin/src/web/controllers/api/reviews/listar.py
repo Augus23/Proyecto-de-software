@@ -108,7 +108,6 @@ def list_site_reviews(site_id: int):
 
         return jsonify({"error": "Error interno del servidor"}), 500
 
-<<<<<<< HEAD
 @reviews_api.get("/reviews/me")
 def list_my_reviews():
     """
@@ -177,7 +176,6 @@ def list_my_reviews():
             )
 
         return jsonify({"error": "Error interno del servidor"}), 500
-=======
 
 @reviews_api.get("/<int:site_id>/reviews/me")
 def get_my_review(site_id: int):
@@ -207,4 +205,3 @@ def get_my_review(site_id: int):
         print("[api/reviews.me] excepción:", e)
         traceback.print_exc()
         return jsonify({"error": "Error interno del servidor"}), 500
->>>>>>> development
