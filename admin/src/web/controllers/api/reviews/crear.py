@@ -5,8 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from src.core import board
 from src.core.database import db
 from src.web.controllers.api.reviews.listar import reviews_api
-
-from web.controllers.api.auth.helpers import require_public_auth
+from src.web.controllers.api.auth.helpers import require_public_auth
 
 
 def _json_error(code: str, message: str, http=400, details=None):
@@ -15,9 +14,10 @@ def _json_error(code: str, message: str, http=400, details=None):
         payload["error"]["details"] = details
     return jsonify(payload), http
 
-@require_public_auth
+
 @reviews_api.post("/<int:site_id>/reviews")
-def create_site_review(current_user, site_id: int):
+@require_public_auth
+def create_site_review(site_id: int, current_user):
     """
     POST /api/sites/<site_id>/reviews
     Crea una nueva reseña para un sitio histórico específico.
