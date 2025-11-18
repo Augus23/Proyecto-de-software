@@ -4,7 +4,8 @@
 
 import { user } from "./authService";
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// Forzamos el backend local para alinear cookies de sesión
+const API_BASE = 'http://localhost:5000';
 
 function base() { return API_BASE.replace(/\/+$/, ''); }
 function sitePath(siteId) { return `${base()}/api/sites/${encodeURIComponent(siteId)}`; }
