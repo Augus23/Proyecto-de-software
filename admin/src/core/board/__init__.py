@@ -539,6 +539,34 @@ def get_review_by_user_and_site(user_id: int, site_id: int):
         return None
 
 
+def actualizar_promedio_sitio(sitio_id):
+    """Recalcula el promedio de calificaciones de un sitio.
+    
+    Args:
+        sitio_id (int): ID del sitio a actualizar.
+    
+    Returns:
+        tuple[float, int]: Promedio y cantidad de reseñas aprobadas.
+    """
+    resultado = db.session.query(
+        func.avg(Review.puntuacion).label('promedio'),
+        func.count(Review.id).label('total')
+    ).filter(
+        Review.sitio_id == sitio_id,
+        Review.estado == ReviewStatus.Aprobada,
+        Review.eliminada.is_(False)
+    ).first()
+    
+    promedio = float(resultado.promedio) if resultado.promedio else 0.0
+    total = int(resultado.total) if resultado.total else 0
+    
+    sitio = get_sitio_by_id(sitio_id)
+    if sitio:
+        sitio.puntaje_promedio = round(promedio, 2)
+        db.session.commit()
+    
+    return promedio, total
+
 def approve_review(review_id):
     """Aprueba una reseña pendiente.
 
@@ -559,6 +587,7 @@ def approve_review(review_id):
     if review.estado != ReviewStatus.Pendiente:
         raise ValueError("Solo se pueden aprobar reseñas en estado Pendiente")
     review.estado = ReviewStatus.Aprobada
+    actualizar_promedio_sitio(review.sitio_id)
     db.session.commit()
     return review
 
@@ -616,6 +645,7 @@ def delete_review(review_id):
     if getattr(review, "eliminada", False):
         raise ValueError("La reseña ya fue eliminada")
     review.eliminada = True
+    actualizar_promedio_sitio(review.sitio_id)
     db.session.commit()
     return review
 
