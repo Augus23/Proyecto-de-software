@@ -190,11 +190,17 @@ const totalPages = computed(() => Math.max(1, Math.ceil((meta.value.total || 0) 
 const metaText = computed(() => `${meta.value.total || 0} resultados — página ${meta.value.page || 1}`);
 
 const orderedByLabel = computed(() => {
-  const dirLabel = orderBy.value.endsWith("_asc") ? "ascendente" : "descendente";
-  if (orderBy.value.startsWith("nombre")) return `Nombre (${dirLabel})`;
-  if (orderBy.value.startsWith("rating")) return `Puntaje (${dirLabel})`;
-  if (orderBy.value.startsWith("popular")) return `Visitas (${dirLabel})`;
-  return `Fecha de registro (${dirLabel})`;
+  switch (orderBy.value) {
+    case "latest": return "Más recientes";
+    case "oldest": return "Más antiguos";
+    case "nombre_asc": return "Nombre (A→Z)";
+    case "nombre_desc": return "Nombre (Z→A)";
+    case "rating-5-1": return "Mejor puntaje";
+    case "rating-1-5": return "Peor puntaje";
+    case "popular_desc": return "Más visitados";
+    case "popular": return "Menos visitados";
+    default: return orderBy.value;
+  }
 });
 
 function collectTagsFromItems(itemsArr) {
