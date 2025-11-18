@@ -6,22 +6,18 @@
     </router-link>
 
     <!-- Encabezado -->
-    <header class="site-header">
-      <h1>{{ site.name || site.nombre }}</h1>
-      <p class="location">{{ site.city || site.ciudad }}, {{ site.province || site.provincia }}</p>
-      <span class="chip" :class="`chip-${(site.state_of_conservation || site.estado_conservacion)?.toLowerCase()}`">
-        {{ site.state_of_conservation || site.estado_conservacion }}
-      </span>
-    </header>
+    <SiteHeader
+      :title="site.name"
+      :city="site.city"
+      :province="site.province"
+      :conservation="site.state_of_conservation"
+    />
 
-    <!-- Imágenes (portada + carrusel) -->
+    <!-- Imágenes -->
     <section class="images-section" v-if="allImages.length">
-      <!-- Portada -->
       <div class="hero-image">
         <img :src="cover.url" :alt="cover.alt" />
       </div>
-
-      <!-- Carrusel extraído -->
       <ImageCarousel
         v-if="carouselImages.length"
         :images="carouselImages"
@@ -30,38 +26,33 @@
         :interval="5000"
       />
     </section>
-
-    <!-- ⚠️ Si no hay imágenes -->
     <section class="images-section" v-else>
-      <div class="no-images">
-        📷 Este sitio no tiene imágenes disponibles.
-      </div>
+      <div class="no-images">📷 Este sitio no tiene imágenes disponibles.</div>
     </section>
-
 
     <!-- Descripción -->
-    <section class="description-section">
-      <h2>Descripción</h2>
-      <p>{{ showFull ? (site.description || site.descripcion_completa) : (site.short_description || site.descripcion_breve) }}</p>
-      <button
-        class="toggle-btn"
-        @click="showFull = !showFull"
-        :aria-expanded="showFull.toString()"
-      >
-        {{ showFull ? "Ver menos ▲" : "Ver más ▼" }}
-      </button>
-    </section>
+    <SiteDescription
+      :shortDescription="site.short_description"
+      :fullDescription="site.description"
+    />
 
-    <!-- MAPA REAL -->
+    <!-- Mapa -->
     <section class="map-section">
       <h2>Ubicación</h2>
-      <MapDetail :sitio="site" />
+      <Suspense>
+        <template #default>
+          <MapDetail :sitio="site" />
+        </template>
+        <template #fallback>
+          <div style="height:240px;background:#f3f4f6;border-radius:8px"></div>
+        </template>
+      </Suspense>
     </section>
 
     <!-- TAGS -->
     <section class="tags-section">
       <h2>Tags</h2>
-      <div v-if="(site.tags && site.tags.length)" class="tags-list">
+      <div v-if="site.tags?.length" class="tags-list">
         <router-link
           v-for="tag in site.tags"
           :key="tag.id || tag.slug || tag"
@@ -75,36 +66,12 @@
     </section>
 
     <!-- Calificación -->
-    <section class="rating-section">
-      <div class="rating-info">
-        <h2>Calificación promedio</h2>
-        <div class="stars">
-          <span
-            v-for="n in 5"
-            :key="n"
-            :class="{ filled: n <= Math.round(site.puntaje_promedio || site.avg_rating || 0) }"
-          >
-            {{ n <= Math.round(site.puntaje_promedio || site.avg_rating || 0) ? "★" : "☆" }}
-          </span>
-        </div>
-        <p class="reviews-count">
-          {{ site.reviews_count || 0 }} reseña{{ (site.reviews_count || 0) === 1 ? '' : 's' }}
-        </p>
-      </div>
-      <button
-        class="favorite-btn"
-        :class="{ favorited: isFavorite }"
-        @click="toggleFavorite"
-        :aria-pressed="isFavorite.toString()"
-        :aria-label="isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito'"
-      >
-        <span aria-hidden="true">{{ isFavorite ? '❤️' : '🤍 Favorito' }}</span>
-        <span class="sr-only">
-          {{ isFavorite ? 'Quitar de favoritos' : 'Marcar como favorito' }}
-        </span>
-      </button>
-
-    </section>
+    <SiteRating
+      :rating="site.puntaje_promedio || site.avg_rating || 0"
+      :reviewsCount="site.reviews_count || 0"
+      :isFavorite="isFavorite"
+      @toggle-favorite="toggleFavorite"
+    />
 
     <!-- Reseñas -->
     <section class="reviews-section">
@@ -114,33 +81,42 @@
           Agregar reseña
         </button>
       </div>
-      <ReviewList :siteId="site.id" />
+      <Suspense>
+        <template #default>
+          <ReviewList :siteId="site.id" />
+        </template>
+        <template #fallback>
+          <div>Cargando reseñas…</div>
+        </template>
+      </Suspense>
     </section>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, defineAsyncComponent } from "vue";
 import { useRouter } from "vue-router";
-import MapDetail from "@/components/MapDetail.vue";
 import { useAuth } from "@/composables/useAuth";
-import ReviewList from "@/components/ReviewList.vue";
 import { buildPublicImageUrl } from "@/utils/minio.js";
 import ImageCarousel from "@/components/ImageCarousel.vue";
+import SiteHeader from "@/components/SiteHeader.vue";
+import SiteDescription from "@/components/SiteDescription.vue";
+import SiteRating from "@/components/SiteRating.vue";
+
+const MapDetail = defineAsyncComponent(() => import("@/components/MapDetail.vue"));
+const ReviewList = defineAsyncComponent(() => import("@/components/ReviewList.vue"));
 
 const props = defineProps({
   site: { type: Object, required: true }
 });
 
-const showFull = ref(false);
 const isFavorite = ref(props.site.favorito || false);
 const { requireAuth } = useAuth();
 const router = useRouter();
 
 /* Imagenes */
 const rawImages = computed(() => {
-  // acepta site.images / site.imagenes
-  const arr = props.site.images || props.site.imagenes || [];
+  const arr = props.site.images || [];
   return Array.isArray(arr) ? arr : [];
 });
 
@@ -152,18 +128,16 @@ const allImages = computed(() =>
       url: buildPublicImageUrl(i.url || i.path) || "/placeholder.jpg",
       portrait: !!i.portrait,
       order: i.order ?? 999,
-      alt: props.site.name || props.site.nombre || "imagen sitio"
+      alt: props.site.name || "imagen sitio"
     }))
     .sort((a,b) => a.order - b.order)
 );
 
-const cover = computed(() => {
-  return (
-    allImages.value.find(i => i.portrait) ||
-    allImages.value[0] ||
-    { url: "/placeholder.jpg", alt: "sin imagen" }
-  );
-});
+const cover = computed(() =>
+  allImages.value.find(i => i.portrait) ||
+  allImages.value[0] ||
+  { url: "/placeholder.jpg", alt: "sin imagen" }
+);
 
 const carouselImages = computed(() =>
   allImages.value.filter(i => i.id !== cover.value.id)
@@ -194,24 +168,21 @@ function openReviewForm() {
 /* Portada */
 .hero-image {
   width: 100%;
-  max-width: 600px;      /* opcional: ancho máximo en pantallas grandes */
-  aspect-ratio: 1 / 1;   /* fuerza la proporción cuadrada */
-  margin: 0 auto;        /* centra horizontalmente */
+  max-width: 600px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
   background: #e5e7eb;
   border-radius: 12px;
   overflow: hidden;
   display: block;
   position: relative;
 }
-
 .hero-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;     /* recorta sin deformar */
+  object-fit: cover;
   display: block;
 }
-
-/* Eliminado: estilos del carrusel, ahora están en ImageCarousel.vue */
 
 .no-images {
   width: 100%;
@@ -226,20 +197,17 @@ function openReviewForm() {
   font-style: italic;
 }
 
-
 .map-section {
   background: #fff;
   padding: 1.25rem;
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
-
 .map-section h2 {
   margin: 0 0 0.75rem;
   font-size: 1.5rem;
   color: #111827;
 }
-
 
 /* Botón Volver */
 .back-link {
@@ -264,76 +232,7 @@ function openReviewForm() {
 .back-link .arrow { font-size: 1.2rem; transition: transform 0.3s ease; }
 .back-link:hover .arrow { transform: translateX(-3px); }
 
-/* Header (resto igual) */
-.site-header h1 {
-  font-size: 2rem;
-  margin: 0 0 0.5rem;
-  color: #111827;
-}
-.site-header {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 1.25rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  align-items: flex-start;
-}
-.location {
-  color: #6b7280;
-  font-size: 1.1rem;
-  margin: 0 0 0.5rem;
-}
-.chip {
-  display: inline-block;
-  padding: 0.4rem 0.8rem;
-  border-radius: 1rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-.chip-bueno { background: #d1fae5; color: #065f46; }
-.chip-regular { background: #fef3c7; color: #92400e; }
-.chip-malo { background: #fee2e2; color: #991b1b; }
-
-/* Descripción / resto se mantiene */
-.description-section {
-  background: #fff;
-  padding: 1.25rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-.description-section h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.5rem;
-  color: #111827;
-}
-.description-section p {
-  line-height: 1.6;
-  color: #374151;
-  margin: 0 0 0.75rem;
-}
-.toggle-btn {
-  padding: 0.6rem 1.2rem;
-  background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.95rem;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-  transition: all 0.3s ease;
-}
-.toggle-btn:hover {
-  background: linear-gradient(135deg, #2563EB 0%, #0891B2 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-}
-
-/* Tags / rating / reviews (igual que antes) */
+/* Tags */
 .tags-section h2 { font-size: 1.25rem; margin: 0 0 0.75rem; color: #111827; }
 .tags-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .tag {
@@ -349,36 +248,6 @@ function openReviewForm() {
   transition: background 0.2s;
 }
 .tag:hover { background: #bfdbfe; }
-
-.rating-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  background: #fff;
-  padding: 1.25rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-.rating-info h2 { font-size: 1.25rem; margin: 0 0 0.5rem; color: #111827; }
-.stars { font-size: 1.5rem; color: #d1d5db; }
-.stars .filled { color: #fbbf24; }
-.favorite-btn {
-  padding: 0.65rem 1.4rem;
-  background: #fda4af;
-  color: #7f1d1d;
-  border: none;
-  border-radius: 9999px;
-  cursor: pointer;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  transition: background 0.2s, transform 0.2s;
-}
-.favorite-btn:hover { background: #fb7185; transform: translateY(-2px); }
-.favorite-btn.favorited { background: #f87171; color: white; }
 
 .reviews-header {
   display: flex;
@@ -399,29 +268,8 @@ function openReviewForm() {
   transition: all 0.3s ease;
 }
 .add-review-btn:hover { background: #111827; }
-.reviews-count { font-size: 0.95rem; color: #6b7280; margin-top: 0.25rem; }
 
-/* Utilizado para accesibilidad: contenido solo visible para lectores de pantalla */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-
-/* Responsive */
 @media (max-width: 720px) {
-  .site-header h1 { font-size: 1.5rem; }
-  .rating-section { flex-direction: column; align-items: flex-start; }
-  .favorite-btn { width: 100%; justify-content: center; }
   .back-link { width: 100%; justify-content: center; }
-  .nav.prev, .nav.next { top: calc(50% - 16px); }
-  .slide { height: 90px; }
 }
 </style>
