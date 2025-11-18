@@ -5,6 +5,16 @@
 
     <!-- Secciones destacadas -->
     <main class="container">
+      <!-- Nueva sección de Favoritos (solo si está autenticado) -->
+      <SectionGrid
+        v-if="user"
+        title="Mis favoritos"
+        :sites="favoriteSites"
+        :loading="loadingFavorites"
+        :showViewAll="favoriteSites.length > 0"
+        @view-all="goToFavorites"
+      />
+
       <SectionGrid
         title="Más visitados"
         :sites="popularSites"
@@ -35,6 +45,8 @@ import { useRouter } from "vue-router";
 import HeroSection from "@/components/HeroSection.vue";
 import SectionGrid from "@/components/SectionGrid.vue";
 import { fetchSites } from "@/services/sitesService.js";
+import { listUserFavorites } from "@/services/favoritesService.js";
+import { user } from "@/services/authService";
 
 const router = useRouter();
 const sites = ref([]);
@@ -45,6 +57,8 @@ const popularSites = ref([]);
 const loadingPopular = ref(false);
 const bestSites = ref([]);
 const loadingBest = ref(false);
+const favoriteSites = ref([]);
+const loadingFavorites = ref(false);
 
 async function loadSites({ pageNum = 1, q = null } = {}) {
   loading.value = true;
@@ -55,6 +69,7 @@ async function loadSites({ pageNum = 1, q = null } = {}) {
     loading.value = false;
   }
 }
+
 async function loadPopular() {
   loadingPopular.value = true;
   try {
@@ -64,6 +79,7 @@ async function loadPopular() {
     loadingPopular.value = false;
   }
 }
+
 async function loadBest() {
   loadingBest.value = true;
   try {
@@ -71,6 +87,21 @@ async function loadBest() {
     bestSites.value = resp.items || [];
   } finally {
     loadingBest.value = false;
+  }
+}
+
+async function loadFavorites() {
+  if (!user.value) return;
+  
+  loadingFavorites.value = true;
+  try {
+    const resp = await listUserFavorites(1, perPage);
+    favoriteSites.value = resp.data || [];
+  } catch (err) {
+    console.error("Error cargando favoritos:", err);
+    favoriteSites.value = [];
+  } finally {
+    loadingFavorites.value = false;
   }
 }
 
@@ -91,8 +122,13 @@ function goToList(orderBy = "latest") {
   router.push({ name: "SitesList", query: { order_by: orderBy } }).catch(()=>{});
 }
 
+function goToFavorites() {
+  router.push({ name: "Favorites" }).catch(()=>{});
+}
+
 onMounted(() => {
   loadSites({ pageNum: page.value });
+  loadFavorites(); 
   setTimeout(loadPopular, 250);
   setTimeout(loadBest, 400);
 });
