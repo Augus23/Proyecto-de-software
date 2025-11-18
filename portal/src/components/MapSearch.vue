@@ -48,6 +48,14 @@ const radius = ref(typeof props.initialRadius === "number" ? props.initialRadius
 // NUEVO: controla si se deben mostrar los marcadores de sitios
 const showSitesMarkers = ref(false);
 
+// Icono rojo para el marcador seleccionado
+const selectionIcon = L.divIcon({
+  className: 'custom-selection-icon',
+  html: '<div class="selection-pin"></div>',
+  iconSize: [24, 30],
+  iconAnchor: [12, 28]
+});
+
 function scheduleInvalidate() {
   if (!map) return;
   requestAnimationFrame(() => {
@@ -64,7 +72,7 @@ function placeMarker(latlng) {
   selLat.value = latlng.lat;
   selLong.value = latlng.lng;
   if (!marker) {
-    marker = L.marker(latlng, { draggable: true }).addTo(map);
+    marker = L.marker(latlng, { draggable: true, icon: selectionIcon }).addTo(map);
     marker.on("dragend", (e) => {
       const p = e.target.getLatLng();
       placeMarker(p);
@@ -76,8 +84,8 @@ function placeMarker(latlng) {
   if (!circle) {
     circle = L.circle(latlng, {
       radius: radius.value,
-      color: "#0077cc",
-      weight: 1,
+      color: "#dc2626",
+      weight: 1
     }).addTo(map);
   } else {
     circle.setLatLng(latlng);
@@ -309,4 +317,25 @@ onBeforeUnmount(() => {
 }
 .radius-control { display:inline-flex; gap:0.4rem; align-items:center; }
 .radius-value { min-width:4.5rem; text-align:right; }
+.custom-selection-icon .selection-pin {
+  width:20px;
+  height:20px;
+  background:#dc2626;              /* rojo */
+  border-radius:50%;
+  position:relative;
+  box-shadow:0 0 0 4px rgba(220,38,38,0.35), 0 2px 6px rgba(0,0,0,0.25);
+  border:2px solid #fff;
+}
+.custom-selection-icon .selection-pin:after {
+  content:'';
+  position:absolute;
+  left:50%;
+  bottom:-6px;
+  transform:translateX(-50%);
+  width:8px;
+  height:8px;
+  background:#dc2626;
+  border-radius:50%;
+  box-shadow:0 0 0 2px #fff;
+}
 </style>

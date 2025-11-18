@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, session
+from flask import Blueprint, request, jsonify, session as flask_session
 from datetime import datetime
 import os
 import traceback
@@ -15,12 +15,22 @@ def _review_to_dict(r):
     Incluye sólo campos necesarios para lectura pública.
     """
     data = board.serialize_review(r)
+    is_owner = False
+    try:
+        uid = flask_session.get("public_user_id")
+        is_owner = bool(uid) and int(uid) == int(data.get("usuario_id"))
+    except Exception:
+        is_owner = False
     return {
         "id": data.get("id"),
-        "puntuacion": data.get("puntuacion"),
-        "texto": data.get("texto"),
-        "autor": data.get("usuario_alias") or data.get("usuario_email"),
+        "site_id": data.get("sitio_id"),
+        "rating": data.get("puntuacion"),
+        "comment": data.get("texto"),
         "inserted_at": data.get("inserted_at"),
+        "is_owner": is_owner,
+        # saqué el updates, porque no se pude eliminar y agregue is_owner
+        # para
+        # que el front sepa si puede eliminarla
     }
 
 

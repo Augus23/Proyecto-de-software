@@ -36,7 +36,7 @@ def require_public_auth(f):
     def decorated_function(*args, **kwargs):
         user = get_current_public_user()
         if not user:
-            return jsonify({"error": "Autenticación requerida"}), 401
+            return jsonify({"error": "Autenticacion requerida"}), 401
         # inyectar current_user como kwarg
         return f(*args, current_user=user, **kwargs)
 
