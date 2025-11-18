@@ -522,6 +522,25 @@ def get_review_by_id(id):
     )
 
 
+def get_review_by_user_and_site(user_id: int, site_id: int):
+    """Obtiene la reseña (no eliminada) de un usuario para un sitio dado.
+
+    Devuelve None si no existe.
+    """
+    try:
+        return (
+            db.session.query(Review)
+            .filter(
+                Review.user_id == int(user_id),
+                Review.sitio_id == int(site_id),
+                Review.eliminada.is_(False),
+            )
+            .first()
+        )
+    except Exception:
+        return None
+
+
 def approve_review(review_id):
     """Aprueba una reseña pendiente.
 
@@ -630,6 +649,13 @@ def list_reviews(filtros: dict, limit: int, offset: int):
     if filtros.get("sitio_id"):
         try:
             q = q.filter(Review.sitio_id == int(filtros["sitio_id"]))
+        except ValueError:
+            pass
+
+    # filtrar por usuario_id exacto (para "mis reseñas")
+    if filtros.get("usuario_id"):
+        try:
+            q = q.filter(Review.user_id == int(filtros["usuario_id"]))
         except ValueError:
             pass
 
@@ -879,3 +905,19 @@ def count_favoritos_by_user(user_id):
         int: Cantidad total de favoritos.
     """
     return db.session.query(Favorito).filter_by(user_id=user_id).count()
+
+
+def incrementar_visitas(sitio_id):
+    """Incrementa el contador de visitas de un sitio.
+
+    Args:
+        sitio_id (int): ID del sitio.
+
+    Returns:
+        Sitio | None: Sitio actualizado o None si no existe.
+    """
+    sitio = get_sitio_by_id(sitio_id)
+    if sitio and not sitio.eliminado:
+        sitio.visitas = (sitio.visitas or 0) + 1
+        db.session.commit()
+    return sitio

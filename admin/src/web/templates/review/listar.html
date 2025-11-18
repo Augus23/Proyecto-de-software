@@ -4,6 +4,7 @@
 
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='users.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='reviews.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -44,7 +45,7 @@
 
 {% if reviews %}
 <div class="table-responsive usuarios-card">
-<table class="usuarios-tabla">
+<table class="usuarios-tabla reviews-tabla">
     <thead>
         <tr>
             <th>Fecha</th>
@@ -70,14 +71,16 @@
             <td data-label="Usuario">{{ r.user.email or (r.user.name ~ ' ' ~ r.user.surname) }}</td>
             <td data-label="Puntuación">{{ r.puntuacion }}</td>
             <td data-label="Texto" class="text-truncate" style="max-width:360px;">{{ r.texto }}</td>
-            <td data-label="Estado">{{ r.estado.value }}</td>
+            <td data-label="Estado">
+                <span class="estado-chip estado-{{ r.estado.value|lower }}">{{ r.estado.value }}</span>
+            </td>
             <td class="text-end" data-label="Acciones">
                 <div class="d-flex flex-wrap justify-content-end gap-2">
                     <a class="btn-ver" href="{{ url_for('gestion_reviews.ver_review', review_id=r.id) }}">Ver</a>
 
                     {% if has_permission('review_approve') and r.estado.value == 'Pendiente' %}
                     <form class="m-0" method="post" action="{{ url_for('gestion_reviews.aprobar_review', review_id=r.id) }}">
-                        <button class="btn-ver" type="submit">Aprobar</button>
+                        <button class="btn-aprobar" type="submit">Aprobar</button>
                     </form>
                     {% endif %}
 
