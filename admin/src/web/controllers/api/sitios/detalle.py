@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify
-from src.core.board import get_sitio_by_id
+from src.core.board import get_sitio_by_id, incrementar_visitas
 from src.web.controllers.api.sitios.listar import (
     _sitio_to_dict,
 )
@@ -24,6 +24,9 @@ def get_site_details(site_id):
             ),
             404,
         )
+
+    # Incrementar visitas usando la función de board
+    incrementar_visitas(site_id)
 
     return (
         jsonify(

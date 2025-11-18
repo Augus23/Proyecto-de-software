@@ -15,13 +15,13 @@
     </header>
 
     <!-- Imágenes (portada + carrusel) -->
-    <section class="images-section" v-if="allImages.length">
-      <!-- Portada -->
+    <section class="images-section">
+      <!-- Portada (siempre se muestra, con placeholder si no hay) -->
       <div class="hero-image">
         <img :src="cover.url" :alt="cover.alt" />
       </div>
 
-      <!-- Carrusel -->
+      <!-- Carrusel (solo si hay más imágenes además de la portada) -->
       <div class="carousel" v-if="carouselImages.length">
         <button class="nav prev" @click="prev">‹</button>
         <div class="viewport">
@@ -52,6 +52,11 @@
           />
         </div>
       </div>
+
+      <!-- Mensaje cuando no hay galería -->
+      <p v-else-if="allImages.length <= 1" class="no-gallery">
+        Este sitio no tiene imágenes adicionales en la galería.
+      </p>
     </section>
 
     <!-- Descripción -->
@@ -168,7 +173,7 @@ const cover = computed(() => {
   return (
     allImages.value.find(i => i.portrait) ||
     allImages.value[0] ||
-    { url: "/placeholder.jpg", alt: "sin imagen" }
+    { url: "/placeholder.jpg", alt: "Sin imagen disponible" } // ← Siempre retorna algo
   );
 });
 
@@ -512,6 +517,17 @@ function openReviewForm() {
 }
 .add-review-btn:hover { background: #111827; }
 .reviews-count { font-size: 0.95rem; color: #6b7280; margin-top: 0.25rem; }
+
+/* Mensaje sin galería */
+.no-gallery {
+  text-align: center;
+  padding: 1rem;
+  color: #6b7280;
+  font-style: italic;
+  background: #f9fafb;
+  border-radius: 8px;
+  margin-top: 0.5rem;
+}
 
 /* Responsive */
 @media (max-width: 720px) {
