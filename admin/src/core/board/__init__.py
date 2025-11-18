@@ -9,6 +9,7 @@ from src.core.auth.user import User
 from src.core.board.flags import Flag
 from src.core.board.imagen import ImageSite
 from src.core.board.sitios_historial import SiteHistory
+from src.core.board.favorito import Favorito
 
 # Importar el builder desde el módulo nuevo
 from src.core.board.filtros_sitio import build_sitios_query
@@ -799,3 +800,47 @@ def get_sitios_en_radio(lat: float, long: float, radius: float):
             continue
 
     return dentro
+
+
+def is_favorito(sitio_id: int, user_id: int) -> bool:
+    """Verifica si un sitio es favorito para un usuario dado.
+
+    Args:
+        sitio_id (int): ID del sitio.
+        user_id (int): ID del usuario.
+
+    Returns:
+        bool: True si el sitio es favorito del usuario,False en caso contrario.
+    """
+    favorito = (
+        db.session.query(Favorito)
+        .filter(Favorito.sitio_id == sitio_id, Favorito.user_id == user_id)
+        .first()
+    )
+    return favorito is not None
+
+
+def toggle_favorito(sitio_id: int, user_id: int) -> bool:
+    """Agrega o elimina un sitio de los favoritos de un usuario.
+
+    Args:
+        sitio_id (int): ID del sitio.
+        user_id (int): ID del usuario.
+
+    Returns:
+        bool: True si el sitio fue agregado a favoritos,False si fue eliminado.
+    """
+    favorito = (
+        db.session.query(Favorito)
+        .filter(Favorito.sitio_id == sitio_id, Favorito.user_id == user_id)
+        .first()
+    )
+    if favorito:
+        db.session.delete(favorito)
+        db.session.commit()
+        return False
+    else:
+        nuevo_favorito = Favorito(sitio_id=sitio_id, user_id=user_id)
+        db.session.add(nuevo_favorito)
+        db.session.commit()
+        return True
