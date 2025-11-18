@@ -1,46 +1,29 @@
 <template>
   <div class="page">
-    <h1>Mis favoritos</h1>
-    <p class="subtitle">Sitios turísticos que marcaste como favoritos</p>
-    
+    <div class="page-header">
+      <h1>Mis favoritos</h1>
+      <p class="subtitle">Sitios turísticos que marcaste como favoritos</p>
+    </div>
+
     <div v-if="loading" class="loading">
       <p>Cargando tus favoritos...</p>
     </div>
-    
+
     <div v-else-if="favorites.length === 0" class="empty-state">
       <p>No has marcado ningún sitio como favorito todavía.</p>
       <RouterLink to="/sitios" class="btn-primary">
         Explorar sitios
       </RouterLink>
     </div>
-    
-    <div v-else>
+
+    <div v-else class="favorites-content">
+      <!-- Grid de favoritos usando SiteCard -->
       <div class="favorites-grid">
-        <div v-for="fav in favorites" :key="fav.id" class="favorite-card">
-          <img 
-            v-if="fav.imagen" 
-            :src="buildImageUrl(fav.imagen)" 
-            :alt="fav.nombre" 
-            class="card-image"
-          />
-          <div v-else class="card-image-placeholder">
-            Sin imagen
-          </div>
-          
-          <div class="card-content">
-            <h3>{{ fav.nombre }}</h3>
-            <p class="location">{{ fav.ciudad }}, {{ fav.provincia }}</p>
-            
-            <div class="card-actions">
-              <RouterLink :to="`/sitios/${fav.sitio_id}`" class="btn-view">
-                Ver sitio
-              </RouterLink>
-              <button @click="removeFav(fav.sitio_id)" class="btn-remove">
-                Quitar
-              </button>
-            </div>
-          </div>
-        </div>
+        <SiteCard 
+          v-for="fav in favorites" 
+          :key="fav.id" 
+          :site="fav"
+        />
       </div>
 
       <!-- Paginación -->
@@ -73,8 +56,8 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { listUserFavorites, removeFavorite } from '@/services/favoritesService';
-import { buildPublicImageUrl } from '@/utils/minio';
 import { useRouter } from 'vue-router';
+import SiteCard from '@/components/SiteCard.vue';
 
 const favorites = ref([]);
 const loading = ref(true);
@@ -94,8 +77,12 @@ async function loadFavorites(page = 1) {
   loading.value = true;
   try {
     const response = await listUserFavorites(page, meta.value.per_page);
+    console.log('DEBUG Response:', response);
+    
     favorites.value = response.data || [];
     meta.value = response.meta || meta.value;
+    
+    console.log('DEBUG favorites:', favorites.value);
   } catch (err) {
     console.error('Error cargando favoritos:', err);
     if (err.message.includes('401')) {
@@ -106,36 +93,10 @@ async function loadFavorites(page = 1) {
   }
 }
 
-function buildImageUrl(path) {
-  return buildPublicImageUrl(path);
-}
-
-async function removeFav(sitioId) {
-  if (!confirm('¿Quitar este sitio de favoritos?')) return;
-  
-  try {
-    await removeFavorite(sitioId);
-    // Remover de la lista local
-    favorites.value = favorites.value.filter(f => f.sitio_id !== sitioId);
-    // Actualizar el contador total
-    meta.value.total--;
-    
-    // Si la página actual queda vacía y no es la primera, ir a la anterior
-    if (favorites.value.length === 0 && meta.value.page > 1) {
-      await loadFavorites(meta.value.page - 1);
-    }
-  } catch (err) {
-    console.error('Error al quitar favorito:', err);
-    alert('No se pudo quitar el favorito. Intenta de nuevo.');
-  }
-}
-
 async function changePage(newPage) {
   if (newPage < 1 || newPage > meta.value.total_pages) return;
   
-  // Scroll suave hacia arriba
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  
   await loadFavorites(newPage);
 }
 </script>
@@ -147,6 +108,10 @@ async function changePage(newPage) {
   padding: 2rem;
 }
 
+.page-header {
+  margin-bottom: 2rem;
+}
+
 h1 {
   font-size: 2rem;
   margin-bottom: 0.5rem;
@@ -155,7 +120,7 @@ h1 {
 
 .subtitle {
   color: #616161;
-  margin-bottom: 2rem;
+  margin: 0;
 }
 
 .loading {
@@ -195,93 +160,15 @@ h1 {
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
 }
 
+.favorites-content {
+  margin-top: 1.5rem;
+}
+
 .favorites-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
-}
-
-.favorite-card {
-  background: white;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.favorite-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-}
-
-.card-image {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-}
-
-.card-image-placeholder {
-  width: 100%;
-  height: 200px;
-  background: #e0e0e0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #757575;
-  font-size: 0.9rem;
-}
-
-.card-content {
-  padding: 1rem;
-}
-
-.card-content h3 {
-  margin: 0 0 0.5rem 0;
-  color: #212121;
-  font-size: 1.1rem;
-}
-
-.location {
-  color: #757575;
-  margin: 0 0 1rem 0;
-  font-size: 0.9rem;
-}
-
-.card-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.btn-view, .btn-remove {
-  flex: 1;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  text-decoration: none;
-  text-align: center;
-  font-size: 0.875rem;
-  cursor: pointer;
-  border: none;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.btn-view {
-  background: #1976d2;
-  color: white;
-}
-
-.btn-view:hover {
-  background: #1565c0;
-}
-
-.btn-remove {
-  background: #f44336;
-  color: white;
-}
-
-.btn-remove:hover {
-  background: #d32f2f;
 }
 
 /* Paginación */

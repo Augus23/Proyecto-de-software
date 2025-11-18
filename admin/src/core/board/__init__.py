@@ -490,6 +490,7 @@ def return_images_by_sitio(sitio_id):
         .all()
     )
 
+
 def create_review(**kwargs):
     """Crea una nueva reseña (Review).
 
@@ -857,22 +858,6 @@ def get_sitios_en_radio(lat: float, long: float, radius: float):
     return dentro
 
 
-def incrementar_visitas(sitio_id):
-    """Incrementa el contador de visitas de un sitio.
-
-    Args:
-        sitio_id (int): ID del sitio.
-
-    Returns:
-        Sitio | None: Sitio actualizado o None si no existe.
-    """
-    sitio = get_sitio_by_id(sitio_id)
-    if sitio and not sitio.eliminado:
-        sitio.visitas = (sitio.visitas or 0) + 1
-        db.session.commit()
-    return sitio
-
-
 def is_favorito(sitio_id: int, user_id: int) -> bool:
     """Verifica si un sitio es favorito para un usuario dado.
 
@@ -950,3 +935,19 @@ def count_favoritos_by_user(user_id):
         int: Cantidad total de favoritos.
     """
     return db.session.query(Favorito).filter_by(user_id=user_id).count()
+
+
+def incrementar_visitas(sitio_id):
+    """Incrementa el contador de visitas de un sitio.
+
+    Args:
+        sitio_id (int): ID del sitio.
+
+    Returns:
+        Sitio | None: Sitio actualizado o None si no existe.
+    """
+    sitio = get_sitio_by_id(sitio_id)
+    if sitio and not sitio.eliminado:
+        sitio.visitas = (sitio.visitas or 0) + 1
+        db.session.commit()
+    return sitio

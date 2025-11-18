@@ -22,6 +22,25 @@
             <p>{{ user.email }}</p>
           </div>
         </div>
+
+        <!-- Botones de navegación -->
+        <div class="profile-actions">
+          <RouterLink to="/favoritos" class="action-btn btn-favorites">
+            <span class="icon">⭐</span>
+            <span class="text">
+              <strong>Mis Favoritos</strong>
+              <small>Ver sitios guardados</small>
+            </span>
+          </RouterLink>
+
+          <RouterLink to="/mis-resenas" class="action-btn btn-reviews">
+            <span class="icon">💬</span>
+            <span class="text">
+              <strong>Mis Reseñas</strong>
+              <small>Ver mis comentarios</small>
+            </span>
+          </RouterLink>
+        </div>
       </div>
       
       <div v-else class="no-user">
@@ -117,6 +136,70 @@ h1 {
   margin: 0;
 }
 
+/* Botones de acción */
+.profile-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+}
+
+.action-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.btn-favorites {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  color: #333;
+}
+
+.btn-favorites:hover {
+  border-color: #ffd700;
+}
+
+.btn-reviews {
+  background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+  color: white;
+}
+
+.btn-reviews:hover {
+  border-color: #1976d2;
+}
+
+.action-btn .icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.action-btn .text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+}
+
+.action-btn strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.action-btn small {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
 .info-banner {
   background: #e3f2fd;
   border-left: 4px solid #1976d2;
@@ -145,6 +228,26 @@ h1 {
   .profile-avatar img {
     width: 100px;
     height: 100px;
+  }
+
+  .profile-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .action-btn {
+    padding: 1rem;
+  }
+
+  .action-btn .icon {
+    font-size: 1.5rem;
+  }
+
+  .action-btn strong {
+    font-size: 0.95rem;
+  }
+
+  .action-btn small {
+    font-size: 0.75rem;
   }
 }
 </style>
