@@ -489,7 +489,6 @@ def return_images_by_sitio(sitio_id):
         .all()
     )
 
-
 def create_review(**kwargs):
     """Crea una nueva reseña (Review).
 
@@ -629,6 +628,13 @@ def list_reviews(filtros: dict, limit: int, offset: int):
     if filtros.get("sitio_id"):
         try:
             q = q.filter(Review.sitio_id == int(filtros["sitio_id"]))
+        except ValueError:
+            pass
+
+    # filtrar por usuario_id exacto (para "mis reseñas")
+    if filtros.get("usuario_id"):
+        try:
+            q = q.filter(Review.user_id == int(filtros["usuario_id"]))
         except ValueError:
             pass
 
