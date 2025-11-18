@@ -108,6 +108,7 @@ def list_site_reviews(site_id: int):
 
         return jsonify({"error": "Error interno del servidor"}), 500
 
+<<<<<<< HEAD
 @reviews_api.get("/reviews/me")
 def list_my_reviews():
     """
@@ -176,3 +177,34 @@ def list_my_reviews():
             )
 
         return jsonify({"error": "Error interno del servidor"}), 500
+=======
+
+@reviews_api.get("/<int:site_id>/reviews/me")
+def get_my_review(site_id: int):
+    """
+    GET /api/sites/<site_id>/reviews/me
+    Devuelve la reseña del usuario autenticado para este sitio (si existe),
+    incl. estado y motivo de rechazo.
+    """
+    try:
+        sitio = board.get_sitio_by_id(site_id)
+        if not sitio:
+            return jsonify({"error": "Sitio no encontrado"}), 404
+
+        uid = flask_session.get("public_user_id")
+        if not uid:
+            return jsonify({"error": "No autenticado"}), 401
+
+        review = board.get_review_by_user_and_site(int(uid), site_id)
+        if not review:
+            return jsonify({"review": None}), 200
+
+        data = board.serialize_review(review)
+        data["is_owner"] = True
+        return jsonify({"review": data}), 200
+
+    except Exception as e:
+        print("[api/reviews.me] excepción:", e)
+        traceback.print_exc()
+        return jsonify({"error": "Error interno del servidor"}), 500
+>>>>>>> development

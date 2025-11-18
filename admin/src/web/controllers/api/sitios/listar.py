@@ -102,6 +102,7 @@ def _sitio_to_dict(sitio):
         "puntaje_promedio": getattr(sitio, "puntaje_promedio", None),
         "visitas": getattr(sitio, "visitas", None),
         "images": images,
+        "reviews_count": len(getattr(sitio, "reviews", []) or []),
     }
 
 

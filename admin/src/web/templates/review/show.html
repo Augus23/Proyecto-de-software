@@ -2,6 +2,10 @@
 
 {% block title %}Detalle de Reseña{% endblock %}
 
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='reviews.css') }}">
+{% endblock %}
+
 {% block content %}
 <div class="container mt-4" style="max-width:900px;">
     <div class="card">
@@ -10,7 +14,7 @@
 
             <div class="row mb-2">
                 <div class="col-12 col-md-6"><strong>Fecha:</strong> {{ review.inserted_at.strftime('%d/%m/%Y %H:%M') if review.inserted_at else '-' }}</div>
-                <div class="col-12 col-md-6"><strong>Estado:</strong> {{ review.estado.value }}</div>
+                <div class="col-12 col-md-6"><strong>Estado:</strong> <span class="estado-chip estado-{{ review.estado.value|lower }}">{{ review.estado.value }}</span></div>
             </div>
 
             <div class="row mb-2">
