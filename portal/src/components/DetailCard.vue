@@ -7,7 +7,21 @@
 
     <!-- Encabezado -->
     <header class="site-header">
-      <h1>{{ site.name }}</h1>
+      <div class="header-section">
+        <h1>{{ site.name }}</h1>
+        <button 
+          v-if="user" 
+          @click="toggleFavorite" 
+          :disabled="loadingFavorite"
+          class="btn-favorite"
+          :class="{ 'is-favorite': isFavorite }"
+        >
+          <span v-if="loadingFavorite">...</span>
+          <span v-else>{{ isFavorite ? '★' : '☆' }}</span>
+          {{ isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos' }}
+        </button>
+      </div>
+
       <p class="location">{{ site.city }}, {{ site.province }}</p>
       <span class="chip" :class="`chip-${site.state_of_conservation?.toLowerCase()}`">
         {{ site.state_of_conservation }}
@@ -73,15 +87,6 @@
           {{ site.puntaje_promedio?.toFixed(1) || "0.0" }}
         </span>
       </div>
-
-      <button
-        class="favorite-btn"
-        :class="{ favorited: isFavorite }"
-        @click="toggleFavorite"
-      >
-        <span>{{ isFavorite ? '❤️' : '🤍' }}</span>
-        {{ isFavorite ? 'Favorito' : 'Marcar como favorito' }}
-      </button>
     </section>
 
     <!-- Reseñas -->
@@ -101,26 +106,62 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import MapDetail from "@/components/MapDetail.vue";
 import { useAuth } from "@/composables/useAuth";
 import ReviewList from "@/components/ReviewList.vue";
+import { addFavorite, removeFavorite, checkFavorite } from '@/services/favoritesService';
+import { user } from '@/services/authService';
 
 const props = defineProps({
   site: { type: Object, required: true }
 });
 
 const showFull = ref(false);
-const isFavorite = ref(props.site.favorito || false);
+const isFavorite = ref(false);
+const loadingFavorite = ref(false);
 
 const { isAuthenticated, requireAuth } = useAuth();
 const router = useRouter();
 
-function toggleFavorite() {
-  if (!requireAuth()) return;
-  isFavorite.value = !isFavorite.value;
-  // TODO: llamar a la API
+onMounted(async () => {
+  await loadFavoriteStatus();
+});
+
+async function loadFavoriteStatus() {
+  if (!user.value) return;
+  
+  try {
+    const result = await checkFavorite(props.site.id);
+    isFavorite.value = result.is_favorite;
+  } catch (err) {
+    console.error('Error verificando favorito:', err);
+  }
+}
+
+async function toggleFavorite() {
+  if (!user.value) {
+    alert('Debes iniciar sesión para agregar favoritos');
+    return;
+  }
+
+  loadingFavorite.value = true;
+  
+  try {
+    if (isFavorite.value) {
+      await removeFavorite(props.site.id);
+      isFavorite.value = false;
+    } else {
+      await addFavorite(props.site.id);
+      isFavorite.value = true;
+    }
+  } catch (err) {
+    console.error('Error al actualizar favorito:', err);
+    alert('Error al actualizar favorito');
+  } finally {
+    loadingFavorite.value = false;
+  }
 }
 
 function openReviewForm() {
@@ -172,12 +213,6 @@ function openReviewForm() {
 }
 
 /* Header */
-.site-header h1 {
-  font-size: 2rem;
-  margin: 0 0 0.5rem;
-  color: #111827;
-}
-
 .site-header {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -190,6 +225,63 @@ function openReviewForm() {
   align-items: flex-start;
 }
 
+.header-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.header-section h1 {
+  margin: 0;
+  flex: 1;
+}
+
+.btn-favorite {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid #1976d2;
+  background: white;
+  color: #1976d2;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-favorite:hover:not(:disabled) {
+  background: #1976d2;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+}
+
+.btn-favorite.is-favorite {
+  background: #1976d2;
+  color: white;
+}
+
+.btn-favorite.is-favorite span:first-of-type {
+  color: #ffd700;
+  font-size: 1.2rem;
+}
+
+.btn-favorite:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.site-header h1 {
+  font-size: 2rem;
+  margin: 0 0 0.5rem;
+  color: #111827;
+}
 
 .location {
   color: #6b7280;
@@ -456,5 +548,17 @@ function openReviewForm() {
     justify-content: center;
   }
 
+}
+
+@media (max-width: 640px) {
+  .header-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .btn-favorite {
+    width: 100%;
+    justify-content: center;
+  }
 }
 </style>

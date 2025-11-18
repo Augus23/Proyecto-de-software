@@ -1,7 +1,6 @@
 from flask import Blueprint, jsonify, request
 from src.core.database import db
 from src.core.board.favorito import Favorito
-from src.core.board.sitios import Sitio  # NOQA:F401
 from src.web.controllers.api.auth.helpers import require_public_auth
 from src.core import board
 
@@ -10,7 +9,7 @@ favorites = Blueprint("favorites_api", __name__, url_prefix="/api")
 
 @favorites.get("/me/favorites")
 @require_public_auth
-def list_user_favorites(user_id):
+def list_user_favorites(current_user):  # Cambiar a current_user
     """Lista todos los sitios favoritos del usuario
     autenticado con paginación."""
     try:
@@ -23,8 +22,8 @@ def list_user_favorites(user_id):
         if per_page < 1 or per_page > 100:
             per_page = 20
 
-        # Query paginada
-        query = db.session.query(Favorito).filter_by(user_id=user_id)
+        # Query paginada usando current_user.id
+        query = db.session.query(Favorito).filter_by(user_id=current_user.id)
 
         pagination = query.paginate(
             page=page, per_page=per_page, error_out=False
@@ -82,7 +81,7 @@ def list_user_favorites(user_id):
 
 @favorites.get("/sites/<int:site_id>/favorite")
 @require_public_auth
-def check_favorite(user_id, site_id):
+def check_favorite(site_id, current_user):  # Cambiar orden y nombre
     """Verifica si el sitio está marcado como favorito por el usuario."""
     try:
         # Verificar que el sitio existe
@@ -100,7 +99,7 @@ def check_favorite(user_id, site_id):
                 404,
             )
 
-        es_favorito = board.is_favorito(site_id, user_id)
+        es_favorito = board.is_favorito(site_id, current_user.id)
 
         if es_favorito:
             return jsonify({"is_favorite": True}), 200
@@ -121,7 +120,7 @@ def check_favorite(user_id, site_id):
 
 @favorites.put("/sites/<int:site_id>/favorite")
 @require_public_auth
-def add_favorite(user_id, site_id):
+def add_favorite(site_id, current_user):  # Cambiar orden y nombre
     """Marca un sitio como favorito."""
     try:
         # Verificar que el sitio existe
@@ -140,11 +139,11 @@ def add_favorite(user_id, site_id):
             )
 
         # Si ya es favorito, no hacer nada
-        if board.is_favorito(site_id, user_id):
+        if board.is_favorito(site_id, current_user.id):
             return "", 204
 
         # Agregar a favoritos
-        board.toggle_favorito(site_id, user_id)
+        board.toggle_favorito(site_id, current_user.id)
 
         return "", 204
     except Exception as e:
@@ -163,7 +162,7 @@ def add_favorite(user_id, site_id):
 
 @favorites.delete("/sites/<int:site_id>/favorite")
 @require_public_auth
-def remove_favorite(user_id, site_id):
+def remove_favorite(site_id, current_user):  # Cambiar orden y nombre
     """Elimina un sitio de favoritos."""
     try:
         # Verificar que el sitio existe
@@ -182,7 +181,7 @@ def remove_favorite(user_id, site_id):
             )
 
         # Verificar que está en favoritos
-        if not board.is_favorito(site_id, user_id):
+        if not board.is_favorito(site_id, current_user.id):
             return (
                 jsonify(
                     {
@@ -196,7 +195,7 @@ def remove_favorite(user_id, site_id):
             )
 
         # Eliminar de favoritos
-        board.toggle_favorito(site_id, user_id)
+        board.toggle_favorito(site_id, current_user.id)
 
         return "", 204
     except Exception as e:
