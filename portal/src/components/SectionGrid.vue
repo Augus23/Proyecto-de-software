@@ -4,7 +4,7 @@
       <h2 class="section-title">{{ title }}</h2>
 
       <div class="header-right">
-        <button class="btn-view-all" @click="$emit('view-all')">Ver todo</button>
+        <button v-if="showViewAll" class="btn-view-all" @click="$emit('view-all')">Ver todo</button>
         <div class="actions">
           <button class="btn-icon" @click="scrollPrev" :aria-label="`Anterior ${title}`">‹</button>
           <button class="btn-icon" @click="scrollNext" :aria-label="`Siguiente ${title}`">›</button>
@@ -17,7 +17,12 @@
 
     <div v-else class="carousel" ref="track" @scroll="onScroll">
       <div class="carousel-track">
-        <SiteCard v-for="s in sites" :key="s.id ?? s._id" :site="s" class="carousel-item" />
+        <SiteCard
+          v-for="s in sites"
+          :key="s.id ?? s._id"
+          :site="s"
+          class="carousel-item"
+        />
       </div>
     </div>
 
@@ -34,17 +39,20 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import SiteCard from "@/components/SiteCard.vue";
 
 const props = defineProps({
   title: { type: String, default: "" },
   sites: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
+  showViewAll: { type: Boolean, default: true }
 });
+defineEmits(["view-all"]);
 
 const track = ref(null);
 const currentPage = ref(0);
+const vw = ref(1024);
 
 // Scroll helpers
 function scrollNext() {
@@ -67,7 +75,7 @@ function onScroll() {
 
 const pages = computed(() => {
   const items = Array.isArray(props.sites) ? props.sites.length : 0;
-  const visible = window.innerWidth >= 640 ? 3 : 2;
+  const visible = vw.value >= 640 ? 4 : 2; // antes 3 -> ahora 4
   return Math.max(1, Math.ceil(items / visible));
 });
 
@@ -78,7 +86,7 @@ function goToPage(i) {
   currentPage.value = i;
 }
 
-// cuando cambian los sitios, recalcular layout
+// reaccionar a cambios de lista
 watch(
   () => props.sites,
   async () => {
@@ -88,9 +96,19 @@ watch(
   { immediate: true }
 );
 
+function onResize() {
+  vw.value = window.innerWidth || 1024;
+  onScroll();
+}
+
 onMounted(() => {
+  onResize();
   setTimeout(() => onScroll(), 50);
-  window.addEventListener("resize", onScroll);
+  window.addEventListener("resize", onResize, { passive: true });
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", onResize);
 });
 </script>
 
@@ -155,6 +173,7 @@ onMounted(() => {
 .carousel {
   overflow: hidden;
   width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 .carousel-track {
   display: flex;
@@ -168,8 +187,8 @@ onMounted(() => {
 }
 @media (min-width: 640px) {
   .carousel-item {
-    flex: 0 0 calc(33.333% - 0.5rem);
-    max-width: calc(33.333% - 0.5rem);
+    flex: 0 0 calc(25% - 0.5625rem);  /* 4 por vista */
+    max-width: calc(25% - 0.5625rem);
   }
 }
 

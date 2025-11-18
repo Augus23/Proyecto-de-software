@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING
 from sqlalchemy.ext.associationproxy import association_proxy
 
 if TYPE_CHECKING:
+    from src.core.board.tag import Tag
+    from src.core.board.sitio_tag import SitioTag
+    from src.core.board.imagen import ImageSite
     from src.core.board.review import Review
 
 
@@ -29,10 +32,6 @@ class Sitio(Base):
     visible: Mapped[bool] = mapped_column(default=False)
     eliminado: Mapped[bool] = mapped_column(default=False)
     visitas: Mapped[int] = mapped_column(default=0, nullable=False)
-    # nuevo: puntaje promedio guardado
-    avg_rating: Mapped[float] = mapped_column(
-        Float, default=0.0, nullable=False
-    )
 
     # nuevo campo en español
     puntaje_promedio: Mapped[float] = mapped_column(
@@ -43,6 +42,8 @@ class Sitio(Base):
     sitio_tags = relationship(
         "SitioTag", back_populates="sitio", cascade="all, delete-orphan"
     )
+
+    imagenes = relationship("ImageSite", back_populates="sitio", cascade="all, delete-orphan", order_by="ImageSite.order")
 
     # Proxy para acceder directamente a los tags
     tags = association_proxy("sitio_tags", "tag")

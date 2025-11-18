@@ -1,18 +1,28 @@
 <table class="sitios-tabla">
     <thead>
         <tr>
+            <th>Portada</th>
             <th>Nombre</th>
             <th>Ciudad</th>
             <th>Provincia</th>
             <th>Estado</th>
             <th>Visible</th>
             <th>Tags</th>
-            <th>Acciones</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
     {% for sitio in sitios %}
         <tr>
+            <td>
+                {% for imagen in sitio.imagenes %}
+                    {% if imagen.portrait %}
+                        <img src="{{ minio_url(imagen.url) }}" alt="Portada de {{ sitio.nombre }}" class="portada-thumb">
+                    {% endif %}
+                    {% if not sitio.imagenes %}
+                        <span class="text-muted">Sin imagen</span>
+                    {% endif %}
+                {% endfor %}
             <td>{{ sitio.nombre }}</td>
             <td>{{ sitio.ciudad }}</td>
             <td>{{ sitio.provincia }}</td>
