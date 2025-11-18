@@ -27,6 +27,7 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import ReviewList from '@/components/ReviewList.vue';
 import ReviewForm from '@/components/ReviewForm.vue';
 import { user } from '@/services/authService';
@@ -40,9 +41,11 @@ const myReview = ref(null);
 // Tomamos el ref `user` del servicio de auth (viene de /api/auth/me)
 const currentUser = user;
 
-// Construimos la URL de login con proxy (dev) o absoluta (si se configuró VITE_API_URL)
+// Construimos la URL de login con redirect a la página actual
+const route = useRoute();
 const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
-const loginUrl = `${apiBase}/api/auth/google` || '/api/auth/google';
+const params = new URLSearchParams({ redirect: route.fullPath });
+const loginUrl = `${apiBase}/api/auth/google?${params.toString()}`;
 
 function onListLoaded() {
   // Hook disponible si necesitamos métricas o acciones futuras
