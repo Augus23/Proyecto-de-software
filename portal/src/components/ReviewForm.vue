@@ -1,9 +1,9 @@
 <template>
   <div class="review-form">
     <h3 class="title">
-      {{ isApproved ? 'Tu reseña aprobada' : (hasExisting && !isRejected ? 'Reseña existente' : (isRejected ? 'Tu reseña fue rechazada' : 'Nueva reseña')) }}
+      {{ isApproved ? 'Tu reseña fue aprobada' : (hasExisting && !isRejected ? 'Reseña existente' : (isRejected ? 'Tu reseña fue rechazada' : 'Nueva reseña')) }}
     </h3>
-    <div v-if="isApproved" class="info">Ya publicaste una reseña aprobada. Elimina la actual si deseas crear otra.</div>
+    <div v-if="isApproved" class="info">Ya publicaste una reseña. Elimina la actual si deseas crear otra.</div>
     <form v-else @submit.prevent="handleSubmit">
       <label class="field">
         <span>Puntuación</span>
