@@ -124,8 +124,17 @@ function toggleFavorite() {
 }
 
 function openReviewForm() {
-  if (!requireAuth()) return; // si no está logueado, bloquear
-  router.push({ name: "SiteReviews", params: { siteId: props.site.id } });
+  // Construir la ruta destino (reseñas del sitio)
+  const targetRoute = router.resolve({
+    name: "SiteReviews",
+    params: { siteId: props.site.id }
+  }).fullPath;
+
+  // Si no está autenticado, enviar esa ruta como redirect
+  if (!requireAuth(targetRoute)) return;
+
+  // Ya autenticado, navegar directamente
+  router.push(targetRoute);
 }
 
 </script>
