@@ -89,18 +89,24 @@
           </div>
         </div>
 
-        <div class="results-meta">
+        <!-- Ocultar meta si no hay resultados -->
+        <div class="results-meta" v-if="hasResults">
           <div>{{ metaText }}</div>
           <div class="ordered-by">Ordenado por:
             <strong>{{ orderedByLabel }}</strong>
           </div>
         </div>
 
-        <div class="grid">
+        <!-- Mostrar grid solo si hay resultados -->
+        <div class="grid" v-if="hasResults">
           <SiteCard v-for="s in items" :key="s.id" :site="s" />
         </div>
+        <div v-else-if="!loading" class="empty">
+          No se encontraron resultados.
+        </div>
 
-        <div class="pagination">
+        <!-- Ocultar paginación si no hay resultados -->
+        <div class="pagination" v-if="hasResults">
           <button class="btn" :disabled="page <= 1" @click="goToPage(page - 1)">
             Anterior
           </button>
@@ -303,6 +309,12 @@ watch(() => route.query, (nv) => {
   mapRadius.value = nv.radius ? Number(nv.radius) : 1000;
   load();
 }, { immediate: true });
+
+// Indica si hay resultados (usa meta.total o, si no hay, el length local)
+const hasResults = computed(() => {
+  const total = Number(meta.value?.total ?? 0);
+  return total > 0;
+});
 </script>
 
 <style scoped>
@@ -460,5 +472,12 @@ h1 { font-size:1.35rem; font-weight:600; color:var(--c-text); }
     overflow:auto;
     padding-bottom: .5rem;
   }
+}
+
+/* Nueva clase para estado vacío */
+.empty {
+  color: var(--c-muted);
+  padding: 1rem 0;
+  text-align: center;
 }
 </style>
