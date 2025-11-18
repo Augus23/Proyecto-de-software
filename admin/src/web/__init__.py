@@ -20,6 +20,11 @@ from src.web.controllers.api.sitios.detalle import sites_detail_api
 from src.web.controllers.api.reviews.listar import reviews_api
 from flask_cors import CORS
 from src.web.controllers.review_controller import bp as reviews_bp
+from src.web.controllers.api.reviews import (
+    crear as _reviews_crear,  # noqa: F401
+    eliminar as _reviews_eliminar,  # noqa: F401
+    obtener as _reviews_obtener,  # noqa: F401
+)
 
 session_manager = Session()
 

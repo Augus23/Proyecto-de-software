@@ -9,11 +9,14 @@
         <li v-for="r in reviews" :key="r.id || r._id" class="item">
           <div class="header">
             <span class="score">⭐ {{ r.score ?? r.puntuacion ?? r.rating }}</span>
-            <span class="author" v-if="r.author_name || r.usuario">
-              • {{ r.author_name || r.usuario || r.user?.name || 'Usuario' }}
-            </span>
+            <button
+              v-if="r.is_owner"
+              class="btn-link danger"
+              @click="onDelete(r)"
+              title="Eliminar mi reseña"
+            >Eliminar</button>
           </div>
-          <p class="text">{{ r.text ?? r.texto }}</p>
+          <p class="text">{{ r.comment ?? r.text ?? r.texto }}</p>
         </li>
       </ul>
       <div v-if="meta.total > meta.per_page" class="pager">
@@ -27,7 +30,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
-import { listApprovedReviews } from '@/services/reviewsService.js';
+import { listApprovedReviews, deleteReview } from '@/services/reviewsService.js';
 
 const props = defineProps({
   siteId: { type: [String, Number], required: true },
@@ -56,6 +59,18 @@ async function load(){
 }
 
 function changePage(p){ page.value = p; load(); }
+
+async function onDelete(r){
+  try {
+    if (!r?.id) return;
+    if (!confirm('¿Eliminar tu reseña?')) return;
+    await deleteReview(props.siteId, r.id);
+    await load();
+    alert('Reseña eliminada');
+  } catch(e){
+    error.value = e?.message || 'Error eliminando la reseña';
+  }
+}
 
 watch(() => props.siteId, () => { page.value = 1; load(); });
 onMounted(load);
