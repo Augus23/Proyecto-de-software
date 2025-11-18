@@ -521,6 +521,32 @@ def get_review_by_id(id):
     )
 
 
+def get_active_review_for_user_site(user_id: int, sitio_id: int):
+    """Obtiene la reseña activa (no eliminada) de un usuario para un sitio.
+
+    Args:
+        user_id (int): ID del usuario autor.
+        sitio_id (int): ID del sitio.
+
+    Returns:
+        Review | None: Instancia encontrada o None si no existe.
+    """
+    try:
+        uid = int(user_id)
+        sid = int(sitio_id)
+    except Exception:
+        return None
+    return (
+        db.session.query(Review)
+        .filter(
+            Review.user_id == uid,
+            Review.sitio_id == sid,
+            Review.eliminada.is_(False),
+        )
+        .first()
+    )
+
+
 def approve_review(review_id):
     """Aprueba una reseña pendiente.
 

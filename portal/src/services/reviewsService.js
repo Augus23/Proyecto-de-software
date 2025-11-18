@@ -25,6 +25,27 @@ export async function listApprovedReviews(siteId, { page = 1, perPage = 10 } = {
 }
 
 // (Sin función getMyReview: no existe endpoint especificado para obtener la reseña del usuario)
+export async function getMyReview(siteId) {
+  const url = `${sitePath(siteId)}/reviews/mine`;
+  const res = await fetch(url, { credentials: 'include' });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Error obteniendo mi reseña (${res.status}): ${text}`);
+  }
+  const raw = await res.json();
+  if (!raw || raw.review === null) return null;
+  const src = raw.review ? raw.review : raw; // compatibilidad por respuesta sin envoltura
+  return {
+    id: src.id,
+    site_id: src.site_id,
+    score: src.rating,
+    text: src.comment,
+    status: src.status || src.estado,
+    reject_reason: src.reject_reason || src.motivo_rechazo || null,
+    inserted_at: src.inserted_at,
+    updated_at: src.updated_at,
+  };
+}
 
 export async function createReview(siteId, { score, text }) {
   const url = `${sitePath(siteId)}/reviews`;
@@ -46,6 +67,7 @@ export async function createReview(siteId, { score, text }) {
     score: raw.rating,
     text: raw.comment,
     status: raw.status || raw.estado,
+    reject_reason: raw.reject_reason || raw.motivo_rechazo || null,
     inserted_at: raw.inserted_at,
     updated_at: raw.updated_at,
   };

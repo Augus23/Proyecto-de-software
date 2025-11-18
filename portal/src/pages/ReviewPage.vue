@@ -21,9 +21,10 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import ReviewList from '@/components/ReviewList.vue';
 import ReviewForm from '@/components/ReviewForm.vue';
+import { getMyReview } from '@/services/reviewsService.js';
 // No hay endpoint /me: el estado de la reseña del usuario se maneja localmente tras creación.
 
 // Props vía router (usamos props: true en la definición de ruta)
@@ -46,6 +47,16 @@ function handleDeleted() {
   myReview.value = null;
   listRef.value?.reload?.();
 }
+
+onMounted(async () => {
+  try {
+    const mine = await getMyReview(props.siteId);
+    if (mine) myReview.value = mine;
+  } catch (e) {
+    // Silenciar errores de auth (401) para no romper la página
+    console.warn('[ReviewPage] getMyReview fallo:', e.message);
+  }
+});
 </script>
 
 <style scoped>

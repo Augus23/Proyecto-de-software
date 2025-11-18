@@ -27,7 +27,10 @@
         >Eliminar</button>
       </div>
     </form>
-    <p v-if="hasExisting" class="notice">La edición no está disponible con la especificación actual.</p>
+    <p v-if="hasExisting && isRejected" class="rejected-reason">
+      Reseña rechazada: {{ existingRejectReason || 'sin motivo proporcionado' }}
+    </p>
+    <p v-if="hasExisting && !isRejected" class="notice">La edición no está disponible con la especificación actual.</p>
   </div>
 </template>
 
@@ -50,6 +53,9 @@ const error = ref('');
 const pendingInfo = ref('');
 
 const hasExisting = computed(() => !!props.existingReview && (props.existingReview.id));
+const existingStatus = computed(() => props.existingReview?.status || props.existingReview?.estado || null);
+const isRejected = computed(() => (existingStatus.value || '').toLowerCase() === 'rechazada' || (existingStatus.value || '').toLowerCase() === 'rejected');
+const existingRejectReason = computed(() => props.existingReview?.reject_reason || props.existingReview?.motivo_rechazo || null);
 
 watch(() => props.existingReview, (nv) => {
   score.value = nv?.score ?? nv?.puntuacion ?? 5;
