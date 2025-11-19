@@ -10,6 +10,5 @@ SESSION_PERMANENT = True
 PERMANENT_SESSION_LIFETIME = "86400"
 
 # URLs de callback para Google OAuth
-GOOGLE_CALLBACK_URL = (
-    "https://grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google/callback"
-)
+GOOGLE_CALLBACK_URL = "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google/callback"
+
