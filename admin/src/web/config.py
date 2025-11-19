@@ -34,10 +34,10 @@ class Config:
 
 
 class ProductionConfig(Config):
-    MINIO_SERVER = environ.get("MINIO_SERVER")
-    MINIO_ACCESS_KEY = environ.get("MINIO_ACCESS_KEY")
-    MINIO_SECRET_KEY = environ.get("MINIO_SECRET_KEY")
-    MINIO_SECURE = True
+    MINIO_SERVER = "minio.proyecto2025.linti.unlp.edu.ar"
+    MINIO_ACCESS_KEY = "45TdezHMYBTmZSX81xpI"
+    MINIO_SECRET_KEY = "xIJ45RTN9WkJnQzAdlSSVxyipSDe7CrQWB3Qs2uJ"
+    MINIO_SECURE = False
     MINIO_BUCKET = "grupo07"
     CORS_ORIGINS = ["https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"]
     SQLALCHEMY_ENGINES = {"default": environ.get("DATABASE_URL")}
