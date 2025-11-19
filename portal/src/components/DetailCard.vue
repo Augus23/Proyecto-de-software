@@ -77,13 +77,34 @@
     <section class="reviews-section">
       <div class="reviews-header">
         <h2>Reseñas</h2>
-        <button class="add-review-btn" @click="openReviewForm">
-          Agregar reseña
-        </button>
       </div>
+
+      <!-- Formulario integrado -->
+      <div class="form-wrapper">
+        <div v-if="!currentUser" class="auth-hint">
+          <p>Para escribir una reseña, iniciá sesión.</p>
+          <a class="btn-login-google" :href="loginUrl">Continuar con Google</a>
+        </div>
+        <Suspense v-else>
+          <template #default>
+            <ReviewForm
+              :site-id="site.id"
+              :existing-review="myReview"
+              :current-user="currentUser"
+              @saved="handleSaved"
+              @deleted="handleDeleted"
+            />
+          </template>
+          <template #fallback>
+            <div>Cargando formulario…</div>
+          </template>
+        </Suspense>
+      </div>
+
+      <!-- Lista de reseñas aprobadas -->
       <Suspense>
         <template #default>
-          <ReviewList :siteId="site.id" />
+          <ReviewList :siteId="site.id" ref="listRef" />
         </template>
         <template #fallback>
           <div>Cargando reseñas…</div>
@@ -100,6 +121,7 @@ import { useAuth } from "@/composables/useAuth";
 import { user } from "@/services/authService";
 import { buildPublicImageUrl } from "@/utils/minio.js";
 import { checkFavorite, addFavorite, removeFavorite } from "@/services/favoritesService";
+import { getMyReview } from "@/services/reviewsService.js";
 import ImageCarousel from "@/components/ImageCarousel.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
 import SiteDescription from "@/components/SiteDescription.vue";
@@ -107,6 +129,7 @@ import SiteRating from "@/components/SiteRating.vue";
 
 const MapDetail = defineAsyncComponent(() => import("@/components/MapDetail.vue"));
 const ReviewList = defineAsyncComponent(() => import("@/components/ReviewList.vue"));
+const ReviewForm = defineAsyncComponent(() => import("@/components/ReviewForm.vue"));
 
 const props = defineProps({
   site: { type: Object, required: true }
@@ -116,6 +139,13 @@ const isFavorite = ref(false);
 const isLoadingFavorite = ref(false);
 const { requireAuth } = useAuth();
 const router = useRouter();
+const currentUser = user; // ref proveniente de authService
+const listRef = ref(null);
+const myReview = ref(null);
+
+// URL de login con redirect a la página actual
+const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const loginUrl = `${apiBase}/api/auth/google?` + new URLSearchParams({ redirect: window.location.pathname + window.location.search }).toString();
 
 /* Imagenes */
 const rawImages = computed(() => {
@@ -165,20 +195,24 @@ async function checkFavoriteStatus() {
 /* Verificar estado de favorito al montar */
 onMounted(() => {
   checkFavoriteStatus();
+  if (currentUser.value) loadMyReview();
 });
 
 /* Vigilar cambios en el usuario */
 watch(() => user.value, (newValue) => {
   if (newValue) {
     checkFavoriteStatus();
+    loadMyReview();
   } else {
     isFavorite.value = false;
+    myReview.value = null;
   }
 });
 
 /* Vigilar cambios en el ID del sitio */
 watch(() => props.site.id, () => {
   checkFavoriteStatus();
+  loadMyReview();
 });
 
 /* Favoritos */
@@ -207,15 +241,25 @@ async function toggleFavorite() {
   }
 }
 
-function openReviewForm() {
-  const targetRoute = router.resolve({
-    name: "SiteReviews",
-    params: { siteId: props.site.id }
-  }).fullPath;
+async function loadMyReview() {
+  myReview.value = null;
+  if (!currentUser.value) return;
+  try {
+    const resp = await getMyReview(props.site.id);
+    myReview.value = resp?.review ?? null;
+  } catch (e) {
+    console.error('Error cargando mi reseña:', e);
+  }
+}
 
-  if (!requireAuth(targetRoute)) return;
+function handleSaved(reviewObj) {
+  myReview.value = reviewObj;
+  listRef.value?.reload?.();
+}
 
-  router.push(targetRoute);
+function handleDeleted() {
+  myReview.value = null;
+  listRef.value?.reload?.();
 }
 </script>
 
@@ -319,19 +363,11 @@ function openReviewForm() {
   align-items: center;
   margin-bottom: 0.75rem;
 }
-.add-review-btn {
-  padding: 0.6rem 1.2rem;
-  background: linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.95rem;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-  transition: all 0.3s ease;
-}
-.add-review-btn:hover { background: #111827; }
+
+.form-wrapper { margin-bottom: 1rem; }
+.auth-hint { border:1px dashed #94a3b8; border-radius:8px; padding:.9rem; font-size:.85rem; background:#f8fafc; color:#334155; }
+.btn-login-google { display:inline-block; margin-top:.6rem; background:#fff; border:1px solid #d1d5db; color:#111827; padding:.45rem .9rem; border-radius:6px; text-decoration:none; font-weight:500; }
+.btn-login-google:hover { background:#f3f4f6; }
 
 @media (max-width: 720px) {
   .back-link { width: 100%; justify-content: center; }
