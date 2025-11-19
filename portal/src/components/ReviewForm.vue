@@ -1,7 +1,7 @@
 <template>
   <div class="review-form">
     <h3 class="title">
-      {{ isApproved ? 'Tu reseña fue aprobada' : (hasExisting && !isRejected ? 'Reseña existente' : (isRejected ? 'Tu reseña fue rechazada' : 'Nueva reseña')) }}
+      {{ isApproved ? 'Tu reseña fue aprobada' : (hasExisting && !isRejected ? 'Esperando aprobación' : (isRejected ? 'Tu reseña fue rechazada' : 'Nueva reseña')) }}
     </h3>
     <div v-if="isApproved" class="info">Ya publicaste una reseña. Elimina la actual si deseas crear otra.</div>
     <form v-else @submit.prevent="handleSubmit">
@@ -17,10 +17,15 @@
       </label>
       <p v-if="error" class="error">{{ error }}</p>
       <p v-if="pendingInfo" class="info">{{ pendingInfo }}</p>
+      <p v-if="isPending" class="info">Su reseña está pendiente de ser aprobada.</p>
       <p v-if="isRejected" class="info">Motivo de rechazo: {{ props.existingReview?.motivo_rechazo }}</p>
-      <p v-if="isRejected" class="notice">Para publicar otra reseña primero debes eliminar esta reseña rechazada.</p>
+      <p v-if="isRejected" class="notice">Para publicar otra reseña primero debes eliminar la reseña rechazada.</p>
       <div class="actions">
-        <button type="submit" :disabled="submitting || hasExisting">
+        <button
+          v-if="!hasExisting"
+          type="submit"
+          :disabled="submitting"
+        >
           {{ submitting ? 'Guardando…' : 'Publicar' }}
         </button>
         <button
@@ -57,6 +62,7 @@ const pendingInfo = ref('');
 const hasExisting = computed(() => !!props.existingReview && (props.existingReview.id));
 const isRejected = computed(() => !!props.existingReview && (String(props.existingReview?.estado || '').toLowerCase() === 'rechazada'));
 const isApproved = computed(() => !!props.existingReview && ['aprobada','approved'].includes(String(props.existingReview?.estado || '').toLowerCase()));
+const isPending = computed(() => !!props.existingReview && ['pendiente','pending'].includes(String(props.existingReview?.estado || '').toLowerCase()));
 
 watch(() => props.existingReview, (nv) => {
   score.value = nv?.score ?? nv?.puntuacion ?? 5;
