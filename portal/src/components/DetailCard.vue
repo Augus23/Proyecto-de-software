@@ -207,16 +207,6 @@ async function toggleFavorite() {
   }
 }
 
-function openReviewForm() {
-  const targetRoute = router.resolve({
-    name: "SiteReviews",
-    params: { siteId: props.site.id }
-  }).fullPath;
-
-  if (!requireAuth(targetRoute)) return;
-
-  router.push(targetRoute);
-}
 </script>
 
 <style scoped>
