@@ -41,6 +41,9 @@ class ProductionConfig(Config):
     MINIO_BUCKET = "grupo07"
     CORS_ORIGINS = ["*"]
     SQLALCHEMY_ENGINES = {"default": environ.get("DATABASE_URL")}
+    SESSION_COOKIE_SAMESITE = "None"
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
 
 
 class DevelopmentConfig(Config):
