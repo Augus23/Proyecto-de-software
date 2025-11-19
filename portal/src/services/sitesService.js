@@ -12,7 +12,8 @@ export async function fetchSites({
   tags,
   lat,
   long,
-  radius
+  radius,
+  favorites
 } = {}) {
   const qs = new URLSearchParams();
   qs.set("page", String(page));
@@ -27,8 +28,11 @@ export async function fetchSites({
     qs.set("long", String(long));
     if (radius) qs.set("radius", String(radius));
   }
+  if (favorites) qs.set("favorites", "1");
 
-  const res = await fetch(`${API_BASE}/api/sites?${qs.toString()}`);
+  const res = await fetch(`${API_BASE}/api/sites?${qs.toString()}`,
+    favorites ? { credentials: 'include' } : undefined
+  );
   if (!res.ok) throw new Error(`fetchSites ${res.status}`);
   const body = await res.json();
 

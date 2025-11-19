@@ -63,7 +63,7 @@
           </fieldset>
 
           <label class="favorite-check">
-            <input type="checkbox" v-model="favorites" /> Favoritos
+            <input type="checkbox" v-model="favorites" @change="onFavoritesToggle" /> Favoritos
           </label>
 
           <div class="filters-actions">
@@ -126,9 +126,11 @@ import { useRoute, useRouter } from "vue-router";
 import SiteCard from "@/components/SiteCard.vue";
 import MapSearch from "@/components/MapSearch.vue";
 import { fetchSites } from "@/services/sitesService.js";
+import { useAuth } from "@/composables/useAuth.js";
 
 const route = useRoute();
 const router = useRouter();
+const { requireAuth, user } = useAuth();
 
 const provincesList = [
   "Buenos Aires","Catamarca","Chaco","Chubut","Córdoba","Corrientes",
@@ -241,10 +243,10 @@ async function load() {
       city: city.value || undefined,
       province: province.value || undefined,
       tags: selectedTags.value.length ? selectedTags.value : undefined,
-      favorites: favorites.value ? true : undefined,
       lat: mapLat.value || undefined,
       long: mapLong.value || undefined,
-      radius: mapRadius.value || undefined
+      radius: mapRadius.value || undefined,
+      favorites: favorites.value || undefined,
     });
     items.value = resp.items;
     meta.value = resp.meta;
@@ -256,6 +258,20 @@ async function load() {
   } finally {
     loading.value = false;
   }
+}
+
+
+function onFavoritesToggle() {
+  if (favorites.value) {
+    if (!requireAuth(router.currentRoute.value.fullPath)) {
+      // se disparó el login, revertir visualmente hasta volver
+      favorites.value = false;
+      return;
+    }
+  }
+  page.value = 1;
+  pushQuery();
+  load();
 }
 
 function pushQuery() {
@@ -395,7 +411,6 @@ h1 { font-size:1.35rem; font-weight:600; color:var(--c-text); }
 .page-grid { display:flex; flex-direction:column; gap:1rem; }
 
 /* Sidebar filtros */
-.sidebar { }
 .filters-card {
   display:flex; flex-direction:column; gap:0.85rem;
   padding:1rem;

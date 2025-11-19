@@ -1,6 +1,6 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, session
 from src.core import board
-from src.core.board.review import ReviewStatus 
+from src.core.board.review import ReviewStatus
 from src.web.controllers.validaciones.validacion_sitio import (
     validar_query_sitios,
 )
@@ -79,11 +79,12 @@ def _sitio_to_dict(sitio):
     # Contar SOLO reseñas aprobadas y no eliminadas
     all_reviews = getattr(sitio, "reviews", []) or []
     approved_reviews = [
-        r for r in all_reviews
-        if r.estado == ReviewStatus.Aprobada and not r.eliminada  # <-- Comparar con el enum
+        r
+        for r in all_reviews
+        if r.estado == ReviewStatus.Aprobada
+        and not r.eliminada  # <-- Comparar con el enum
     ]
     reviews_count = len(approved_reviews)
-
 
     return {
         "id": getattr(sitio, "id", None),
@@ -208,6 +209,13 @@ def list_sites():
 
         # Filtros (incluye geofiltro si está completo)
         filtros = _build_filters(request.args)
+        # Soporte de favoritos: si viene favorites=1/true y hay usuario en
+        # sesión
+        fav_param = (request.args.get("favorites") or "").strip().lower()
+        if fav_param in ("1", "true", "t", "yes", "on"):
+            user_id = session.get("user_id")
+            if user_id:
+                filtros["favoritos_user_id"] = int(user_id)
 
         # Datos
         sitios = board.get_sitios_filtrados(
