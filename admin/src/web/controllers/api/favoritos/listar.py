@@ -8,6 +8,19 @@ import math
 favorites = Blueprint("favorites_api", __name__, url_prefix="/api")
 
 
+def _iso_z(dt):
+    """Normaliza datetime a ISO con sufijo Z."""
+    if not dt:
+        return None
+    try:
+        s = dt.isoformat()
+        if not s.endswith("Z"):
+            s += "Z"
+        return s
+    except Exception:
+        return None
+
+
 @favorites.get("/me/favorites")
 @require_public_auth
 def list_user_favorites(current_user):
@@ -38,17 +51,56 @@ def list_user_favorites(current_user):
 
         items = []
         for sitio in sitios_favoritos:
+            # Obtener imágenes (igual que en sitios/listar.py)
+            raw_images = getattr(sitio, "imagenes", []) or []
+            images = []
+            for im in raw_images:
+                images.append(
+                    {
+                        "id": getattr(im, "id", None),
+                        "url": getattr(im, "url", None),
+                        "title": getattr(im, "title", None),
+                        "description": getattr(im, "description", None),
+                        "order": getattr(im, "order", None),
+                        "portrait": bool(getattr(im, "portrait", False)),
+                    }
+                )
+
+            # Tags
+            tags = []
+            raw_tags = getattr(sitio, "tags", None) or []
+            for t in raw_tags:
+                if isinstance(t, str):
+                    tags.append(t)
+                else:
+                    nombre = (
+                        getattr(t, "nombre", None)
+                        or getattr(t, "name", None)
+                        or ""
+                    )
+                    if nombre:
+                        tags.append(nombre)
+
             items.append(
                 {
                     "id": sitio.id,
-                    "sitio_id": sitio.id,
-                    "nombre": sitio.nombre,
-                    "ciudad": sitio.ciudad,
-                    "provincia": sitio.provincia,
-                    "imagen": (
-                        sitio.imagenes[0].ruta if sitio.imagenes else None
+                    "name": sitio.nombre,
+                    "short_description": sitio.descripcion_breve or "",
+                    "description": sitio.descripcion_completa or "",
+                    "city": sitio.ciudad,
+                    "province": sitio.provincia,
+                    "country": "AR",
+                    "lat": float(sitio.latitud) if sitio.latitud else None,
+                    "long": float(sitio.longitud) if sitio.longitud else None,
+                    "tags": tags,
+                    "state_of_conservation": sitio.estado_conservacion or "",
+                    "inserted_at": _iso_z(sitio.fecha_registro),
+                    "updated_at": None,  # No hay campo updated en Sitio
+                    "puntaje_promedio": getattr(
+                        sitio, "puntaje_promedio", None
                     ),
-                    "inserted_at": None,
+                    "visitas": getattr(sitio, "visitas", None),
+                    "images": images,
                 }
             )
 
