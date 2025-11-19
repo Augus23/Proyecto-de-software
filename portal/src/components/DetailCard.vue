@@ -5,12 +5,14 @@
       <span class="arrow">←</span> Volver al listado
     </router-link>
 
-    <!-- Encabezado -->
+    <!-- Encabezado con botón de favorito -->
     <SiteHeader
       :title="site.name"
       :city="site.city"
       :province="site.province"
       :conservation="site.state_of_conservation"
+      :isFavorite="isFavorite"
+      @toggle-favorite="toggleFavorite"
     />
 
     <!-- Imágenes -->
@@ -65,12 +67,11 @@
       <p v-else class="no-tags">Este sitio no tiene tags asociados.</p>
     </section>
 
-    <!-- Calificación -->
+    <!-- Calificación (SIN botón de favorito) -->
     <SiteRating
       :rating="site.puntaje_promedio || site.avg_rating || 0"
       :reviewsCount="site.reviews_count || 0"
-      :isFavorite="isFavorite"
-      @toggle-favorite="toggleFavorite"
+      :siteViews="site.visitas || 0"
     />
 
     <!-- Reseñas -->
