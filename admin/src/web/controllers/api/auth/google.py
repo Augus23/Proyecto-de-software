@@ -104,6 +104,30 @@ def google_callback():
 
         redirect_to = flask_session.pop("redirect_after_login", "/")
         response = make_response(redirect(f"{PORTAL_URL}{redirect_to}"))
+        
+        # ✅ AGREGADO: Eliminar cookie del dominio específico
+        response.set_cookie(
+            'session',
+            value='',
+            domain='admin-grupo07.proyecto2025.linti.unlp.edu.ar',
+            path='/',
+            expires=0
+        )
+        
+        # ✅ AGREGADO: Forzar cookie con dominio compartido
+        session_cookie = request.cookies.get('session')
+        if session_cookie:
+            response.set_cookie(
+                'session',
+                value=session_cookie,
+                domain='.proyecto2025.linti.unlp.edu.ar',
+                path='/',
+                secure=True,
+                httponly=True,
+                samesite='Lax',
+                max_age=86400
+            )
+        
         current_app.session_interface.save_session(
             current_app, flask_session, response
         )
@@ -112,4 +136,6 @@ def google_callback():
 
     except Exception as e:
         print(f"❌ Error en OAuth callback: {e}")
+        import traceback
+        traceback.print_exc()
         return redirect(f"{PORTAL_URL}/?error=auth_failed"), 302

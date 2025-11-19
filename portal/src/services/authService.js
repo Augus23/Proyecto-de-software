@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-const API_URL = "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"  // ← Vacío = usa el mismo origen (proxy)
+const API_URL = "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"
 
 export const user = ref(null)
 export const loading = ref(true)
@@ -8,12 +8,13 @@ export const loading = ref(true)
 export async function init() {
   loading.value = true
   try {
-    const response = await fetch(`/api/auth/me`, {  // ← Sin API_URL
+    const response = await fetch(`${API_URL}/api/auth/me`, {  // ✅ CON API_URL
       credentials: 'include'
     })
     
     if (response.ok) {
-      user.value = await response.json()
+      const data = await response.json()
+      user.value = data.user  // ✅ Extraer el objeto user
     }
   } catch (error) {
     console.error('Error al verificar sesión:', error)
@@ -24,12 +25,12 @@ export async function init() {
 
 export function loginWithGoogle(redirectTo = '/') {
   const params = new URLSearchParams({ redirect: redirectTo })
-  window.location.href = `/api/auth/google?${params}`  // ← Sin API_URL
+  window.location.href = `${API_URL}/api/auth/google?${params}`  // ✅ CON API_URL
 }
 
 export async function logout() {
   try {
-    await fetch(`/api/auth/logout`, {  // ← Sin API_URL
+    await fetch(`${API_URL}/api/auth/logout`, {  // ✅ CON API_URL
       method: 'POST',
       credentials: 'include'
     })
