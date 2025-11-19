@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-const API_URL = ''  // ← Vacío = usa el mismo origen (proxy)
+const API_URL = "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"  // ← Vacío = usa el mismo origen (proxy)
 
 export const user = ref(null)
 export const loading = ref(true)

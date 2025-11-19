@@ -61,6 +61,9 @@ class ProductionConfig(Config):
     MINIO_SECURE = False
     MINIO_BUCKET = "grupo07"
     SQLALCHEMY_ENGINES = {"default": environ.get("DATABASE_URL")}
+    SESSION_COOKIE_SAMESITE = "None"
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
 
 
 class DevelopmentConfig(Config):
