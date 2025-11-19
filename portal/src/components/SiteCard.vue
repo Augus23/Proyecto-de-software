@@ -1,6 +1,7 @@
 <template>
   <div class="site-card" @click="goToDetail" role="button" tabindex="0">
-    <img :src="cover" alt="Site image" class="site-image" />
+    <img v-if="imageUrl" :src="imageUrl" :alt="site.name" class="site-image" />
+    <div v-else class="no-image">Sin imagen</div>
     <div class="site-info">
       <h3 class="site-title">{{ site.name }}</h3>
 
@@ -70,6 +71,22 @@ const formattedInserted = computed(() => {
   if (!d) return "";
   try { return new Date(d).toLocaleDateString(); } catch { return d; }
 });
+
+// ✅ Construir URL completa de la primera imagen
+const imageUrl = computed(() => {
+  const firstImage = props.site.images?.[0]
+  if (!firstImage?.url) return null
+  
+  const url = firstImage.url
+  
+  // Si ya es URL completa, devolverla
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url
+  }
+  
+  // Si es ruta relativa, construir URL de MinIO
+  return `https://minio.proyecto2025.linti.unlp.edu.ar/grupo07/${url}`
+})
 </script>
 
 <style scoped>
