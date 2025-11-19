@@ -15,8 +15,7 @@
     <nav class="navbar bg-body-tertiary">
         <div class="container-fluid">
             <a class="navbar-brand" href="{{ url_for('home') }}">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" 
-                     alt="Logo"
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"
                     class="logo-img d-inline-block align-text-top">
             </a>
 
@@ -51,39 +50,44 @@
 
     <!-- Offcanvas para el menú en móviles -->
     <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
-      <div class="offcanvas-header">
-        <h5 class="offcanvas-title" id="mobileMenuLabel">Menú</h5>
-        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
-      </div>
-      <div class="offcanvas-body p-0">
-        <div class="list-group list-group-flush">
-            <a href="{{ url_for('gestion_sitios.listar_sitios') }}"
-                class="list-group-item list-group-item-action list-group-item-primary">Gestión de sitios históricos</a>
-            <a href="{{ url_for('validacion_propuestas') }}"
-                class="list-group-item list-group-item-action list-group-item-primary">Validación de propuestas</a>
-            <a href="{{ url_for('moderacion_resenas') }}"
-                class="list-group-item list-group-item-action list-group-item-primary">Moderación de reseñas</a>
-            {% if has_permission('user_index') %}
-            <a href="{{ url_for('usuarios.listar_usuarios') }}"
-                class="list-group-item list-group-item-action list-group-item-primary">Gestión de usuarios</a>
-            {% endif %}
-            <a href="{{ url_for('tags.listar_tags') }}"
-                class="list-group-item list-group-item-action list-group-item-primary">Gestión de tags</a>
-            {% if has_permission('admin') %}
-            <a href="{{ url_for('flags.flags_index') }}"
-                class="list-group-item list-group-item-action list-group-item-primary">Feature Flags</a>
-            {% endif %}
-
-            <!-- si el usuario está autenticado añadimos links de cuenta dentro del offcanvas -->
-            {% if is_authenticated(session) %}
-            <div class="border-top mt-2"></div>
-            <a href="{{ url_for('perfil.mostrar_perfil') }}" class="list-group-item list-group-item-action">Ver perfil</a>
-            <a href="{{ url_for('login.logout') }}" class="list-group-item list-group-item-action">Cerrar sesión</a>
-            {% else %}
-            <a href="{{ url_for('login.formulario') }}" class="list-group-item list-group-item-action">Iniciar sesión</a>
-            {% endif %}
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="mobileMenuLabel">Menú</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
         </div>
-      </div>
+        <div class="offcanvas-body p-0">
+            <div class="list-group list-group-flush">
+                <a href="{{ url_for('gestion_sitios.listar_sitios') }}"
+                    class="list-group-item list-group-item-action list-group-item-primary">Gestión de sitios
+                    históricos</a>
+                <a href="{{ url_for('validacion_propuestas') }}"
+                    class="list-group-item list-group-item-action list-group-item-primary">Validación de propuestas</a>
+                {% if has_permission('review_index') %}
+                <a href="{{ url_for('gestion_reviews.listar_reviews') }}"
+                    class="list-group-item list-group-item-action list-group-item-primary">Moderación de reseñas</a>
+                {% endif %}
+                {% if has_permission('user_index') %}
+                <a href="{{ url_for('usuarios.listar_usuarios') }}"
+                    class="list-group-item list-group-item-action list-group-item-primary">Gestión de usuarios</a>
+                {% endif %}
+                <a href="{{ url_for('tags.listar_tags') }}"
+                    class="list-group-item list-group-item-action list-group-item-primary">Gestión de tags</a>
+                {% if has_permission('admin') %}
+                <a href="{{ url_for('flags.flags_index') }}"
+                    class="list-group-item list-group-item-action list-group-item-primary">Feature Flags</a>
+                {% endif %}
+
+                <!-- si el usuario está autenticado añadimos links de cuenta dentro del offcanvas -->
+                {% if is_authenticated(session) %}
+                <div class="border-top mt-2"></div>
+                <a href="{{ url_for('perfil.mostrar_perfil') }}" class="list-group-item list-group-item-action">Ver
+                    perfil</a>
+                <a href="{{ url_for('login.logout') }}" class="list-group-item list-group-item-action">Cerrar sesión</a>
+                {% else %}
+                <a href="{{ url_for('login.formulario') }}" class="list-group-item list-group-item-action">Iniciar
+                    sesión</a>
+                {% endif %}
+            </div>
+        </div>
     </div>
 
     <main class="main-layout">
@@ -99,9 +103,11 @@
                         <a href="{{ url_for('validacion_propuestas') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Validación
                             de propuestas</a>
-                        <a href="{{ url_for('moderacion_resenas') }}"
+                        {% if has_permission('review_index') %}
+                        <a href="{{ url_for('gestion_reviews.listar_reviews') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Moderación de
                             reseñas</a>
+                        {% endif %}
                         {% if has_permission('user_index') %}
                         <a href="{{ url_for('usuarios.listar_usuarios') }}"
                             class="list-group-item list-group-item-action list-group-item-primary">Gestión
@@ -117,13 +123,13 @@
                     </div>
                 </aside>
                 {% set section_class = "col-12 col-md-8 col-lg-9 content p-4" %}
-                    {% else %}
-                        {% set section_class = "col-12 content p-4" %}
-                    {% endif %}
+                {% else %}
+                {% set section_class = "col-12 content p-4" %}
+                {% endif %}
 
-                    <section class="{{ section_class }}">
-                        {% block content %}{% endblock %}
-                    </section>
+                <section class="{{ section_class }}">
+                    {% block content %}{% endblock %}
+                </section>
             </div>
         </div>
     </main>

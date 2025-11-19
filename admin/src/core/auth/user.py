@@ -3,37 +3,88 @@ from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
-from werkzeug.security import generate_password_hash , check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 if TYPE_CHECKING:
     from src.core.auth.rol import Role
+    from src.core.board.review import Review
+
 
 class User(Base):
-    __tablename__ = 'users'
+    __tablename__ = "users"
+
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    surname: Mapped[str] = mapped_column(unique=False, nullable=False)
-    name: Mapped[str] = mapped_column(unique=False, nullable=False)
+
+    # Campos comunes (siempre presentes)
+    name: Mapped[str] = mapped_column(nullable=False)
     email: Mapped[str] = mapped_column(unique=True, nullable=False)
-    _password: Mapped[str] = mapped_column(nullable=False)
+    inserted_at: Mapped[datetime] = mapped_column(
+        DateTime, default=lambda: datetime.now(timezone.utc)
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+    )
+
+    # Campos SOLO para admins (nullable para usuarios públicos)
+    surname: Mapped[str | None] = mapped_column(nullable=True)
+    _password: Mapped[str | None] = mapped_column(nullable=True)
     is_admin: Mapped[bool] = mapped_column(default=False)
     active: Mapped[bool] = mapped_column(default=True)
-    #fk a rol:
-    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), default = 1)
-    role: Mapped["Role"] = relationship("Role",back_populates="users", lazy="joined")
-    inserted_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    
-    # Setter que hash la contraseña
+    role_id: Mapped[int | None] = mapped_column(
+        ForeignKey("roles.id"), nullable=True
+    )
+    role: Mapped["Role | None"] = relationship(
+        "Role", back_populates="users", lazy="joined"
+    )
+
+    # Campos SOLO para usuarios públicos (nullable para admins)
+    google_id: Mapped[str | None] = mapped_column(
+        unique=True, nullable=True, index=True
+    )
+    avatar: Mapped[str | None] = mapped_column(nullable=True)
+
+    # Relación con reviews (ambos tipos pueden dejar reviews)
+    reviews: Mapped[list["Review"]] = relationship(
+        "Review",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select",
+    )
+
     @property
     def password(self):
         return self._password
 
     @password.setter
     def password(self, raw_password: str):
-        self._password = generate_password_hash(raw_password, method='pbkdf2:sha256', salt_length=16)
+        self._password = generate_password_hash(
+            raw_password, method="pbkdf2:sha256", salt_length=16
+        )
 
-    # Método para verificar contraseña
     def check_password(self, password: str) -> bool:
+        if not self._password:
+            return False
         return check_password_hash(self._password, password)
-    
+
+    def is_public_user(self) -> bool:
+        """Retorna True si es usuario público (tiene google_id)."""
+        return self.google_id is not None
+
+    def has_permission(self, permission_name: str) -> bool:
+        """Verifica si tiene un permiso (solo admins tienen role)."""
+        if not self.role:
+            return False
+        return any(p.name == permission_name for p in self.role.permissions)
+
     def __repr__(self) -> str:
-        return f"User(id={self.id},name={self.name}, email={self.email}, role={self.role})"
+        if self.is_public_user():
+            return (
+                f"User(id={self.id}, name={self.name}, "
+                f"email={self.email}, type=public)"
+            )
+        return (
+            f"User(id={self.id}, name={self.name}, "
+            f"email={self.email}, role={self.role})"
+        )

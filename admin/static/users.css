@@ -873,3 +873,16 @@
     padding: 0.32rem 0.6rem;
     font-weight: 600;
 }
+
+/* Botón de historial (mismo look que en form.css) */
+.historial-btn {
+  background: #2a7f52;
+  color: #fff;
+  border: none;
+}
+.historial-btn:hover {
+  background: #225f43;
+}
+.historial-btn:active {
+  transform: scale(0.97);
+}

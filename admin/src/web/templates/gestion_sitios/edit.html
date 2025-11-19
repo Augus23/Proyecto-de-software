@@ -14,9 +14,12 @@
             <h2 class="site-title">Editar Sitio Histórico</h2>
         </div>
 
-        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio.id) }}"
-           class="btn btn-secondary historial-btn">
+        <a href="{{ url_for('gestion_sitios.historial_sitio', sitio_id=sitio.id, back='edit') }}"
+            class="btn btn-secondary historial-btn">
             Historial de cambios
+        </a>
+        <a href="{{ url_for('gestion_sitios.add_images', id=sitio.id) }}" class="btn btn-secondary historial-btn">
+            Agregar imágenes
         </a>
     </div>
 
@@ -29,7 +32,8 @@
         <!-- Nombre -->
         <div class="mb-3">
             <label for="nombre" class="form-label">Nombre</label>
-            <input type="text" id="nombre" name="nombre" class="form-control" required minlength="3" maxlength="100" value="{{ sitio.nombre }}">
+            <input type="text" id="nombre" name="nombre" class="form-control" required minlength="3" maxlength="100"
+                value="{{ sitio.nombre }}">
             <div class="error-msg" id="error-nombre">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -38,7 +42,8 @@
         <!-- Descripción breve -->
         <div class="mb-3">
             <label for="descripcion_breve" class="form-label">Descripción breve</label>
-            <input type="text" id="descripcion_breve" name="descripcion_breve" class="form-control" required minlength="5" maxlength="255" value="{{ sitio.descripcion_breve }}">
+            <input type="text" id="descripcion_breve" name="descripcion_breve" class="form-control" required
+                minlength="5" maxlength="255" value="{{ sitio.descripcion_breve }}">
             <div class="error-msg" id="error-descripcion_breve">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -47,7 +52,8 @@
         <!-- Descripción completa -->
         <div class="mb-3">
             <label for="descripcion_completa" class="form-label">Descripción completa</label>
-            <textarea id="descripcion_completa" name="descripcion_completa" class="form-control" rows="4" required minlength="10">{{ sitio.descripcion_completa }}</textarea>
+            <textarea id="descripcion_completa" name="descripcion_completa" class="form-control" rows="4" required
+                minlength="10">{{ sitio.descripcion_completa }}</textarea>
             <div class="error-msg" id="error-descripcion_completa">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -56,31 +62,19 @@
         <!-- Ciudad -->
         <div class="mb-3">
             <label for="ciudad" class="form-label">Ciudad</label>
-            <input type="text" id="ciudad" name="ciudad" class="form-control" required maxlength="100" value="{{ sitio.ciudad }}">
+            <input type="text" id="ciudad" name="ciudad" class="form-control" required maxlength="100"
+                value="{{ sitio.ciudad }}">
             <div class="error-msg" id="error-ciudad">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
         </div>
 
         <!-- Provincia -->
+        {% import 'gestion_sitios/partials/_provincias.html' as provincias %}
         <div class="mb-3">
-            {% set provincias = [
-            "Buenos Aires", "Catamarca", "Chaco", "Chubut", "Córdoba", "Corrientes",
-            "Entre Ríos", "Formosa", "Jujuy", "La Pampa", "La Rioja", "Mendoza",
-            "Misiones", "Neuquén", "Río Negro", "Salta", "San Juan", "San Luis",
-            "Santa Cruz", "Santa Fe", "Santiago del Estero", "Tierra del Fuego", "Tucumán"
-            ] %}
-
             <label for="provincia" class="form-label">Provincia</label>
-            
-            <select id="provincia" name="provincia" class="form-select">
-                <option value="">Todas las provincias</option>
-                {% for provincia in provincias %}
-                    <option value="{{ provincia }}" {% if sitio.provincia == provincia %}selected{% endif %}>
-                        {{ provincia }}
-                    </option>
-                {% endfor %}
-            </select>
+            {{ provincias.select_provincia('provincia','provincia', sitio.provincia or '', False, True, 'Todas las
+            provincias', 'Seleccionar provincia','form-select') }}
             <div class="error-msg" id="error-provincia">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -92,11 +86,12 @@
             <div id="map" style="height: 350px; border-radius: 8px; margin-top: 8px;"></div>
             <small class="form-text text-muted">Haz clic en el mapa para seleccionar la ubicación.</small>
         </div>
-        
+
         <!-- Latitud -->
         <div class="mb-3">
             <label for="latitud" class="form-label">Latitud</label>
-            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required min="-90" max="90" value="{{ sitio.latitud }}">
+            <input type="number" step="any" id="latitud" name="latitud" class="form-control" required min="-90" max="90"
+                value="{{ sitio.latitud }}">
             <div class="error-msg" id="error-latitud">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -105,7 +100,8 @@
         <!-- Longitud -->
         <div class="mb-3">
             <label for="longitud" class="form-label">Longitud</label>
-            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required min="-180" max="180" value="{{ sitio.longitud }}">
+            <input type="number" step="any" id="longitud" name="longitud" class="form-control" required min="-180"
+                max="180" value="{{ sitio.longitud }}">
             <div class="error-msg" id="error-longitud">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -116,9 +112,10 @@
             <label for="estado_conservacion" class="form-label">Estado de conservación</label>
             <select id="estado_conservacion" name="estado_conservacion" class="form-select" required>
                 <option value="">Seleccionar estado</option>
-                <option value="Bueno" {% if sitio.estado_conservacion == 'Bueno' %}selected{% endif %}>Bueno</option>
-                <option value="Regular" {% if sitio.estado_conservacion == 'Regular' %}selected{% endif %}>Regular</option>
-                <option value="Malo" {% if sitio.estado_conservacion == 'Malo' %}selected{% endif %}>Malo</option>
+                <option value="Bueno" {% if sitio.estado_conservacion=='Bueno' %}selected{% endif %}>Bueno</option>
+                <option value="Regular" {% if sitio.estado_conservacion=='Regular' %}selected{% endif %}>Regular
+                </option>
+                <option value="Malo" {% if sitio.estado_conservacion=='Malo' %}selected{% endif %}>Malo</option>
             </select>
             <div class="error-msg" id="error-estado_conservacion">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
@@ -128,7 +125,8 @@
         <!-- Año de inauguración -->
         <div class="mb-3">
             <label for="anio_inauguracion" class="form-label">Año de inauguración</label>
-            <input type="number" id="anio_inauguracion" name="anio_inauguracion" class="form-control" required min="1000" max="2100" value="{{ sitio.anio_inauguracion }}">
+            <input type="number" id="anio_inauguracion" name="anio_inauguracion" class="form-control" required
+                min="1000" max="2100" value="{{ sitio.anio_inauguracion }}">
             <div class="error-msg" id="error-anio_inauguracion">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -137,7 +135,8 @@
         <!-- Categoría -->
         <div class="mb-3">
             <label for="categoria" class="form-label">Categoría</label>
-            <input type="text" id="categoria" name="categoria" class="form-control" required minlength="3" maxlength="100" value="{{ sitio.categoria }}">
+            <input type="text" id="categoria" name="categoria" class="form-control" required minlength="3"
+                maxlength="100" value="{{ sitio.categoria }}">
             <div class="error-msg" id="error-categoria">
                 <span class="error-icon">⚠️</span><span class="error-text"></span>
             </div>
@@ -145,7 +144,8 @@
 
         <!-- Visible -->
         <div class="mb-3 form-check">
-            <input type="checkbox" id="visible" name="visible" class="form-check-input" {% if sitio.visible %}checked{% endif %}>
+            <input type="checkbox" id="visible" name="visible" class="form-check-input" {% if sitio.visible %}checked{%
+                endif %}>
             <label for="visible" class="form-check-label">¿Visible públicamente?</label>
         </div>
 
@@ -154,11 +154,11 @@
             <label class="form-label">Tags</label>
             <div>
                 {% for tag in tags %}
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="checkbox" id="tag_{{ tag.id }}" name="tags" value="{{ tag.id }}"
-                            {% if tag in sitio.tags %}checked{% endif %}>
-                        <label class="form-check-label" for="tag_{{ tag.id }}">{{ tag.nombre }}</label>
-                    </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="tag_{{ tag.id }}" name="tags"
+                        value="{{ tag.id }}" {% if tag in sitio.tags %}checked{% endif %}>
+                    <label class="form-check-label" for="tag_{{ tag.id }}">{{ tag.nombre }}</label>
+                </div>
                 {% endfor %}
             </div>
             <small class="form-text text-muted">Selecciona uno o más tags.</small>
@@ -171,4 +171,5 @@
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/form.js') }}"></script>
 <script src="{{ url_for('static', filename='archivos_js/sitios/mapa.js') }}"></script>
+
 {% endblock %}
