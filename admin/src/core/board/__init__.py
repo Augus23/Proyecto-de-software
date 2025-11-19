@@ -9,6 +9,7 @@ from src.core.auth.user import User
 from src.core.board.flags import Flag
 from src.core.board.imagen import ImageSite
 from src.core.board.sitios_historial import SiteHistory
+from src.core.board.favorito import Favorito
 
 # Importar el builder desde el módulo nuevo
 from src.core.board.filtros_sitio import build_sitios_query
@@ -521,6 +522,53 @@ def get_review_by_id(id):
     )
 
 
+def get_review_by_user_and_site(user_id: int, site_id: int):
+    """Obtiene la reseña (no eliminada) de un usuario para un sitio dado.
+
+    Devuelve None si no existe.
+    """
+    try:
+        return (
+            db.session.query(Review)
+            .filter(
+                Review.user_id == int(user_id),
+                Review.sitio_id == int(site_id),
+                Review.eliminada.is_(False),
+            )
+            .first()
+        )
+    except Exception:
+        return None
+
+
+def actualizar_promedio_sitio(sitio_id):
+    """Recalcula el promedio de calificaciones de un sitio.
+    
+    Args:
+        sitio_id (int): ID del sitio a actualizar.
+    
+    Returns:
+        tuple[float, int]: Promedio y cantidad de reseñas aprobadas.
+    """
+    resultado = db.session.query(
+        func.avg(Review.puntuacion).label('promedio'),
+        func.count(Review.id).label('total')
+    ).filter(
+        Review.sitio_id == sitio_id,
+        Review.estado == ReviewStatus.Aprobada,
+        Review.eliminada.is_(False)
+    ).first()
+    
+    promedio = float(resultado.promedio) if resultado.promedio else 0.0
+    total = int(resultado.total) if resultado.total else 0
+    
+    sitio = get_sitio_by_id(sitio_id)
+    if sitio:
+        sitio.puntaje_promedio = round(promedio, 2)
+        db.session.commit()
+    
+    return promedio, total
+
 def approve_review(review_id):
     """Aprueba una reseña pendiente.
 
@@ -541,6 +589,7 @@ def approve_review(review_id):
     if review.estado != ReviewStatus.Pendiente:
         raise ValueError("Solo se pueden aprobar reseñas en estado Pendiente")
     review.estado = ReviewStatus.Aprobada
+    actualizar_promedio_sitio(review.sitio_id)
     db.session.commit()
     return review
 
@@ -598,6 +647,7 @@ def delete_review(review_id):
     if getattr(review, "eliminada", False):
         raise ValueError("La reseña ya fue eliminada")
     review.eliminada = True
+    actualizar_promedio_sitio(review.sitio_id)
     db.session.commit()
     return review
 
@@ -629,6 +679,13 @@ def list_reviews(filtros: dict, limit: int, offset: int):
     if filtros.get("sitio_id"):
         try:
             q = q.filter(Review.sitio_id == int(filtros["sitio_id"]))
+        except ValueError:
+            pass
+
+    # filtrar por usuario_id exacto (para "mis reseñas")
+    if filtros.get("usuario_id"):
+        try:
+            q = q.filter(Review.user_id == int(filtros["usuario_id"]))
         except ValueError:
             pass
 
@@ -799,3 +856,98 @@ def get_sitios_en_radio(lat: float, long: float, radius: float):
             continue
 
     return dentro
+
+
+def is_favorito(sitio_id: int, user_id: int) -> bool:
+    """Verifica si un sitio es favorito para un usuario dado.
+
+    Args:
+        sitio_id (int): ID del sitio.
+        user_id (int): ID del usuario.
+
+    Returns:
+        bool: True si el sitio es favorito del usuario,False en caso contrario.
+    """
+    favorito = (
+        db.session.query(Favorito)
+        .filter(Favorito.sitio_id == sitio_id, Favorito.user_id == user_id)
+        .first()
+    )
+    return favorito is not None
+
+
+def toggle_favorito(sitio_id: int, user_id: int) -> bool:
+    """Agrega o elimina un sitio de los favoritos de un usuario.
+
+    Args:
+        sitio_id (int): ID del sitio.
+        user_id (int): ID del usuario.
+
+    Returns:
+        bool: True si el sitio fue agregado a favoritos,False si fue eliminado.
+    """
+    favorito = (
+        db.session.query(Favorito)
+        .filter(Favorito.sitio_id == sitio_id, Favorito.user_id == user_id)
+        .first()
+    )
+    if favorito:
+        db.session.delete(favorito)
+        db.session.commit()
+        return False
+    else:
+        nuevo_favorito = Favorito(sitio_id=sitio_id, user_id=user_id)
+        db.session.add(nuevo_favorito)
+        db.session.commit()
+        return True
+
+
+def get_favoritos_by_user(
+    user_id: int, limit: int, offset: int
+) -> list[Sitio]:
+    """Obtiene la lista de sitios favoritos de un usuario.
+
+    Args:
+        user_id (int): ID del usuario.
+
+    Returns:
+        list[Sitio]: Lista de sitios favoritos del usuario.
+    """
+    favoritos = (
+        db.session.query(Sitio)
+        .join(Favorito, Favorito.sitio_id == Sitio.id)
+        .filter(Favorito.user_id == user_id, Sitio.eliminado.is_(False))
+        .order_by(asc(Sitio.nombre))
+        .limit(limit)
+        .offset(offset)
+        .all()
+    )
+    return favoritos
+
+
+def count_favoritos_by_user(user_id):
+    """Cuenta el total de favoritos de un usuario.
+
+    Args:
+        user_id (int): ID del usuario.
+
+    Returns:
+        int: Cantidad total de favoritos.
+    """
+    return db.session.query(Favorito).filter_by(user_id=user_id).count()
+
+
+def incrementar_visitas(sitio_id):
+    """Incrementa el contador de visitas de un sitio.
+
+    Args:
+        sitio_id (int): ID del sitio.
+
+    Returns:
+        Sitio | None: Sitio actualizado o None si no existe.
+    """
+    sitio = get_sitio_by_id(sitio_id)
+    if sitio and not sitio.eliminado:
+        sitio.visitas = (sitio.visitas or 0) + 1
+        db.session.commit()
+    return sitio

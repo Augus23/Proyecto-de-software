@@ -1,28 +1,36 @@
 from os import environ
 from datetime import timedelta
-import os
+import os  # NOQA:
 from dotenv import load_dotenv
+from src.constants import (  # noqa
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    PORTAL_URL,
+    SESSION_TYPE,
+    SESSION_PERMANENT,
+    PERMANENT_SESSION_LIFETIME,
+)
 
 load_dotenv()
 
-# Variables de OAuth
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
-GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
-PORTAL_URL = os.getenv("PORTAL_URL", "http://localhost:5173")
+# Variables de OAuth - ahora importadas desde constants.py
+# GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PORTAL_URL ya están importados arriba
 
 
 class Config:
 
     TESTING = False
     SECRET_KEY = "your_secret_key_here"
-    SESSION_TYPE = "filesystem"
+    SESSION_TYPE = SESSION_TYPE
     CORS_ORIGINS = ["*"]
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_size": 10,
         "pool_recycle": 60,
         "pool_pre_ping": True,
     }
-    PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+    PERMANENT_SESSION_LIFETIME = timedelta(
+        seconds=int(PERMANENT_SESSION_LIFETIME)
+    )
 
 
 class ProductionConfig(Config):

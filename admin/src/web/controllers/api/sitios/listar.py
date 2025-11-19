@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
 from src.core import board
+from src.core.board.review import ReviewStatus 
 from src.web.controllers.validaciones.validacion_sitio import (
     validar_query_sitios,
 )
@@ -75,6 +76,15 @@ def _sitio_to_dict(sitio):
             }
         )
 
+    # Contar SOLO reseñas aprobadas y no eliminadas
+    all_reviews = getattr(sitio, "reviews", []) or []
+    approved_reviews = [
+        r for r in all_reviews
+        if r.estado == ReviewStatus.Aprobada and not r.eliminada  # <-- Comparar con el enum
+    ]
+    reviews_count = len(approved_reviews)
+
+
     return {
         "id": getattr(sitio, "id", None),
         "name": getattr(sitio, "nombre", None) or getattr(sitio, "name", None),
@@ -102,6 +112,7 @@ def _sitio_to_dict(sitio):
         "puntaje_promedio": getattr(sitio, "puntaje_promedio", None),
         "visitas": getattr(sitio, "visitas", None),
         "images": images,
+        "reviews_count": reviews_count,
     }
 
 

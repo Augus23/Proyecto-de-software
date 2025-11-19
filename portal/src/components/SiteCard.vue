@@ -23,9 +23,6 @@
         Agregado: {{ formattedInserted }}
       </p>
 
-      <button class="detail-btn" @click.stop="goToDetail">
-        Ver detalle
-      </button>
     </div>
   </div>
 </template>

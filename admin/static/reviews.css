@@ -1,0 +1,60 @@
+.estado-chip{display:inline-block;padding:0.3rem 0.7rem;border-radius:9999px;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;line-height:1}
+.estado-pendiente{background:#fef3c7;color:#92400e}
+.estado-aprobada{background:#d1fae5;color:#065f46}
+.estado-rechazada{background:#fee2e2;color:#991b1b}
+/* Fallback generic */
+.estado-chip:not([class*='estado-']){background:#e5e7eb;color:#374151}
+
+/* ===================== Tabla de Reseñas ===================== */
+.reviews-tabla { width:100%; border-collapse:separate; border-spacing:0 6px; }
+.reviews-tabla thead th { background:linear-gradient(135deg,#3498db,#4a90e2); color:#fff; padding:0.75rem 0.9rem; font-size:0.75rem; letter-spacing:0.5px; text-transform:uppercase; border:none; }
+.reviews-tabla tbody tr { background:#ffffff; box-shadow:0 4px 12px rgba(0,0,0,0.06); transition:transform .15s ease, box-shadow .15s ease; }
+.reviews-tabla tbody tr:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,0.08); }
+.reviews-tabla tbody td { padding:0.75rem 0.9rem; font-size:0.85rem; border-bottom:1px solid #eef2f5; }
+.reviews-tabla tbody tr:last-child td { border-bottom:none; }
+
+/* Texto truncado desktop */
+.reviews-tabla td[data-label="Texto"] { max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Estado chip en celda ajustado */
+.reviews-tabla td[data-label="Estado"] .estado-chip { font-size:0.58rem; padding:0.28rem 0.55rem; }
+
+/* Acciones layout */
+.reviews-tabla td[data-label="Acciones"] { min-width:160px; }
+.reviews-tabla td[data-label="Acciones"] .d-flex { gap:0.35rem; flex-direction:column; align-items:flex-end; }
+.reviews-tabla td[data-label="Acciones"] form { margin:0; }
+.reviews-tabla td[data-label="Acciones"] a, .reviews-tabla td[data-label="Acciones"] button { font-size:0.7rem; padding:0.4rem 0.6rem; width:110px; text-align:center; justify-content:center; box-sizing:border-box; }
+
+/* Diferenciar botón Ver vs Aprobar */
+.reviews-tabla td[data-label="Acciones"] .btn-ver { background:#3b82f6; color:#fff; border:none; }
+.reviews-tabla td[data-label="Acciones"] .btn-ver:hover { background:#2563eb; }
+.reviews-tabla td[data-label="Acciones"] .btn-aprobar { 
+    display: inline-block;
+    font-weight: 600;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.3s, transform 0.1s;
+    background:#2a7f52; color:#fff; border:none; 
+}
+.reviews-tabla td[data-label="Acciones"] .btn-aprobar:hover { background:#225f43; }
+
+/* Responsive: convertir filas en tarjetas en pantallas pequeñas */
+@media (max-width: 740px) {
+	.reviews-tabla, .reviews-tabla thead, .reviews-tabla tbody, .reviews-tabla th, .reviews-tabla td, .reviews-tabla tr { display:block; width:100%; }
+	.reviews-tabla thead { display:none; }
+	.reviews-tabla tbody tr { margin:0 0 0.75rem; border-radius:10px; padding:0.7rem 0.65rem; box-shadow:0 6px 16px rgba(0,0,0,0.06); border:1px solid #e5e7eb; }
+	.reviews-tabla tbody td { border:none; display:flex; justify-content:space-between; align-items:center; padding:0.45rem 0; }
+	.reviews-tabla tbody td::before { content:attr(data-label); font-weight:600; color:#334155; flex:0 0 40%; font-size:0.72rem; padding-right:0.6rem; }
+	.reviews-tabla td[data-label="Texto"] { white-space:normal; overflow:visible; text-overflow:unset; }
+	.reviews-tabla td[data-label="Acciones"] { flex-direction:column; align-items:flex-end; gap:0.35rem; }
+	.reviews-tabla td[data-label="Acciones"] .d-flex { flex-wrap:nowrap; gap:0.4rem; justify-content:flex-end; flex-direction:column; align-items:flex-end; }
+	.reviews-tabla td[data-label="Acciones"] a, .reviews-tabla td[data-label="Acciones"] button { width:auto; }
+}
+
+@media (max-width: 430px) {
+	.reviews-tabla tbody td::before { flex:0 0 48%; }
+	.reviews-tabla td[data-label="Acciones"] a, .reviews-tabla td[data-label="Acciones"] button { width:100%; justify-content:center; }
+	.reviews-tabla td[data-label="Acciones"] .d-flex { width:100%; }
+}

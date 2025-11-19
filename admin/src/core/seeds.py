@@ -175,7 +175,6 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=10),
         visible=True,
         visitas=2,
-        puntaje_promedio=3.5,
     )
     created.append(sitio1)
 
@@ -197,7 +196,6 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=7),
         visible=True,
         visitas=5,
-        puntaje_promedio=4.0,
     )
     created.append(sitio2)
 
@@ -219,7 +217,6 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=20),
         visible=False,
         visitas=10,
-        puntaje_promedio=4.7,
     )
     created.append(sitio3)
 
@@ -240,7 +237,6 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=5),
         visible=True,
         visitas=8,
-        puntaje_promedio=4.95,
     )
     created.append(sitio4)
 
@@ -258,7 +254,6 @@ def run():
         fecha_registro=datetime.now() - timedelta(days=1),
         visible=True,
         visitas=1,
-        puntaje_promedio=2.8,
     )
     created.append(sitio5)
 
