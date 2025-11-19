@@ -8,16 +8,21 @@ export const loading = ref(true)
 export async function init() {
   loading.value = true
   try {
-    const response = await fetch(`${API_URL}/api/auth/me`, {  // ✅ CON API_URL
+    const response = await fetch(`${API_URL}/api/auth/me`, {
       credentials: 'include'
     })
     
     if (response.ok) {
       const data = await response.json()
-      user.value = data.user  // ✅ Extraer el objeto user
+      user.value = data  // ✅ CAMBIO: Asignar directo, no data.user
+      console.log('✅ Usuario cargado:', user.value)
+    } else {
+      console.log('❌ No autenticado')
+      user.value = null
     }
   } catch (error) {
-    console.error('Error al verificar sesión:', error)
+    console.error('❌ Error al verificar sesión:', error)
+    user.value = null
   } finally {
     loading.value = false
   }
@@ -25,12 +30,12 @@ export async function init() {
 
 export function loginWithGoogle(redirectTo = '/') {
   const params = new URLSearchParams({ redirect: redirectTo })
-  window.location.href = `${API_URL}/api/auth/google?${params}`  // ✅ CON API_URL
+  window.location.href = `${API_URL}/api/auth/google?${params}`
 }
 
 export async function logout() {
   try {
-    await fetch(`${API_URL}/api/auth/logout`, {  // ✅ CON API_URL
+    await fetch(`${API_URL}/api/auth/logout`, {
       method: 'POST',
       credentials: 'include'
     })
