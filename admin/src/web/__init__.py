@@ -33,11 +33,15 @@ def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
-    app.config["SESSION_COOKIE_SECURE"] = True
-    app.config["SESSION_COOKIE_HTTPONLY"] = True
-    app.config["SESSION_COOKIE_SAMESITE"] = "None"  # Permitir cross-domain
-    app.config["SESSION_COOKIE_DOMAIN"] = (
-        ".proyecto2025.linti.unlp.edu.ar"  # Dominio compartido
+    CORS(
+    app,
+    resources={r"/api/*": {
+        "origins": [
+            "https://grupo07.proyecto2025.linti.unlp.edu.ar",
+            "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"
+        ]
+    }},
+    supports_credentials=True,
     )
 
     # Initialize session
@@ -57,17 +61,6 @@ def create_app(env="development", static_folder="../../static"):
 
     # Flags for maintenance mode
     register_middlewares(app)
-
-    CORS(
-    app,
-    resources={r"/api/*": {
-        "origins": [
-            "https://grupo07.proyecto2025.linti.unlp.edu.ar",
-            "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"
-        ]
-    }},
-    supports_credentials=True,
-)
 
     @app.route("/")
     def home():
