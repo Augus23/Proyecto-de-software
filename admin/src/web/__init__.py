@@ -59,10 +59,15 @@ def create_app(env="development", static_folder="../../static"):
     register_middlewares(app)
 
     CORS(
-        app,
-        resources={r"/api/*": {"origins": "*"}},
-        supports_credentials=True,
-    )
+    app,
+    resources={r"/api/*": {
+        "origins": [
+            "https://grupo07.proyecto2025.linti.unlp.edu.ar",
+            "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"
+        ]
+    }},
+    supports_credentials=True,
+)
 
     @app.route("/")
     def home():
