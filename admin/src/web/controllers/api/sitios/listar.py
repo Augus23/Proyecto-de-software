@@ -207,7 +207,7 @@ def list_sites():
 
         offset = (page - 1) * per_page
 
-        # Filtros (incluye geofiltro si está completo)
+        # Filtros
         filtros = _build_filters(request.args)
         # Soporte de favoritos: si viene favorites=1/true y hay usuario en
         # sesión

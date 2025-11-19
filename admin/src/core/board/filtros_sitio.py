@@ -145,7 +145,7 @@ def _apply_favorites_filter(query, filtros: Dict):
         uid = None
     if uid is None:
         return query
-    # Join con Favorito para traer sólo sitios favoritos del usuario
+    # Join con Favorito para traer sólo sitios favoritos
     return query.join(Favorito, Favorito.sitio_id == Sitio.id).filter(
         Favorito.user_id == uid
     )
