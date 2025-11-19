@@ -50,13 +50,6 @@ const detailIcon = L.icon({
   iconAnchor: [12, 41]
 });
 
-const searchIcon = L.divIcon({
-  className: 'custom-selection-icon',
-  html: '<div class="selection-pin"></div>',
-  iconSize: [24, 30],
-  iconAnchor: [12, 28]
-});
-
 function scheduleInvalidate() {
   if (!map) return;
   requestAnimationFrame(() => {
@@ -124,27 +117,7 @@ function initSearchMode() {
 }
 
 function placeSearchMarker(latlng) {
-  if (marker) {
-    marker.setLatLng(latlng);
-  } else {
-    marker = L.marker(latlng, {
-      draggable: props.draggableMarker,
-      icon: searchIcon
-    }).addTo(map);
-
-    if (props.draggableMarker) {
-      marker.on("dragend", (e) => {
-        const p = e.target.getLatLng();
-        emit("update-location", {
-          lat: p.lat,
-          long: p.lng,
-          radius: props.radius
-        });
-        refreshSitesLayer();
-      });
-    }
-  }
-
+  // Solo actualizar el círculo, NO crear marcador visible
   if (circle) {
     circle.setLatLng(latlng);
     circle.setRadius(props.radius);
@@ -156,6 +129,14 @@ function placeSearchMarker(latlng) {
       fillOpacity: 0.1
     }).addTo(map);
   }
+  
+  // Guardar la posición internamente (sin marcador visual)
+  if (!marker) {
+    marker = { lat: latlng.lat, lng: latlng.lng };
+  } else {
+    marker.lat = latlng.lat;
+    marker.lng = latlng.lng;
+  }
 }
 
 function refreshSitesLayer() {
@@ -165,7 +146,9 @@ function refreshSitesLayer() {
   if (!Array.isArray(props.sites) || !props.sites.length) return;
 
   sitesLayer = L.layerGroup();
-  const markerLatLng = marker?.getLatLng();
+  
+  // Usar la posición guardada en marker (objeto simple)
+  const markerLatLng = marker ? { lat: marker.lat, lng: marker.lng } : null;
 
   for (const site of props.sites) {
     const latlng = getSiteLatLng(site);
@@ -223,10 +206,7 @@ function clearSitesLayer() {
 }
 
 function clearMarker() {
-  if (marker && map) {
-    map.removeLayer(marker);
-    marker = null;
-  }
+  marker = null;
   if (circle && map) {
     map.removeLayer(circle);
     circle = null;
@@ -283,37 +263,6 @@ onBeforeUnmount(() => {
   }
 });
 </script>
-
-<style>
-/* Estilos globales para el icono personalizado de búsqueda */
-.custom-selection-icon {
-  background: transparent !important;
-  border: none !important;
-}
-
-.custom-selection-icon .selection-pin {
-  width: 20px;
-  height: 20px;
-  background: #dc2626;
-  border-radius: 50%;
-  position: relative;
-  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
-  border: 2px solid #fff;
-}
-
-.custom-selection-icon .selection-pin:after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  width: 8px;
-  height: 8px;
-  background: #dc2626;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px #fff;
-}
-</style>
 
 <style scoped>
 .base-map-container {
