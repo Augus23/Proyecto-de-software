@@ -1,6 +1,6 @@
 // src/services/sitesService.js
 import constants from "../constants.js";
-const API_BASE = constants.VITE_API_URL || "http://127.0.0.1:5000";
+const API_BASE = constants.VITE_API_URL || "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar";
 
 export async function fetchSites({
   page = 1,

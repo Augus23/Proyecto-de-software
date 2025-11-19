@@ -23,7 +23,7 @@ export function useAuth() {
       
       // Redirigir a login con Google, guardando dónde volver
       const params = new URLSearchParams({ redirect })
-      window.location.href = `http://localhost:5000/api/auth/google?${params}`
+      window.location.href = `https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google?${params}`
       
       return false
     }

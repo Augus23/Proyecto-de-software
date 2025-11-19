@@ -4,7 +4,7 @@
 
 import { user } from "./authService";
 
-const API_BASE = 'http://localhost:5000';
+const API_BASE = 'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar';
 
 function base() { return API_BASE.replace(/\/+$/, ''); }
 function sitePath(siteId) { return `${base()}/api/sites/${encodeURIComponent(siteId)}`; }

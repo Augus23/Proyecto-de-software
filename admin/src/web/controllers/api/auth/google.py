@@ -35,7 +35,7 @@ def google_login():
         redirect_after = request.args.get("redirect", "/")
         flask_session["redirect_after_login"] = redirect_after
 
-        redirect_uri = "http://localhost:5000/api/auth/google/callback"
+        redirect_uri = "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google/callback"
         return oauth.google.authorize_redirect(redirect_uri)
 
     except Exception as e:
