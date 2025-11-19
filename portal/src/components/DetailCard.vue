@@ -98,7 +98,6 @@ import { ref, computed, defineAsyncComponent, onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
 import { user } from "@/services/authService";
-import { buildPublicImageUrl } from "@/utils/minio.js";
 import { checkFavorite, addFavorite, removeFavorite } from "@/services/favoritesService";
 import ImageCarousel from "@/components/ImageCarousel.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
@@ -117,6 +116,19 @@ const isLoadingFavorite = ref(false);
 const { requireAuth } = useAuth();
 const router = useRouter();
 
+/* ✅ Función helper para construir URLs (IGUAL QUE EN SITECARD) */
+function buildImageUrl(url) {
+  if (!url) return null;
+  
+  // Si ya es URL completa, devolverla
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  
+  // Si es ruta relativa, construir URL de MinIO
+  return `https://minio.proyecto2025.linti.unlp.edu.ar/grupo07/${url}`;
+}
+
 /* Imagenes */
 const rawImages = computed(() => {
   const arr = props.site.images || [];
@@ -128,7 +140,7 @@ const allImages = computed(() =>
     .filter(i => i && (i.url || i.path))
     .map(i => ({
       id: i.id,
-      url: buildPublicImageUrl(i.url || i.path) || "/placeholder.jpg",
+      url: buildImageUrl(i.url || i.path) || "/placeholder.jpg",  // ✅ Usar helper
       portrait: !!i.portrait,
       order: i.order ?? 999,
       alt: props.site.name || "imagen sitio"
