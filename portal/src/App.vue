@@ -439,14 +439,14 @@ onUnmounted(() => {
 
 /* === Navbar === */
 .navbar {
-  background: var(--navbar-bg);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 40%, #3b82f6 100%);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255,255,255,0.15);
 }
 
 .navbar-container {
@@ -469,12 +469,13 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: var(--text-dark);
   text-decoration: none;
   font-size: 1.25rem;
   font-weight: 700;
   transition: all 0.2s;
 }
+
+.brand-text { color:#ffffff; }
 
 .brand-link:hover {
   color: var(--primary);
@@ -493,17 +494,18 @@ onUnmounted(() => {
 .navbar-links {
   display: flex;
   gap: 0.5rem;
-  background: white;
+  background: rgba(255,255,255,0.15);
   padding: 0.5rem;
   border-radius: 50px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .nav-link {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--text-dark);
+  color: #ffffff;
   text-decoration: none;
   font-weight: 500;
   font-size: 0.95rem;
@@ -514,18 +516,18 @@ onUnmounted(() => {
 }
 
 .nav-link:hover {
-  color: var(--text-dark);
-  background: var(--bg-light);
+  color: #ffffff;
+  background: rgba(255,255,255,0.22);
   transform: translateY(-1px);
 }
 
 /* ✅ FIX: Mantener color oscuro en el estado activo */
 .nav-link.active {
-  color: var(--text-dark) !important;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+  color: #ffffff !important;
+  background: linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.18) 100%);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
   font-weight: 600;
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  border: 1px solid rgba(255,255,255,0.35);
 }
 
 .nav-icon {
@@ -547,19 +549,20 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: white;
-  border: 1px solid var(--border);
-  color: var(--text-dark);
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.35);
+  color: #fff;
   padding: 0.5rem 1rem;
   border-radius: 50px;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  backdrop-filter: blur(4px);
 }
 
 .user-trigger:hover {
-  border-color: var(--primary);
-  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.15);
+  border-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
   transform: translateY(-2px);
 }
 
@@ -706,21 +709,22 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: white;
-  color: var(--primary);
-  border: 2px solid var(--primary);
+  background: rgba(255,255,255,0.18);
+  color: #ffffff;
+  border: 2px solid rgba(255,255,255,0.6);
   padding: 0.75rem 1.5rem;
   border-radius: 50px;
   cursor: pointer;
   font-weight: 600;
   transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  backdrop-filter: blur(6px);
 }
 
 .btn-login:hover {
-  background: var(--bg-light);
+  background: rgba(255,255,255,0.28);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
 }
 
 /* Mobile Toggle */
