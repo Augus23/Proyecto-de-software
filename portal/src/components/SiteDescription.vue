@@ -61,4 +61,39 @@ const toggleFull = () => { showFull.value = !showFull.value; };
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .description-section {
+    padding: 1rem;
+  }
+  
+  .description-section h2 {
+    font-size: 1.25rem;
+  }
+  
+  .description-section p {
+    font-size: 0.95rem;
+  }
+  
+  .toggle-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .description-section {
+    padding: 0.85rem;
+  }
+  
+  .description-section h2 {
+    font-size: 1.15rem;
+  }
+  
+  .toggle-btn {
+    font-size: 0.9rem;
+    padding: 0.55rem 1rem;
+  }
+}
 </style>

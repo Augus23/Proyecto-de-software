@@ -297,6 +297,12 @@ function openReviewForm() {
 .back-link:hover .arrow { transform: translateX(-3px); }
 
 /* Tags */
+.tags-section {
+  background: #fff;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
 .tags-section h2 { font-size: 1.25rem; margin: 0 0 0.75rem; color: #111827; }
 .tags-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .tag {
@@ -313,11 +319,24 @@ function openReviewForm() {
 }
 .tag:hover { background: #bfdbfe; }
 
+.reviews-section {
+  background: #fff;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
 .reviews-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0.75rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.reviews-header h2 {
+  font-size: 1.5rem;
+  color: #111827;
+  margin: 0;
 }
 .add-review-btn {
   padding: 0.6rem 1.2rem;
@@ -330,22 +349,68 @@ function openReviewForm() {
   font-size: 0.95rem;
   box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
   transition: all 0.3s ease;
+  white-space: nowrap;
 }
-.add-review-btn:hover { background: #111827; }
-
-@media (max-width: 720px) {
-  .back-link { width: 100%; justify-content: center; }
+.add-review-btn:hover { 
+  background: linear-gradient(135deg, #2563EB 0%, #0891B2 100%);
+  transform: translateY(-2px);
 }
 
-@media (max-width: 640px) {
-  .header-section {
-    flex-direction: column;
-    align-items: flex-start;
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .content {
+    padding: 0.75rem;
+    gap: 1.25rem;
   }
   
-  .btn-favorite {
+  .hero-image {
+    max-width: 100%;
+    border-radius: 8px;
+  }
+  
+  .no-images {
+    height: 200px;
+    font-size: 1rem;
+  }
+  
+  .back-link {
     width: 100%;
     justify-content: center;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+  
+  .map-section h2,
+  .tags-section h2,
+  .reviews-header h2 {
+    font-size: 1.25rem;
+  }
+  
+  .reviews-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .add-review-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 0.5rem;
+    gap: 1rem;
+  }
+  
+  .tag {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.65rem;
+  }
+  
+  .back-link {
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
   }
 }
 </style>

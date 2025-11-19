@@ -275,4 +275,19 @@ onBeforeUnmount(() => {
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .map-element {
+    border-radius: 8px;
+    min-height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .map-element {
+    border-radius: 6px;
+    min-height: 200px;
+  }
+}
 </style>

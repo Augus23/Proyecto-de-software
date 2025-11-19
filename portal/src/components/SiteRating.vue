@@ -94,21 +94,21 @@ function getStarSymbol(position) {
 }
 
 .stars span {
-  color: #d1d5db; /* Color por defecto (vacía) */
+  color: #d1d5db;
   transition: color 0.2s;
 }
 
 .stars .filled { 
-  color: #fbbf24; /* Amarillo dorado para estrellas completas */
+  color: #fbbf24;
 }
 
 .stars .half-filled { 
-  color: #fbbf24; /* Mismo color para media estrella */
-  opacity: 0.6; /* Opacidad para simular media estrella */
+  color: #fbbf24;
+  opacity: 0.6;
 }
 
 .stars .empty {
-  color: #d1d5db; /* Gris para estrellas vacías */
+  color: #d1d5db;
 }
 
 .rating-value {
@@ -137,6 +137,7 @@ function getStarSymbol(position) {
   gap: 0.5rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   transition: background 0.2s, transform 0.2s;
+  white-space: nowrap;
 }
 
 .favorite-btn:hover { 
@@ -161,14 +162,46 @@ function getStarSymbol(position) {
   border: 0;
 }
 
-@media (max-width: 720px) {
+/* RESPONSIVE */
+@media (max-width: 768px) {
   .rating-section { 
     flex-direction: column; 
-    align-items: flex-start; 
+    align-items: flex-start;
+    padding: 1rem;
+    gap: 0.75rem;
   }
+  
+  .rating-info h2 {
+    font-size: 1.15rem;
+  }
+  
+  .stars {
+    font-size: 1.35rem;
+  }
+  
   .favorite-btn { 
     width: 100%; 
-    justify-content: center; 
+    justify-content: center;
+    padding: 0.75rem 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .rating-section {
+    padding: 0.85rem;
+  }
+  
+  .rating-info h2 {
+    font-size: 1.05rem;
+  }
+  
+  .stars {
+    font-size: 1.25rem;
+    letter-spacing: 1px;
+  }
+  
+  .reviews-count {
+    font-size: 0.9rem;
   }
 }
 </style>
