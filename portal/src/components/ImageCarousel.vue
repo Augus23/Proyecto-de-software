@@ -11,18 +11,6 @@
     </div>
 
     <button class="nav next" @click="next" aria-label="Imagen siguiente">›</button>
-
-    <div class="dots">
-      <button
-        v-for="(img, i) in images"
-        :key="img.id || img.url || i"
-        :class="['dot', { active: i === currentIndex }]"
-        @click="go(i)"
-        :aria-label="`Ir a imagen ${i + 1} de ${images.length}`"
-      >
-        <span aria-hidden="true"></span>
-      </button>
-    </div>
   </div>
 </template>
 
@@ -37,25 +25,51 @@ const props = defineProps({
 });
 
 const currentIndex = ref(0);
+
+// Calcular cuántas imágenes caben en el viewport
+const maxIndex = computed(() => {
+  if (!props.images.length) return 0;
+  // Calcular ancho real del viewport (restando padding de 56px cada lado)
+  const viewportWidth = window.innerWidth > 768 
+    ? window.innerWidth - 200  // desktop: margen generoso
+    : window.innerWidth - 150; // móvil
+  
+  const visibleSlides = Math.floor(viewportWidth / props.slideWidth);
+  
+  // Si hay menos imágenes que las que caben, maxIndex = 0 (no desplazar)
+  if (props.images.length <= visibleSlides) return 0;
+  
+  return props.images.length - visibleSlides;
+});
+
 const trackStyle = computed(() => ({
   transform: `translateX(-${currentIndex.value * props.slideWidth}px)`
 }));
 
 function next() {
   if (!props.images.length) return;
-  currentIndex.value = (currentIndex.value + 1) % props.images.length;
+  if (currentIndex.value < maxIndex.value) {
+    currentIndex.value++;
+  } else {
+    currentIndex.value = 0; // volver al inicio
+  }
 }
 function prev() {
   if (!props.images.length) return;
-  currentIndex.value = (currentIndex.value - 1 + props.images.length) % props.images.length;
+  if (currentIndex.value > 0) {
+    currentIndex.value--;
+  } else {
+    currentIndex.value = maxIndex.value; // ir al final
+  }
 }
 function go(i) {
-  if (i >= 0 && i < props.images.length) currentIndex.value = i;
+  if (i >= 0 && i <= maxIndex.value) currentIndex.value = i;
 }
 
 let timer = null;
 function start() {
-  if (props.autoPlay && props.images.length > 1) {
+  // Solo hacer autoplay si hay suficientes imágenes para desplazar
+  if (props.autoPlay && maxIndex.value > 0) {
     timer = setInterval(next, props.interval);
   }
 }
@@ -136,30 +150,6 @@ watch(() => props.images.length, () => {
 .nav:hover { background: rgba(0,0,0,.55); }
 .nav.prev { left: 12px; }
 .nav.next { right: 12px; }
-
-.dots {
-  position: absolute;
-  left: 0;
-  bottom: .4rem;
-  width: 100%;
-  display:flex;
-  justify-content:center;
-  gap:.4rem;
-}
-.dot {
-  width:10px;
-  height:10px;
-  border-radius:50%;
-  background:#d1d5db;
-  border:none;
-  cursor:pointer;
-  transition: background .25s, transform .25s;
-}
-.dot.active {
-  background:#0EA5E9;
-  transform: scale(1.25);
-}
-.dots button span { display: none; }
 
 @media (max-width: 720px) {
   .nav { top: calc(50% - 16px); }
