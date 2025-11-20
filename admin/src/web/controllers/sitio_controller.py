@@ -577,7 +577,20 @@ def validarImagen(image,sitio):
 def subidaImagen(portrait,image,sitio,size,order,data):
     client = current_app.storage
     bucket = current_app.config["MINIO_BUCKET"]
-    object_name = f"sitios/{sitio.id}/{image.filename}"
+    # Obtener extensión del archivo
+    filename = secure_filename(image.filename)
+    name, ext = os.path.splitext(filename)
+    
+    # Verificar si ya existe una imagen con ese nombre en el sitio
+    existing_images = [img.url for img in sitio.imagenes]
+    base_object_name = f"sitios/{sitio.id}/{filename}"
+    
+    # Si existe, agregar un UUID corto para evitar colisión
+    if any(base_object_name in img_url for img_url in existing_images):
+        unique_id = str(uuid4())[:8]  # Usar solo los primeros 8 caracteres del UUID
+        filename = f"{name}_{unique_id}{ext}"
+    
+    object_name = f"sitios/{sitio.id}/{filename}"
     try:
         client.put_object(bucket, object_name, image, size, content_type=image.content_type)
         board.create_image(url=object_name, title = data.get("title"), portrait = portrait, description = data.get("description",""),order = order,  sitio_id=sitio.id)
