@@ -1,9 +1,9 @@
 <template>
   <div class="content">
-    <!-- Botón Volver: usa router.back() si existe historial, sino vuelve a SitesList preservando filtros -->
-    <button type="button" class="back-link" @click="goBack">
-      <span class="arrow">←</span> Volver
-    </button>
+    <!-- Botón Volver: usar historial si existe, fallback a SitesList con query -->
+    <a href="#" class="back-link" @click.prevent="goBack" role="button">
+      <span class="arrow">←</span> Volver al listado
+    </a>
 
     <!-- Encabezado con botón de favorito -->
     <SiteHeader
@@ -143,8 +143,6 @@ const props = defineProps({
   site: { type: Object, required: true }
 });
 
-const route = router.currentRoute;
-
 const isFavorite = ref(false);
 const isLoadingFavorite = ref(false);
 const { requireAuth } = useAuth();
@@ -158,6 +156,23 @@ function loginWithGoogle() {
   const redirect = router.currentRoute.value.fullPath;
   // use the centralized requireAuth/login flow so host and params stay consistent
   requireAuth(redirect);
+}
+
+// Go back to previous page when possible, otherwise fallback to SitesList
+function goBack() {
+  try {
+    // If there's a meaningful history length, go back (preserves previous URL and its query)
+    if (window.history && window.history.length > 1) {
+      router.back();
+      return;
+    }
+  } catch (e) {
+    // ignore and fallback
+  }
+
+  // fallback: navigate to SitesList keeping current query (often carried from the list)
+  const q = router.currentRoute.value?.query || {};
+  router.push({ name: "SitesList", query: q }).catch(() => {});
 }
 
 /* ✅ Función helper para construir URLs (IGUAL QUE EN SITECARD) */
@@ -286,22 +301,6 @@ function handleSaved(reviewObj) {
 function handleDeleted() {
   myReview.value = null;
   listRef.value?.reload?.();
-}
-
-function goBack() {
-  // Si hay historial de navegación en la sesión del browser, volver atrás.
-  // Esto llevará al usuario exactamente a la página desde donde vino (preservando filtros).
-  try {
-    if (window.history.length > 1) {
-      router.back();
-      return;
-    }
-  } catch (e) {
-    // ignore and fallback
-  }
-
-  // Fallback: navegar a SitesList preservando los filtros en la query actual
-  router.push({ name: "SitesList", query: route.value.query }).catch(() => {});
 }
 </script>
 
