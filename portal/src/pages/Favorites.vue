@@ -23,6 +23,7 @@
           v-for="fav in favorites" 
           :key="fav.id" 
           :site="fav"
+          @favorite-changed="handleFavoriteChanged"
         />
       </div>
 
@@ -55,7 +56,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import { listUserFavorites, removeFavorite } from '@/services/favoritesService';
+import { listUserFavorites } from '@/services/favoritesService';
 import { useRouter } from 'vue-router';
 import SiteCard from '@/components/SiteCard.vue';
 
@@ -98,6 +99,15 @@ async function changePage(newPage) {
   
   window.scrollTo({ top: 0, behavior: 'smooth' });
   await loadFavorites(newPage);
+}
+
+// 🗑️ Remover de la lista cuando se quita de favoritos
+function handleFavoriteChanged({ id, isFavorite }) {
+  console.log('📡 Favorito cambiado en Favorites:', { id, isFavorite });
+  if (!isFavorite) {
+    favorites.value = favorites.value.filter(site => site.id !== id);
+    meta.value.total = Math.max(0, meta.value.total - 1);
+  }
 }
 </script>
 

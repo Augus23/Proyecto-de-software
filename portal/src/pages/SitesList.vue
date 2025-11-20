@@ -99,7 +99,12 @@
 
         <!-- Mostrar grid solo si hay resultados -->
         <div class="grid" v-if="hasResults">
-          <SiteCard v-for="s in items" :key="s.id" :site="s" />
+          <SiteCard 
+            v-for="s in items" 
+            :key="s.id" 
+            :site="s"
+            @favorite-changed="handleFavoriteChanged"
+          />
         </div>
         <div v-else-if="!loading" class="empty">
           No se encontraron resultados.
@@ -315,6 +320,27 @@ const hasResults = computed(() => {
   const total = Number(meta.value?.total ?? 0);
   return total > 0;
 });
+
+
+// 👀 Recargar cuando cambian los favoritos
+watch(() => favoritesState.updates, async () => {
+  console.log('🔔 Detectado cambio en favoritos, recargando...');
+  // Solo recargar si estamos filtrando por favoritos
+  if (favorites.value) {
+    await load();
+  }
+}, { flush: 'post' });
+
+// 🗑️ Remover de la lista cuando se marca/desmarca favorito
+function handleFavoriteChanged({ id, isFavorite }) {
+  console.log('📡 Favorito cambiado en SitesList:', { id, isFavorite, filtrandoFavoritos: favorites.value });
+  
+  // Si estamos filtrando por favoritos y se DESMARCA, remover de la lista
+  if (favorites.value && !isFavorite) {
+    items.value = items.value.filter(site => site.id !== id);
+    meta.value.total = Math.max(0, meta.value.total - 1);
+  }
+}
 </script>
 
 <style scoped>

@@ -45,13 +45,16 @@ import { useAuth } from "@/composables/useAuth";
 import { user } from "@/services/authService";
 import { buildPublicImageUrl } from "@/utils/minio.js";
 import { checkFavorite, addFavorite, removeFavorite } from "@/services/favoritesService";
+import { useFavorites } from '@/composables/useFavorites';
 
 const props = defineProps({ site: { type: Object, required: true } });
+const emit = defineEmits(['favorite-changed']);
 const router = useRouter();
 
 const isFavorite = ref(false);
 const isLoadingFavorite = ref(false);
 const { requireAuth } = useAuth();
+const { favoritesState, notifyFavoriteChange } = useFavorites();
 
 function goToDetail() {
   if (props.site.id) {
@@ -125,6 +128,12 @@ watch(() => props.site.id, () => {
   checkFavoriteStatus();
 });
 
+/* 👀 Escuchar cambios globales de favoritos - CLAVE PARA SINCRONIZAR */
+watch(() => favoritesState.updates, async () => {
+  console.log('🔔 Cambio global detectado en SiteCard, rechequeando favorito para sitio:', props.site.id);
+  await checkFavoriteStatus();
+});
+
 /* Favoritos */
 async function toggleFavorite() {
   if (!requireAuth()) return;
@@ -138,10 +147,20 @@ async function toggleFavorite() {
     if (isFavorite.value) {
       await removeFavorite(props.site.id);
       isFavorite.value = false;
+      console.log('❌ Favorito removido:', props.site.id);
     } else {
       await addFavorite(props.site.id);
       isFavorite.value = true;
+      console.log('✅ Favorito agregado:', props.site.id);
     }
+
+    // 🔔 Notificar cambio globalmente
+    notifyFavoriteChange();
+    
+    // 📡 Emitir evento para el componente padre
+    emit('favorite-changed', { id: props.site.id, isFavorite: isFavorite.value });
+    console.log('📤 Evento emitido:', { id: props.site.id, isFavorite: isFavorite.value });
+
   } catch (error) {
     console.error("Error al actualizar favorito:", error);
     isFavorite.value = previousState;
