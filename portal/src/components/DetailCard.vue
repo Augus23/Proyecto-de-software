@@ -1,9 +1,9 @@
 <template>
   <div class="content">
-    <!-- Botón Volver -->
-    <router-link :to="{ name: 'SitesList', query: $route.query }" class="back-link">
-      <span class="arrow">←</span> Volver al listado
-    </router-link>
+    <!-- Botón Volver: usa router.back() si existe historial, sino vuelve a SitesList preservando filtros -->
+    <button type="button" class="back-link" @click="goBack">
+      <span class="arrow">←</span> Volver
+    </button>
 
     <!-- Encabezado con botón de favorito -->
     <SiteHeader
@@ -142,6 +142,8 @@ const ReviewForm = defineAsyncComponent(() => import("@/components/ReviewForm.vu
 const props = defineProps({
   site: { type: Object, required: true }
 });
+
+const route = router.currentRoute;
 
 const isFavorite = ref(false);
 const isLoadingFavorite = ref(false);
@@ -284,6 +286,22 @@ function handleSaved(reviewObj) {
 function handleDeleted() {
   myReview.value = null;
   listRef.value?.reload?.();
+}
+
+function goBack() {
+  // Si hay historial de navegación en la sesión del browser, volver atrás.
+  // Esto llevará al usuario exactamente a la página desde donde vino (preservando filtros).
+  try {
+    if (window.history.length > 1) {
+      router.back();
+      return;
+    }
+  } catch (e) {
+    // ignore and fallback
+  }
+
+  // Fallback: navegar a SitesList preservando los filtros en la query actual
+  router.push({ name: "SitesList", query: route.value.query }).catch(() => {});
 }
 </script>
 
