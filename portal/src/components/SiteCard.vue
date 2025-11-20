@@ -1,8 +1,13 @@
 <template>
-  
   <div class="site-card" @click="goToDetail" role="button" tabindex="0">
     <div class="card-header">
-      <img v-if="imageUrl" :src="imageUrl" :alt="site.name" class="site-image" />
+      <!-- ✅ Usar portada (site.cover) o fallback -->
+      <img
+        v-if="coverUrl"
+        :src="coverUrl"
+        :alt="site.name"
+        class="site-image"
+      />
       <div v-else class="no-image">Sin imagen</div>
       <button
         class="favorite-btn"
@@ -14,25 +19,19 @@
         <span aria-hidden="true">{{ isFavorite ? '❤️' : '🤍' }}</span>
       </button>
     </div>
-    
     <div class="site-info" @click="goToDetail">
       <h3 class="site-title">{{ site.name }}</h3>
-
       <p class="site-meta" v-if="site.city || site.province">
         {{ [site.city, site.province].filter(Boolean).join(" — ") }}
       </p>
-
       <p v-if="ratingValue !== null" class="site-rating">★ {{ ratingValue }}</p>
-
       <p v-if="site.state_of_conservation" class="site-estado">
         Estado: {{ site.state_of_conservation }}
       </p>
-
       <div class="tags" v-if="tagsList.length">
         <span class="tag" v-for="(t,i) in tagsList.slice(0,5)" :key="i">{{ t }}</span>
         <span v-if="tagsList.length > 5" class="tag more">+{{ tagsList.length - 5 }}</span>
       </div>
-
       <p class="site-date" v-if="site.inserted_at">
         Agregado: {{ formattedInserted }}
       </p>
@@ -92,21 +91,31 @@ const formattedInserted = computed(() => {
   try { return new Date(d).toLocaleDateString(); } catch { return d; }
 });
 
-// ✅ Construir URL completa de la primera imagen
-const imageUrl = computed(() => {
-  const firstImage = props.site.images?.[0]
-  if (!firstImage?.url) return null
-  
-  const url = firstImage.url
-  
-  // Si ya es URL completa, devolverla
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url
+// ❌ Eliminar imageUrl anterior y reemplazar por coverUrl
+// ✅ Selección de portada: site.cover (objeto o string), luego imagen con portrait,
+// luego primera imagen. Maneja rutas relativas a MinIO.
+const coverUrl = computed(() => {
+  // 1. site.cover puede venir como string o objeto { url: '...' }
+  let raw = props.site?.cover
+  let url = typeof raw === 'object' && raw !== null ? raw.url : raw
+
+  // 2. Si no hay cover explícita, buscar portrait
+  if (!url) {
+    const imgs = Array.isArray(props.site.images) ? props.site.images : []
+    const portrait = imgs.find(i => i?.portrait && i?.url)
+    url = portrait?.url || imgs[0]?.url || null
   }
-  
-  // Si es ruta relativa, construir URL de MinIO
-  return `https://minio.proyecto2025.linti.unlp.edu.ar/grupo07/${url}`
+
+  // 3. Si no hay nada, devolver null
+  if (!url) return null
+
+  // 4. Si es absoluta, devolver tal cual
+  if (/^https?:\/\//i.test(url)) return url
+
+  // 5. Normalizar relativa para MinIO (quitar / inicial)
+  return `https://minio.proyecto2025.linti.unlp.edu.ar/grupo07/${String(url).replace(/^\/+/, '')}`
 })
+
 /* Función para verificar favorito */
 async function checkFavoriteStatus() {
   if (!user.value) {
