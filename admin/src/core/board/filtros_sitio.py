@@ -231,6 +231,10 @@ def build_sitios_query(filtros: Dict):
     - order_by o (orden_campo + orden_direccion)
     """
     query = db.session.query(Sitio).filter(Sitio.eliminado.is_(False))
+    # Filtro global opcional: sólo sitios visibles en el portal público
+    if filtros.get("solo_visibles"):
+        if hasattr(Sitio, "visible"):
+            query = query.filter(Sitio.visible.is_(True))
     query = _apply_text_filter(query, filtros.get("texto"))
     query = _apply_simple_filters(query, filtros)
     query = _apply_tags_filter(query, filtros.get("tags") or [])

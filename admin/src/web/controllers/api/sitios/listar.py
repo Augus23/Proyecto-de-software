@@ -295,6 +295,8 @@ def list_sites(current_user):
         filtros = _build_filters(
             request.args, user_id=current_user.id if current_user else None
         )
+        # Forzar sólo visibles
+        filtros["visible"] = "1"
 
         # Datos
         sitios = board.get_sitios_filtrados(
