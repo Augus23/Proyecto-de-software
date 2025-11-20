@@ -78,11 +78,12 @@ const track = ref(null);
 const currentPage = ref(0);
 const vw = ref(window.innerWidth || 1024);
 let timer = null;
+let isManualScroll = false; // ✅ NUEVO: flag para detectar scroll manual
 
 const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
 const canSlide = computed(() => {
   const items = Array.isArray(props.images) ? props.images.length : 0;
-  return items > visibleCount.value; // Permite deslizar si hay más items que los visibles
+  return items > visibleCount.value;
 });
 
 const pages = computed(() => {
@@ -92,11 +93,14 @@ const pages = computed(() => {
 
 function scrollNext() {
   if (!track.value || !canSlide.value) return;
+  isManualScroll = true; // ✅ NUEVO: marcar como scroll manual
   const w = track.value.clientWidth || 1;
   track.value.scrollBy({ left: w, behavior: "smooth" });
 }
+
 function scrollPrev() {
   if (!track.value || !canSlide.value) return;
+  isManualScroll = true; // ✅ NUEVO: marcar como scroll manual
   const w = track.value.clientWidth || 1;
   track.value.scrollBy({ left: -w, behavior: "smooth" });
 }
@@ -105,11 +109,23 @@ function onScroll() {
   if (!track.value) return;
   const w = track.value.clientWidth || 1;
   const page = Math.round((track.value.scrollLeft || 0) / w);
-  currentPage.value = Math.max(0, Math.min(page, pages.value - 1));
+  const newPage = Math.max(0, Math.min(page, pages.value - 1));
+  
+  if (newPage !== currentPage.value) {
+    currentPage.value = newPage;
+    
+    // ✅ NUEVO: reiniciar autoplay si fue scroll manual
+    if (isManualScroll) {
+      stopAuto();
+      startAuto();
+      isManualScroll = false;
+    }
+  }
 }
 
 function goToPage(i) {
   if (!track.value || !canSlide.value) return;
+  isManualScroll = true; // ✅ NUEVO: marcar como scroll manual
   const w = track.value.clientWidth || 1;
   track.value.scrollTo({ left: i * w, behavior: "smooth" });
   currentPage.value = i;
@@ -117,13 +133,16 @@ function goToPage(i) {
 
 function startAuto() {
   stopAuto();
-  if (props.autoPlay && canSlide.value) {
+  if (props.autoPlay && canSlide.value && pages.value > 1) { // ✅ NUEVO: verificar pages > 1
     timer = setInterval(() => {
       const nextPage = (currentPage.value + 1) % pages.value;
-      goToPage(nextPage);
+      if (!track.value) return;
+      const w = track.value.clientWidth || 1;
+      track.value.scrollTo({ left: nextPage * w, behavior: "smooth" });
     }, props.interval);
   }
 }
+
 function stopAuto() {
   if (timer) {
     clearInterval(timer);
@@ -135,6 +154,7 @@ watch(
   () => props.images,
   async () => {
     currentPage.value = 0;
+    isManualScroll = false; // ✅ NUEVO: resetear flag
     await nextTick();
     setTimeout(() => {
       onScroll();
@@ -148,13 +168,17 @@ watch(
 function onResize() {
   vw.value = window.innerWidth || 1024;
   onScroll();
+  stopAuto();
+  startAuto(); // ✅ NUEVO: reiniciar autoplay después de resize
 }
 
 onMounted(() => {
   onResize();
-  setTimeout(() => onScroll(), 50);
+  setTimeout(() => {
+    onScroll();
+    startAuto();
+  }, 50);
   window.addEventListener("resize", onResize, { passive: true });
-  startAuto();
 });
 
 onBeforeUnmount(() => {
