@@ -1,16 +1,38 @@
 <template>
   <div class="carousel" v-if="images?.length">
-    <button class="nav prev" @click="prev" aria-label="Imagen anterior">‹</button>
+    <button 
+      class="nav prev" 
+      @click="prev" 
+      aria-label="Imagen anterior"
+      :disabled="currentIndex === 0 && !loop"
+    >‹</button>
 
     <div class="viewport">
       <div class="track" :style="trackStyle">
-        <div v-for="img in images" :key="img.id || img.url" class="slide">
-          <img :src="img.url" :alt="img.alt" loading="lazy" />
+        <div v-for="(img, idx) in images" :key="img.id || img.url || idx" class="slide">
+          <img :src="getImageUrl(img)" :alt="img.title || img.alt || 'Imagen'" loading="lazy" />
         </div>
       </div>
     </div>
 
-    <button class="nav next" @click="next" aria-label="Imagen siguiente">›</button>
+    <button 
+      class="nav next" 
+      @click="next" 
+      aria-label="Imagen siguiente"
+      :disabled="currentIndex >= maxIndex && !loop"
+    >›</button>
+
+    <!-- Indicadores (opcional) -->
+    <div class="dots" v-if="images.length > 1">
+      <button 
+        v-for="(_, idx) in images" 
+        :key="idx"
+        class="dot"
+        :class="{ active: idx === currentIndex }"
+        @click="go(idx)"
+        :aria-label="`Ir a imagen ${idx + 1}`"
+      ></button>
+    </div>
   </div>
 </template>
 
@@ -21,68 +43,119 @@ const props = defineProps({
   images: { type: Array, default: () => [] },
   slideWidth: { type: Number, default: 200 },
   autoPlay: { type: Boolean, default: true },
-  interval: { type: Number, default: 5000 }
+  interval: { type: Number, default: 5000 },
+  loop: { type: Boolean, default: true }
 });
 
 const currentIndex = ref(0);
+const viewportWidth = ref(0);
 
-// Calcular cuántas imágenes caben en el viewport
+// Función para obtener URL completa de la imagen
+function getImageUrl(img) {
+  if (!img) return '/placeholder.jpg';
+  
+  const url = typeof img === 'string' ? img : (img.url || '');
+  
+  if (!url) return '/placeholder.jpg';
+  if (/^https?:\/\//i.test(url)) return url;
+  
+  // Construir URL de MinIO si es ruta relativa
+  return `https://minio.proyecto2025.linti.unlp.edu.ar/grupo07/${url.replace(/^\/+/, '')}`;
+}
+
+// Actualizar ancho del viewport
+function updateViewportWidth() {
+  viewportWidth.value = window.innerWidth;
+}
+
+// Calcular índice máximo basado en el ancho del viewport
 const maxIndex = computed(() => {
   if (!props.images.length) return 0;
-  // Calcular ancho real del viewport (restando padding de 56px cada lado)
-  const viewportWidth = window.innerWidth > 768 
-    ? window.innerWidth - 200  // desktop: margen generoso
-    : window.innerWidth - 150; // móvil
   
-  const visibleSlides = Math.floor(viewportWidth / props.slideWidth);
+  const padding = viewportWidth.value > 768 ? 112 : 96;
+  const availableWidth = viewportWidth.value - padding;
+  const gap = 8;
   
-  // Si hay menos imágenes que las que caben, maxIndex = 0 (no desplazar)
+  const visibleSlides = Math.floor((availableWidth + gap) / (props.slideWidth + gap));
+  
+  // Si todas las imágenes caben, no permitir scroll
   if (props.images.length <= visibleSlides) return 0;
   
   return props.images.length - visibleSlides;
 });
 
 const trackStyle = computed(() => ({
-  transform: `translateX(-${currentIndex.value * props.slideWidth}px)`
+  transform: `translateX(-${currentIndex.value * (props.slideWidth + 8)}px)`,
+  transition: 'transform 0.3s ease'
 }));
 
 function next() {
   if (!props.images.length) return;
+  
   if (currentIndex.value < maxIndex.value) {
     currentIndex.value++;
-  } else {
-    currentIndex.value = 0; // volver al inicio
+  } else if (props.loop) {
+    currentIndex.value = 0;
   }
 }
+
 function prev() {
   if (!props.images.length) return;
+  
   if (currentIndex.value > 0) {
     currentIndex.value--;
-  } else {
-    currentIndex.value = maxIndex.value; // ir al final
+  } else if (props.loop) {
+    currentIndex.value = maxIndex.value;
   }
 }
+
 function go(i) {
-  if (i >= 0 && i <= maxIndex.value) currentIndex.value = i;
+  if (i >= 0 && i < props.images.length) {
+    currentIndex.value = Math.min(i, maxIndex.value);
+  }
 }
 
 let timer = null;
+
 function start() {
-  // Solo hacer autoplay si hay suficientes imágenes para desplazar
+  stop();
   if (props.autoPlay && maxIndex.value > 0) {
     timer = setInterval(next, props.interval);
   }
 }
+
 function stop() {
-  if (timer) { clearInterval(timer); timer = null; }
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
 }
 
-onMounted(start);
-onBeforeUnmount(stop);
+onMounted(() => {
+  updateViewportWidth();
+  window.addEventListener('resize', updateViewportWidth);
+  start();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateViewportWidth);
+  stop();
+});
+
 watch(() => props.images.length, () => {
   currentIndex.value = 0;
-  stop(); start();
+  stop();
+  start();
 });
+
+// Pausar autoplay al hacer hover
+function handleMouseEnter() {
+  if (props.autoPlay) stop();
+}
+
+function handleMouseLeave() {
+  if (props.autoPlay) start();
+}
 </script>
 
 <style scoped>
@@ -97,8 +170,7 @@ watch(() => props.images.length, () => {
 }
 
 .viewport {
-  overflow-x: hidden;
-  overflow-y: hidden;
+  overflow: hidden;
   width: 100%;
   padding: 0 56px;
   box-sizing: border-box;
@@ -107,7 +179,6 @@ watch(() => props.images.length, () => {
 .track {
   display: flex;
   flex-wrap: nowrap;
-  transition: transform 0.3s ease;
   gap: 8px;
 }
 
@@ -122,6 +193,7 @@ watch(() => props.images.length, () => {
   align-items: center;
   justify-content: center;
 }
+
 .slide img {
   width: 100%;
   height: 100%;
@@ -146,11 +218,46 @@ watch(() => props.images.length, () => {
   backdrop-filter: blur(2px);
   transition: background .2s;
   z-index: 20;
-  pointer-events: auto;
 }
-.nav:hover { background: rgba(0,0,0,.55); }
+
+.nav:hover:not(:disabled) {
+  background: rgba(0,0,0,.55);
+}
+
+.nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
 .nav.prev { left: 12px; }
 .nav.next { right: 12px; }
+
+/* Indicadores */
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: #d1d5db;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s;
+}
+
+.dot:hover {
+  background: #9ca3af;
+}
+
+.dot.active {
+  background: #1976d2;
+}
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
@@ -202,5 +309,15 @@ watch(() => props.images.length, () => {
   
   .nav.prev { left: 6px; }
   .nav.next { right: 6px; }
+  
+  .dots {
+    gap: 6px;
+    margin-top: 8px;
+  }
+  
+  .dot {
+    width: 6px;
+    height: 6px;
+  }
 }
 </style>
