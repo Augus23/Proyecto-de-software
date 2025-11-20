@@ -41,7 +41,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
 import { user } from "@/services/authService";
 import { buildPublicImageUrl } from "@/utils/minio.js";
@@ -49,6 +49,7 @@ import { checkFavorite, addFavorite, removeFavorite } from "@/services/favorites
 
 const props = defineProps({ site: { type: Object, required: true } });
 const router = useRouter();
+const route = useRoute();
 
 const isFavorite = ref(false);
 const isLoadingFavorite = ref(false);
@@ -59,7 +60,7 @@ function goToDetail() {
     router.push({
       name: "SitesDetail",
       params: { id: props.site.id },
-      query: router.currentRoute.value.query
+      query: route.query
     }).catch(() => {});
   }
 }
