@@ -128,12 +128,11 @@ watch(() => props.site.id, () => {
 /* Favoritos */
 async function toggleFavorite() {
   if (!requireAuth()) return;
-  
   if (isLoadingFavorite.value) return;
   
   isLoadingFavorite.value = true;
   const previousState = isFavorite.value;
-  
+
   try {
     if (isFavorite.value) {
       await removeFavorite(props.site.id);
@@ -142,6 +141,11 @@ async function toggleFavorite() {
       await addFavorite(props.site.id);
       isFavorite.value = true;
     }
+
+    // 🔥 Fuerza recargar para actualizar listas y filtros
+    router.go(0);
+    // o → window.location.reload();
+
   } catch (error) {
     console.error("Error al actualizar favorito:", error);
     isFavorite.value = previousState;
@@ -150,6 +154,7 @@ async function toggleFavorite() {
     isLoadingFavorite.value = false;
   }
 }
+
 </script>
 
 <style scoped>

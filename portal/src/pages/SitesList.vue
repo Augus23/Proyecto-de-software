@@ -62,9 +62,24 @@
             </div>
           </fieldset>
 
-          <label class="favorite-check">
-            <input type="checkbox" v-model="favorites" /> Favoritos
-          </label>
+          <!-- Favoritos mejorado -->
+          <div class="favorite-toggle">
+            <button
+              type="button"
+              class="fav-btn"
+              :class="{ active: favorites }"
+              @click="toggleFavoritesBtn"
+              :aria-pressed="favorites.toString()"
+              aria-label="Filtrar por favoritos"
+            >
+              <span class="icon" aria-hidden="true">
+                {{ favorites ? "❤️" : "🤍" }}
+              </span>
+              <span class="text">
+                {{ favorites ? "Solo favoritos" : "Favoritos" }}
+              </span>
+            </button>
+          </div>
 
           <div class="filters-actions">
             <button class="btn btn-outline" @click="resetFilters" type="button">Limpiar</button>
@@ -126,9 +141,11 @@ import { useRoute, useRouter } from "vue-router";
 import SiteCard from "@/components/SiteCard.vue";
 import MapSearch from "@/components/MapSearch.vue";
 import { fetchSites } from "@/services/sitesService.js";
+import { useAuth } from "@/composables/useAuth.js";
 
 const route = useRoute();
 const router = useRouter();
+const { requireAuth, user } = useAuth();
 
 const provincesList = [
   "Buenos Aires","Catamarca","Chaco","Chubut","Córdoba","Corrientes",
@@ -241,10 +258,10 @@ async function load() {
       city: city.value || undefined,
       province: province.value || undefined,
       tags: selectedTags.value.length ? selectedTags.value : undefined,
-      favorites: favorites.value ? true : undefined,
       lat: mapLat.value || undefined,
       long: mapLong.value || undefined,
-      radius: mapRadius.value || undefined
+      radius: mapRadius.value || undefined,
+      favorites: favorites.value || undefined,
     });
     items.value = resp.items;
     meta.value = resp.meta;
@@ -256,6 +273,24 @@ async function load() {
   } finally {
     loading.value = false;
   }
+}
+
+
+function onFavoritesToggle() {
+  if (favorites.value) {
+    if (!requireAuth(router.currentRoute.value.fullPath)) {
+      favorites.value = false;
+      return;
+    }
+  }
+  page.value = 1;
+  pushQuery();
+  load();
+}
+
+function toggleFavoritesBtn() {
+  favorites.value = !favorites.value;
+  onFavoritesToggle();
 }
 
 function pushQuery() {
@@ -395,7 +430,6 @@ h1 { font-size:1.35rem; font-weight:600; color:var(--c-text); }
 .page-grid { display:flex; flex-direction:column; gap:1rem; }
 
 /* Sidebar filtros */
-.sidebar { }
 .filters-card {
   display:flex; flex-direction:column; gap:0.85rem;
   padding:1rem;
@@ -479,5 +513,57 @@ h1 { font-size:1.35rem; font-weight:600; color:var(--c-text); }
   color: var(--c-muted);
   padding: 1rem 0;
   text-align: center;
+}
+
+.favorite-toggle {
+  display: flex;
+  margin-top: 0.25rem;
+}
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid var(--c-border);
+  background: #fff;
+  cursor: pointer;
+  transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .15s ease;
+  position: relative;
+}
+.fav-btn .icon {
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: transform .35s ease;
+}
+.fav-btn.active .icon {
+  transform: scale(1.25);
+}
+.fav-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+.fav-btn.active {
+  background: linear-gradient(135deg,#f43f5e,#fb7185);
+  color: #fff;
+  border-color: #f43f5e;
+  box-shadow: 0 4px 14px rgba(244,63,94,.35);
+}
+.fav-btn.active:hover {
+  background: linear-gradient(135deg,#e11d48,#f43f5e);
+}
+.fav-btn:active { transform: translateY(1px); }
+.fav-btn:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fav-btn .icon,
+  .fav-btn.active .icon {
+    transition: none;
+    transform: none;
+  }
 }
 </style>

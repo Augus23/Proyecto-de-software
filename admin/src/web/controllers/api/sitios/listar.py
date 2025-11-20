@@ -1,6 +1,7 @@
+from src.web.controllers.api.auth.helpers import optional_public_auth
 from flask import Blueprint, request, jsonify
 from src.core import board
-from src.core.board.review import ReviewStatus 
+from src.core.board.review import ReviewStatus
 from src.web.controllers.validaciones.validacion_sitio import (
     validar_query_sitios,
 )
@@ -11,6 +12,15 @@ sites_api = Blueprint("sites_api", __name__, url_prefix="/api/sites")
 
 
 def _iso_z(dt):
+    """Convierte un objeto datetime a formato ISO 8601 con sufijo Z.
+
+    Args:
+        dt: Objeto datetime a convertir.
+
+    Returns:
+        str | None: String en formato ISO con 'Z' al final, o None
+        si dt es None/inválido.
+    """
     if not dt:
         return None
     try:
@@ -27,6 +37,14 @@ _slug_re = re.compile(r"[^a-z0-9]+", re.IGNORECASE)
 
 
 def _slugify(value: str) -> str:
+    """Convierte un string a formato slug (minúsculas, guiones, sin espacios).
+
+    Args:
+        value (str): String a convertir en slug.
+
+    Returns:
+        str: String en formato slug o string vacío si value es None/vacío.
+    """
     if not value:
         return ""
     v = str(value).strip().lower()
@@ -35,7 +53,17 @@ def _slugify(value: str) -> str:
 
 
 def _sitio_to_dict(sitio):
-    """Convierte un objeto Sitio al esquema público de la API."""
+    """Convierte un objeto Sitio al esquema público de la API.
+
+    Transforma un modelo de base de datos Sitio en un diccionario JSON
+    compatible con la API pública, incluyendo tags, imágenes y reseñas.
+
+    Args:
+        sitio: Objeto Sitio del modelo de base de datos.
+
+    Returns:
+        dict: Diccionario con toda la información del sitio en formato API.
+    """
     # Tags
     raw_tags = (
         (getattr(sitio, "tags", None) or []) if hasattr(sitio, "tags") else []
@@ -79,11 +107,12 @@ def _sitio_to_dict(sitio):
     # Contar SOLO reseñas aprobadas y no eliminadas
     all_reviews = getattr(sitio, "reviews", []) or []
     approved_reviews = [
-        r for r in all_reviews
-        if r.estado == ReviewStatus.Aprobada and not r.eliminada  # <-- Comparar con el enum
+        r
+        for r in all_reviews
+        if r.estado == ReviewStatus.Aprobada
+        and not r.eliminada  # <-- Comparar con el enum
     ]
     reviews_count = len(approved_reviews)
-
 
     return {
         "id": getattr(sitio, "id", None),
@@ -117,6 +146,14 @@ def _sitio_to_dict(sitio):
 
 
 def _parse_order_by(value):
+    """Valida y normaliza el parámetro de ordenamiento.
+
+    Args:
+        value (str): Valor del parámetro order_by recibido.
+
+    Returns:
+        str: Valor válido de ordenamiento o 'latest' por defecto.
+    """
     v = (value or "latest").lower().strip()
     valid = {
         "latest",
@@ -131,8 +168,18 @@ def _parse_order_by(value):
     return v if v in valid else "latest"
 
 
-def _build_filters(args):
-    """Construye el diccionario de filtros para board.get_sitios_filtrados."""
+def _build_filters(args, user_id=None):
+    """Construye el diccionario de filtros para board.get_sitios_filtrados.
+
+    Extrae y procesa los parámetros de query para construir un diccionario
+    de filtros compatible con la función de búsqueda del core.
+
+    Args:
+        args: Objeto request.args con los parámetros de query.
+
+    Returns:
+        dict: Diccionario con filtros procesados y validados.
+    """
     name = args.get("name", type=str)
     description = args.get("description", type=str)
     city = args.get("city", type=str)
@@ -142,6 +189,7 @@ def _build_filters(args):
     lat = args.get("lat", type=float)
     long = args.get("long", type=float)
     radius = args.get("radius", type=float)
+    favorites = args.get("favorites", type=str)
 
     # Usar geofiltro solo si los tres están presentes
     if not (lat is not None and long is not None and radius is not None):
@@ -183,11 +231,48 @@ def _build_filters(args):
         "long": long,
         "radius": radius,
     }
+
+    # Solo aplicar filtro de favoritos si hay usuario autenticado
+    if favorites and favorites.strip().lower() in (
+        "1",
+        "true",
+        "t",
+        "yes",
+        "on",
+    ):
+        if user_id:
+            filtros["favoritos_user_id"] = int(user_id)
+
     return filtros
 
 
 @sites_api.get("")
-def list_sites():
+@optional_public_auth
+def list_sites(current_user):
+    """Lista sitios turísticos con filtros y paginación.
+
+    Endpoint principal para obtener lista paginada de sitios con soporte para
+    filtrado por texto, ubicación, tags, ordenamiento y búsqueda geográfica.
+
+    Query Parameters:
+        page (int): Número de página (default: 1)
+        per_page (int): Items por página (default: 12)
+        name (str): Filtro por nombre
+        description (str): Filtro por descripción
+        city (str): Filtro por ciudad
+        province (str): Filtro por provincia
+        tags (str): Filtro por tags (separados por coma)
+        order_by (str): Ordenamiento (latest, oldest, popular, rating, etc.)
+        lat (float): Latitud para búsqueda geográfica
+        long (float): Longitud para búsqueda geográfica
+        radius (float): Radio en metros (50-50000)
+
+    Returns:
+        tuple: Tupla con (response JSON, status_code) donde:
+            - 200: JSON con data (lista de sitios) y meta (paginación)
+            - 400: JSON con errores de validación
+            - 500: JSON con error del servidor
+    """
     try:
         errors, page, per_page = validar_query_sitios(request.args)
         if errors:
@@ -206,8 +291,10 @@ def list_sites():
 
         offset = (page - 1) * per_page
 
-        # Filtros (incluye geofiltro si está completo)
-        filtros = _build_filters(request.args)
+        # Pasar el user_id (puede ser None si no está autenticado)
+        filtros = _build_filters(
+            request.args, user_id=current_user.id if current_user else None
+        )
 
         # Datos
         sitios = board.get_sitios_filtrados(
@@ -215,7 +302,7 @@ def list_sites():
         )
         total = board.count_sitios_filtrados(filtros=filtros)
 
-        # Respuesta conforme a la especificación
+        # Respuesta
         response = {
             "data": [_sitio_to_dict(s) for s in sitios],
             "meta": {
@@ -229,7 +316,6 @@ def list_sites():
     except Exception as e:
         print("[api/sites] excepción:", e)
         traceback.print_exc()
-
         return (
             jsonify(
                 {
