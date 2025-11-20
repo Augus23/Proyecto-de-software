@@ -89,7 +89,9 @@ const canSlide = computed(() => {
 const pages = computed(() => {
   const items = Array.isArray(props.images) ? props.images.length : 0;
   if (items <= visibleCount.value) return 1;
-  return items - visibleCount.value + 1;
+  
+  // Dividir total de items entre items visibles y redondear hacia arriba
+  return Math.ceil(items / visibleCount.value);
 });
 
 /* Función unificada para ir a una página */
