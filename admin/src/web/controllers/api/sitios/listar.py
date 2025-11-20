@@ -1,4 +1,5 @@
-from flask import Blueprint, request, jsonify, session
+from src.web.controllers.api.auth.helpers import optional_public_auth
+from flask import Blueprint, request, jsonify
 from src.core import board
 from src.core.board.review import ReviewStatus
 from src.web.controllers.validaciones.validacion_sitio import (
@@ -132,7 +133,7 @@ def _parse_order_by(value):
     return v if v in valid else "latest"
 
 
-def _build_filters(args):
+def _build_filters(args, user_id=None):
     """Construye el diccionario de filtros para board.get_sitios_filtrados."""
     name = args.get("name", type=str)
     description = args.get("description", type=str)
@@ -143,6 +144,7 @@ def _build_filters(args):
     lat = args.get("lat", type=float)
     long = args.get("long", type=float)
     radius = args.get("radius", type=float)
+    favorites = args.get("favorites", type=str)
 
     # Usar geofiltro solo si los tres están presentes
     if not (lat is not None and long is not None and radius is not None):
@@ -184,11 +186,29 @@ def _build_filters(args):
         "long": long,
         "radius": radius,
     }
+
+    # Solo aplicar filtro de favoritos si hay usuario autenticado
+    if favorites and favorites.strip().lower() in (
+        "1",
+        "true",
+        "t",
+        "yes",
+        "on",
+    ):
+        if user_id:
+            filtros["favoritos_user_id"] = int(user_id)
+
     return filtros
 
 
 @sites_api.get("")
-def list_sites():
+@optional_public_auth
+def list_sites(current_user):
+    """Lista sitios con filtros opcionales.
+
+    Si el usuario está autenticado y pide favorites=1, filtra por favoritos.
+    Si no está autenticado, ignora el filtro de favoritos silenciosamente.
+    """
     try:
         errors, page, per_page = validar_query_sitios(request.args)
         if errors:
@@ -207,15 +227,10 @@ def list_sites():
 
         offset = (page - 1) * per_page
 
-        # Filtros
-        filtros = _build_filters(request.args)
-        # Soporte de favoritos: si viene favorites=1/true y hay usuario en
-        # sesión
-        fav_param = (request.args.get("favorites") or "").strip().lower()
-        if fav_param in ("1", "true", "t", "yes", "on"):
-            user_id = session.get("user_id")
-            if user_id:
-                filtros["favoritos_user_id"] = int(user_id)
+        # Pasar el user_id (puede ser None si no está autenticado)
+        filtros = _build_filters(
+            request.args, user_id=current_user.id if current_user else None
+        )
 
         # Datos
         sitios = board.get_sitios_filtrados(
@@ -223,7 +238,7 @@ def list_sites():
         )
         total = board.count_sitios_filtrados(filtros=filtros)
 
-        # Respuesta conforme a la especificación
+        # Respuesta
         response = {
             "data": [_sitio_to_dict(s) for s in sitios],
             "meta": {
@@ -237,7 +252,6 @@ def list_sites():
     except Exception as e:
         print("[api/sites] excepción:", e)
         traceback.print_exc()
-
         return (
             jsonify(
                 {

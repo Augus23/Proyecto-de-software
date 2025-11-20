@@ -139,6 +139,7 @@ def _apply_geo_filter(query, filtros: Dict):
 def _apply_favorites_filter(query, filtros: Dict):
     """Filtra por favoritos de un usuario si se provee favoritos_user_id."""
     user_id = filtros.get("favoritos_user_id")
+    print(f"user_id: {user_id}")
     try:
         uid = int(user_id) if user_id is not None else None
     except Exception:

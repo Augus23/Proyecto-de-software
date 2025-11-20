@@ -47,6 +47,7 @@ import SectionGrid from "@/components/SectionGrid.vue";
 import { fetchSites } from "@/services/sitesService.js";
 import { listUserFavorites } from "@/services/favoritesService.js";
 import { user } from "@/services/authService";
+import { useAuth } from "@/composables/useAuth";
 
 const router = useRouter();
 const sites = ref([]);
@@ -59,6 +60,7 @@ const bestSites = ref([]);
 const loadingBest = ref(false);
 const favoriteSites = ref([]);
 const loadingFavorites = ref(false);
+const { requireAuth } = useAuth();
 
 async function loadSites({ pageNum = 1, q = null } = {}) {
   loading.value = true;
@@ -123,7 +125,16 @@ function goToList(orderBy = "latest") {
 }
 
 function goToFavorites() {
-  router.push({ name: "Favorites" }).catch(()=>{});
+  // Asegurar autenticación (por seguridad extra)
+  if (!requireAuth(router.currentRoute.value.fullPath)) return;
+  router.push({
+    name: "SitesList",
+    query: {
+      favorites: 1,
+      order_by: "latest",
+      page: 1
+    }
+  }).catch(()=>{});
 }
 
 onMounted(() => {
