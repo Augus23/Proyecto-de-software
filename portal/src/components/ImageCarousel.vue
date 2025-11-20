@@ -1,40 +1,51 @@
 <template>
   <div class="carousel-wrapper" v-if="images?.length">
-    <div class="carousel-header" v-if="title || showViewAll || canSlide">
+    <div class="carousel-header" v-if="title || showViewAll">
       <h3 v-if="title" class="carousel-title">{{ title }}</h3>
 
       <div class="header-right">
         <button v-if="showViewAll" class="btn-view-all" @click="$emit('view-all')">
           Ver todo
         </button>
-
-        <!-- controles prev/next solo si puede deslizar -->
-        <div class="actions" v-if="canSlide">
-          <button class="btn-icon" @click="scrollPrev" :aria-label="`Anterior ${title}`">‹</button>
-          <button class="btn-icon" @click="scrollNext" :aria-label="`Siguiente ${title}`">›</button>
-        </div>
       </div>
     </div>
 
-    <div
-      class="carousel"
-      ref="track"
-      @scroll="onScroll"
-      @mouseenter="stopAuto"
-      @mouseleave="startAuto"
-    >
-      <div class="carousel-track">
-        <div
-          v-for="img in images"
-          :key="img.id || img.url"
-          class="carousel-item"
-        >
-          <!-- replico la estructura de tu slide original -->
-          <div class="slide">
-            <img :src="img.url" :alt="img.alt" loading="lazy" />
+    <div class="carousel-container">
+      <!-- Botón izquierdo -->
+      <button 
+        v-if="canSlide" 
+        class="nav-btn nav-left" 
+        @click="scrollPrev" 
+        :aria-label="`Anterior ${title}`"
+      >‹</button>
+
+      <div
+        class="carousel"
+        ref="track"
+        @scroll="onScroll"
+        @mouseenter="stopAuto"
+        @mouseleave="startAuto"
+      >
+        <div class="carousel-track">
+          <div
+            v-for="img in images"
+            :key="img.id || img.url"
+            class="carousel-item"
+          >
+            <div class="slide">
+              <img :src="img.url" :alt="img.alt" loading="lazy" />
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- Botón derecho -->
+      <button 
+        v-if="canSlide" 
+        class="nav-btn nav-right" 
+        @click="scrollNext" 
+        :aria-label="`Siguiente ${title}`"
+      >›</button>
     </div>
 
     <div class="dots" v-if="canSlide && pages > 1">
@@ -66,13 +77,8 @@ const currentPage = ref(0);
 const vw = ref(window.innerWidth || 1024);
 let timer = null;
 
-// requisito: solo permitir deslizar si hay más de 4 imágenes
 const canSlide = computed(() => Array.isArray(props.images) && props.images.length > 4);
-
-// calcula cuántos items visibles por "página" dependiendo del ancho (coherente con CSS)
 const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
-
-// cantidad de páginas
 const pages = computed(() => {
   const items = Array.isArray(props.images) ? props.images.length : 0;
   return Math.max(1, Math.ceil(items / visibleCount.value));
@@ -93,7 +99,6 @@ function onScroll() {
   if (!track.value) return;
   const w = track.value.clientWidth || 1;
   const page = Math.round((track.value.scrollLeft || 0) / w);
-  // clamp entre 0 y pages-1
   currentPage.value = Math.max(0, Math.min(page, pages.value - 1));
 }
 
@@ -104,12 +109,10 @@ function goToPage(i) {
   currentPage.value = i;
 }
 
-// Autoplay: solo si canSlide y prop autoPlay
 function startAuto() {
   stopAuto();
   if (props.autoPlay && canSlide.value) {
     timer = setInterval(() => {
-      // si estamos en la última página, vamos a la 0
       const nextPage = (currentPage.value + 1) % pages.value;
       goToPage(nextPage);
     }, props.interval);
@@ -122,13 +125,11 @@ function stopAuto() {
   }
 }
 
-// reaccionar a cambios en images (reiniciar página y autoplay)
 watch(
   () => props.images,
   async () => {
     currentPage.value = 0;
     await nextTick();
-    // pequeña espera para que el DOM actualice el tamaño del track
     setTimeout(() => {
       onScroll();
       stopAuto();
@@ -138,21 +139,15 @@ watch(
   { immediate: true }
 );
 
-// reaccionar a resize para recalcular visible count y página
 function onResize() {
   vw.value = window.innerWidth || 1024;
-  // after viewport change, recalc page based on new width
   onScroll();
 }
 
 onMounted(() => {
-  // inicializar vw y scroll
   onResize();
-  // give browser a tick to render
   setTimeout(() => onScroll(), 50);
   window.addEventListener("resize", onResize, { passive: true });
-
-  // iniciar autoplay si corresponde
   startAuto();
 });
 
@@ -163,7 +158,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* Reaprovecho estilos y los adapto al layout de scroll */
 .carousel-wrapper { width: 100%; }
 
 .carousel-header {
@@ -186,22 +180,46 @@ onBeforeUnmount(() => {
 }
 .btn-view-all:hover { background: rgba(37,99,235,0.06); }
 
-.actions { display:flex; gap:0.4rem; }
-.btn-icon {
-  background: #fff;
+/* Contenedor del carrusel con botones */
+.carousel-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Botones de navegación laterales */
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
   border: 1px solid #e5e7eb;
   color: #111827;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
+  font-size: 24px;
   cursor: pointer;
-  font-size: 18px;
-  line-height: 0;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: all 0.2s;
 }
-.btn-icon:hover { background:#f3f4f6; }
+
+.nav-btn:hover {
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.nav-left {
+  left: -20px;
+}
+
+.nav-right {
+  right: -20px;
+}
 
 .carousel {
   overflow-x: auto;
@@ -222,14 +240,12 @@ onBeforeUnmount(() => {
   will-change: transform;
 }
 
-/* items: por defecto 2 por vista en mobile */
 .carousel-item {
   flex: 0 0 calc(50% - 0.375rem);
   max-width: calc(50% - 0.375rem);
   scroll-snap-align: start;
 }
 
-/* a partir de 640px -> 4 por vista */
 @media (min-width: 640px) {
   .carousel-item {
     flex: 0 0 calc(25% - 0.5625rem);
@@ -238,7 +254,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* slide interno similar a tu diseño original */
 .slide {
   width: 100%;
   height: 140px;
@@ -256,7 +271,6 @@ onBeforeUnmount(() => {
   display:block;
 }
 
-/* dots */
 .dots {
   display:flex;
   gap:0.5rem;
@@ -272,4 +286,11 @@ onBeforeUnmount(() => {
   cursor:pointer;
 }
 .dot.active { background:#2563eb; }
+
+/* Responsive: ocultar botones en mobile */
+@media (max-width: 640px) {
+  .nav-btn {
+    display: none;
+  }
+}
 </style>
