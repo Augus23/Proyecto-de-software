@@ -78,9 +78,10 @@ const track = ref(null);
 const currentPage = ref(0);
 const vw = ref(window.innerWidth || 1024);
 let timer = null;
-let isManualScroll = false; // ✅ NUEVO: flag para detectar scroll manual
+let isManualScroll = false;
 
 const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
+
 const canSlide = computed(() => {
   const items = Array.isArray(props.images) ? props.images.length : 0;
   return items > visibleCount.value;
@@ -88,19 +89,20 @@ const canSlide = computed(() => {
 
 const pages = computed(() => {
   const items = Array.isArray(props.images) ? props.images.length : 0;
-  return Math.max(1, Math.ceil(items / visibleCount.value));
+  if (items <= visibleCount.value) return 1;
+  return items - visibleCount.value + 1;
 });
 
 function scrollNext() {
   if (!track.value || !canSlide.value) return;
-  isManualScroll = true; // ✅ NUEVO: marcar como scroll manual
+  isManualScroll = true;
   const w = track.value.clientWidth || 1;
   track.value.scrollBy({ left: w, behavior: "smooth" });
 }
 
 function scrollPrev() {
   if (!track.value || !canSlide.value) return;
-  isManualScroll = true; // ✅ NUEVO: marcar como scroll manual
+  isManualScroll = true;
   const w = track.value.clientWidth || 1;
   track.value.scrollBy({ left: -w, behavior: "smooth" });
 }
@@ -108,13 +110,13 @@ function scrollPrev() {
 function onScroll() {
   if (!track.value) return;
   const w = track.value.clientWidth || 1;
-  const page = Math.round((track.value.scrollLeft || 0) / w);
+  const scrollLeft = track.value.scrollLeft || 0;
+  const page = Math.round(scrollLeft / w);
   const newPage = Math.max(0, Math.min(page, pages.value - 1));
   
   if (newPage !== currentPage.value) {
     currentPage.value = newPage;
     
-    // ✅ NUEVO: reiniciar autoplay si fue scroll manual
     if (isManualScroll) {
       stopAuto();
       startAuto();
@@ -125,7 +127,7 @@ function onScroll() {
 
 function goToPage(i) {
   if (!track.value || !canSlide.value) return;
-  isManualScroll = true; // ✅ NUEVO: marcar como scroll manual
+  isManualScroll = true;
   const w = track.value.clientWidth || 1;
   track.value.scrollTo({ left: i * w, behavior: "smooth" });
   currentPage.value = i;
@@ -133,12 +135,16 @@ function goToPage(i) {
 
 function startAuto() {
   stopAuto();
-  if (props.autoPlay && canSlide.value && pages.value > 1) { // ✅ NUEVO: verificar pages > 1
+  if (props.autoPlay && canSlide.value && pages.value > 1) {
     timer = setInterval(() => {
       const nextPage = (currentPage.value + 1) % pages.value;
       if (!track.value) return;
       const w = track.value.clientWidth || 1;
+      
+      currentPage.value = nextPage;
       track.value.scrollTo({ left: nextPage * w, behavior: "smooth" });
+      
+      setTimeout(() => onScroll(), 350);
     }, props.interval);
   }
 }
@@ -154,7 +160,7 @@ watch(
   () => props.images,
   async () => {
     currentPage.value = 0;
-    isManualScroll = false; // ✅ NUEVO: resetear flag
+    isManualScroll = false;
     await nextTick();
     setTimeout(() => {
       onScroll();
@@ -169,7 +175,7 @@ function onResize() {
   vw.value = window.innerWidth || 1024;
   onScroll();
   stopAuto();
-  startAuto(); // ✅ NUEVO: reiniciar autoplay después de resize
+  startAuto();
 }
 
 onMounted(() => {

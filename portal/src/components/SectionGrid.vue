@@ -81,26 +81,31 @@ const track = ref(null);
 const currentPage = ref(0);
 const vw = ref(window.innerWidth || 1024);
 let timer = null;
+let isManualScroll = false;
 
 const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
+
 const canSlide = computed(() => {
   const items = Array.isArray(props.sites) ? props.sites.length : 0;
-  return items > visibleCount.value; // Permite deslizar si hay más items que los visibles
+  return items > visibleCount.value;
 });
 
 const pages = computed(() => {
   const items = Array.isArray(props.sites) ? props.sites.length : 0;
-  return Math.max(1, Math.ceil(items / visibleCount.value));
+  if (items <= visibleCount.value) return 1;
+  return items - visibleCount.value + 1;
 });
 
 function scrollNext() {
   if (!track.value || !canSlide.value) return;
+  isManualScroll = true;
   const w = track.value.clientWidth || 1;
   track.value.scrollBy({ left: w, behavior: "smooth" });
 }
 
 function scrollPrev() {
   if (!track.value || !canSlide.value) return;
+  isManualScroll = true;
   const w = track.value.clientWidth || 1;
   track.value.scrollBy({ left: -w, behavior: "smooth" });
 }
@@ -108,12 +113,24 @@ function scrollPrev() {
 function onScroll() {
   if (!track.value) return;
   const w = track.value.clientWidth || 1;
-  const page = Math.round((track.value.scrollLeft || 0) / w);
-  currentPage.value = Math.max(0, Math.min(page, pages.value - 1));
+  const scrollLeft = track.value.scrollLeft || 0;
+  const page = Math.round(scrollLeft / w);
+  const newPage = Math.max(0, Math.min(page, pages.value - 1));
+  
+  if (newPage !== currentPage.value) {
+    currentPage.value = newPage;
+    
+    if (isManualScroll) {
+      stopAuto();
+      startAuto();
+      isManualScroll = false;
+    }
+  }
 }
 
 function goToPage(i) {
   if (!track.value || !canSlide.value) return;
+  isManualScroll = true;
   const w = track.value.clientWidth || 1;
   track.value.scrollTo({ left: i * w, behavior: "smooth" });
   currentPage.value = i;
@@ -121,10 +138,16 @@ function goToPage(i) {
 
 function startAuto() {
   stopAuto();
-  if (props.autoPlay && canSlide.value) {
+  if (props.autoPlay && canSlide.value && pages.value > 1) {
     timer = setInterval(() => {
       const nextPage = (currentPage.value + 1) % pages.value;
-      goToPage(nextPage);
+      if (!track.value) return;
+      const w = track.value.clientWidth || 1;
+      
+      currentPage.value = nextPage;
+      track.value.scrollTo({ left: nextPage * w, behavior: "smooth" });
+      
+      setTimeout(() => onScroll(), 350);
     }, props.interval);
   }
 }
@@ -140,6 +163,7 @@ watch(
   () => props.sites,
   async () => {
     currentPage.value = 0;
+    isManualScroll = false;
     await nextTick();
     setTimeout(() => {
       onScroll();
@@ -153,13 +177,17 @@ watch(
 function onResize() {
   vw.value = window.innerWidth || 1024;
   onScroll();
+  stopAuto();
+  startAuto();
 }
 
 onMounted(() => {
   onResize();
-  setTimeout(() => onScroll(), 50);
+  setTimeout(() => {
+    onScroll();
+    startAuto();
+  }, 50);
   window.addEventListener("resize", onResize, { passive: true });
-  startAuto();
 });
 
 onBeforeUnmount(() => {
