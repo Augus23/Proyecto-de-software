@@ -47,18 +47,6 @@
         :aria-label="`Siguiente ${title}`"
       >›</button>
     </div>
-
-    <div class="dots" v-if="canSlide && pages > 1">
-      <button
-        v-for="i in pages"
-        :key="i-1"
-        :class="['dot', { active: (i-1) === currentPage }]"
-        @click="goToPage(i-1)"
-        :aria-label="`Ir a página ${i}`"
-      >
-        <span class="dot-inner"></span>
-      </button>
-    </div>
   </section>
 </template>
 
@@ -316,87 +304,10 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Indicadores mejorados */
-.dots {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  align-items: center;
-  margin-top: 1rem;
-  padding: 0.5rem;
-}
-
-.dot {
-  width: 32px;
-  height: 8px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-  position: relative;
-  transition: all 0.3s ease;
-}
-
-.dot-inner {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: #cbd5e1;
-  border-radius: 4px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-.dot:hover .dot-inner {
-  background: #94a3b8;
-  transform: scaleY(1.2);
-}
-
-.dot.active {
-  width: 32px;
-}
-
-.dot.active .dot-inner {
-  background: #2563eb;
-  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
-}
-
-/* Animación de progreso para el dot activo con autoplay */
-.dot.active .dot-inner::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, #3b82f6, #60a5fa);
-  animation: progress 4s linear; 
-}
-
-@keyframes progress {
-  from { width: 0%; }
-  to { width: 100%; }
-}
-
 /* Responsive: ocultar botones en mobile */
 @media (max-width: 640px) {
   .nav-btn {
     display: none;
-  }
-  
-  .dot {
-    width: 24px;
-    height: 6px;
-  }
-  
-  .dot.active {
-    width: 24px;
-  }
-  
-  .dots {
-    gap: 0.4rem;
-    margin-top: 0.75rem;
   }
 }
 </style>
