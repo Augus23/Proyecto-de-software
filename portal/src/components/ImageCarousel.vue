@@ -68,7 +68,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue"
 const props = defineProps({
   images: { type: Array, default: () => [] },
   autoPlay: { type: Boolean, default: true },
-  interval: { type: Number, default: 4000 },
+  interval: { type: Number, default: 3500 },
   title: { type: String, default: "" },
   showViewAll: { type: Boolean, default: false }
 });

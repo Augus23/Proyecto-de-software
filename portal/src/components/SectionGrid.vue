@@ -71,8 +71,8 @@ const props = defineProps({
   sites: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
   showViewAll: { type: Boolean, default: true },
-  autoPlay: { type: Boolean, default: false },
-  interval: { type: Number, default: 5000 }
+  autoPlay: { type: Boolean, default: true }, 
+  interval: { type: Number, default: 3500 } 
 });
 
 defineEmits(["view-all"]);
