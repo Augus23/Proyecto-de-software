@@ -92,19 +92,17 @@ def _apply_simple_filters(query, filtros: Dict):
             _ilike(Sitio.estado_conservacion, filtros["estado"])
         )
 
-    # Por defecto mostrar sólo sitios visibles = True, a menos que la
-    # query incluya explícitamente un filtro `visible`.
     vis = filtros.get("visible")
-    if hasattr(Sitio, "visible"):
-        if vis is None or (isinstance(vis, str) and str(vis).strip() == ""):
-            # comportamiento por defecto: sólo visibles
+    if (
+        hasattr(Sitio, "visible")
+        and vis is not None
+        and str(vis).strip() != ""
+    ):
+        vis_norm = str(vis).strip().lower()
+        if vis_norm in ("1", "true", "t", "on", "yes", "si", "sí"):
             query = query.filter(Sitio.visible.is_(True))
-        else:
-            vis_norm = str(vis).strip().lower()
-            if vis_norm in ("1", "true", "t", "on", "yes", "si", "sí"):
-                query = query.filter(Sitio.visible.is_(True))
-            elif vis_norm in ("0", "false", "f", "off", "no"):
-                query = query.filter(Sitio.visible.is_(False))
+        elif vis_norm in ("0", "false", "f", "off", "no"):
+            query = query.filter(Sitio.visible.is_(False))
 
     fd = _parse_date(str(filtros.get("fecha_desde", "")))
     fh = _parse_date(str(filtros.get("fecha_hasta", "")))
