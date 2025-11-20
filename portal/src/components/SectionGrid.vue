@@ -26,8 +26,6 @@
         class="carousel" 
         ref="track" 
         @scroll="onScroll"
-        @mouseenter="stopAuto"
-        @mouseleave="startAuto"
       >
         <div class="carousel-track">
           <SiteCard
@@ -71,9 +69,7 @@ const props = defineProps({
   title: { type: String, default: "" },
   sites: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
-  showViewAll: { type: Boolean, default: true },
-  autoPlay: { type: Boolean, default: true }, 
-  interval: { type: Number, default: 4000 } 
+  showViewAll: { type: Boolean, default: true }
 });
 
 defineEmits(["view-all"]);
@@ -81,7 +77,6 @@ defineEmits(["view-all"]);
 const track = ref(null);
 const currentPage = ref(0);
 const vw = ref(window.innerWidth || 1024);
-let timer = null;
 
 const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
 
@@ -94,11 +89,10 @@ const pages = computed(() => {
   const items = Array.isArray(props.sites) ? props.sites.length : 0;
   if (items <= visibleCount.value) return 1;
   
-  // Dividir total de items entre items visibles y redondear hacia arriba
   return Math.ceil(items / visibleCount.value);
 });
 
-function goToPage(pageIndex, resetTimer = true) {
+function goToPage(pageIndex) {
   if (!track.value || !canSlide.value) return;
   
   const targetPage = Math.max(0, Math.min(pageIndex, pages.value - 1));
@@ -106,19 +100,14 @@ function goToPage(pageIndex, resetTimer = true) {
   
   const w = track.value.clientWidth || 1;
   track.value.scrollTo({ left: targetPage * w, behavior: "smooth" });
-  
-  if (resetTimer) {
-    stopAuto();
-    startAuto();
-  }
 }
 
 function scrollNext() {
-  goToPage(currentPage.value + 1, true);
+  goToPage(currentPage.value + 1);
 }
 
 function scrollPrev() {
-  goToPage(currentPage.value - 1, true);
+  goToPage(currentPage.value - 1);
 }
 
 function onScroll() {
@@ -133,23 +122,6 @@ function onScroll() {
   }
 }
 
-function startAuto() {
-  stopAuto();
-  if (props.autoPlay && canSlide.value && pages.value > 1) {
-    timer = setInterval(() => {
-      const nextPage = (currentPage.value + 1) % pages.value;
-      goToPage(nextPage, false);
-    }, props.interval);
-  }
-}
-
-function stopAuto() {
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
-  }
-}
-
 watch(
   () => props.sites,
   async () => {
@@ -158,33 +130,23 @@ watch(
     if (track.value) {
       track.value.scrollTo({ left: 0, behavior: "auto" });
     }
-    setTimeout(() => {
-      stopAuto();
-      startAuto();
-    }, 100);
   }
 );
 
 function onResize() {
   vw.value = window.innerWidth || 1024;
   setTimeout(() => {
-    goToPage(currentPage.value, false);
-    stopAuto();
-    startAuto();
+    goToPage(currentPage.value);
   }, 100);
 }
 
 onMounted(() => {
   onResize();
-  setTimeout(() => {
-    startAuto();
-  }, 100);
   window.addEventListener("resize", onResize, { passive: true });
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("resize", onResize);
-  stopAuto();
 });
 </script>
 
@@ -349,23 +311,6 @@ onBeforeUnmount(() => {
 .dot.active .dot-inner {
   background: #2563eb;
   box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
-}
-
-/* Animación de progreso para el dot activo con autoplay */
-.dot.active .dot-inner::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, #3b82f6, #60a5fa);
-  animation: progress 4s linear;
-}
-
-@keyframes progress {
-  from { width: 0%; }
-  to { width: 100%; }
 }
 
 /* Responsive: ocultar botones en mobile */
