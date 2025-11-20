@@ -90,7 +90,7 @@ watch(() => props.images.length, () => {
   position: relative;
   background: #fff;
   border: 1px solid #e5e7eb;
-  padding: .75rem .75rem 1.75rem;
+  padding: .75rem .75rem 1rem;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0,0,0,.06);
   overflow: visible;
@@ -100,7 +100,7 @@ watch(() => props.images.length, () => {
   overflow-x: hidden;
   overflow-y: hidden;
   width: 100%;
-  padding: 0 56px;    /* espacio para botones */
+  padding: 0 56px;
   box-sizing: border-box;
 }
 
@@ -108,11 +108,12 @@ watch(() => props.images.length, () => {
   display: flex;
   flex-wrap: nowrap;
   transition: transform 0.3s ease;
+  gap: 8px;
 }
 
 .slide {
   flex: 0 0 auto;
-  width: 200px;       /* en sync con prop slideWidth */
+  width: 200px;
   height: 140px;
   border-radius: 8px;
   background: #f3f4f6;
@@ -139,9 +140,9 @@ watch(() => props.images.length, () => {
   font-size: 20px;
   border-radius: 50%;
   cursor: pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   backdrop-filter: blur(2px);
   transition: background .2s;
   z-index: 20;
@@ -151,8 +152,55 @@ watch(() => props.images.length, () => {
 .nav.prev { left: 12px; }
 .nav.next { right: 12px; }
 
-@media (max-width: 720px) {
-  .nav { top: calc(50% - 16px); }
-  .slide { height: 90px; }
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .carousel {
+    padding: 0.5rem 0.5rem 0.75rem;
+    border-radius: 8px;
+  }
+  
+  .viewport {
+    padding: 0 48px;
+  }
+  
+  .slide {
+    width: 150px;
+    height: 100px;
+  }
+  
+  .nav {
+    width: 32px;
+    height: 32px;
+    top: calc(50% - 16px);
+    font-size: 18px;
+  }
+  
+  .nav.prev { left: 8px; }
+  .nav.next { right: 8px; }
+}
+
+@media (max-width: 480px) {
+  .viewport {
+    padding: 0 40px;
+  }
+  
+  .slide {
+    width: 120px;
+    height: 80px;
+    border-radius: 6px;
+  }
+  
+  .track {
+    gap: 6px;
+  }
+  
+  .nav {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+  
+  .nav.prev { left: 6px; }
+  .nav.next { right: 6px; }
 }
 </style>

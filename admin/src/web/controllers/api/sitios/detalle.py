@@ -11,6 +11,20 @@ sites_detail_api = Blueprint(
 
 @sites_detail_api.get("/<int:site_id>")
 def get_site_details(site_id):
+    """Obtiene los detalles completos de un sitio turístico por su ID.
+
+    Consulta el sitio en la base de datos, incrementa su contador de visitas
+    y retorna toda la información del sitio en formato JSON.
+
+    Args:
+        site_id (int): ID único del sitio turístico a consultar.
+
+    Returns:
+        tuple: Tupla con (response JSON, status_code) donde:
+            - Si existe: JSON con success=True y data
+            con el sitio completo (200)
+            - Si no existe: JSON con success=False y mensaje de error (404)
+    """
     sitio = get_sitio_by_id(site_id)
 
     if sitio is None:

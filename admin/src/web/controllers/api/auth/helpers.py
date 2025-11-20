@@ -37,6 +37,19 @@ def require_public_auth(f):
 
     @wraps(f)
     def decorated_function(*args, **kwargs):
+        """Función decorada que verifica autenticación de usuario público.
+
+        Obtiene el usuario actual de la sesión y lo inyecta como 'current_user'
+        en los kwargs de la función decorada.
+
+        Args:
+            *args: Argumentos posicionales de la función original.
+            **kwargs: Argumentos nombrados de la función original.
+
+        Returns:
+            Response: Resultado de la función decorada o error 401
+            si no hay usuario.
+        """
         user = get_current_public_user()
         if not user:
             return jsonify({"error": "Autenticacion requerida"}), 401
