@@ -433,6 +433,18 @@ function handleDeleted() {
   .back-link { width: 100%; justify-content: center; }
 }
 
+/* Ensure exact centering and spacing on small devices */
+@media (max-width: 480px) {
+  .back-link {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    margin: 0.5rem 0;
+    padding: 0.65rem 1rem;
+  }
+}
+
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .content {
