@@ -54,7 +54,7 @@
         v-for="i in pages"
         :key="i-1"
         :class="['dot', { active: (i-1) === currentPage }]"
-        @click="goToPage(i-1, true)"
+        @click="goToPage(i-1)"
         :aria-label="`Ir a página ${i}`"
       >
         <span class="dot-inner"></span>
@@ -98,7 +98,7 @@ const pages = computed(() => {
   return Math.ceil(items / visibleCount.value);
 });
 
-function goToPage(pageIndex, resetTimer = false) {
+function goToPage(pageIndex, resetTimer = true) {
   if (!track.value || !canSlide.value) return;
   
   const targetPage = Math.max(0, Math.min(pageIndex, pages.value - 1));
