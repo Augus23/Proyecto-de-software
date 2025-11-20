@@ -154,8 +154,8 @@ const myReview = ref(null);
 // Login con Google (mismo flujo que navbar, con redirect a la ruta actual)
 function loginWithGoogle() {
   const redirect = router.currentRoute.value.fullPath;
-  const params = new URLSearchParams({ redirect });
-  window.location.href = `http://localhost:5000/api/auth/google?${params.toString()}`;
+  // use the centralized requireAuth/login flow so host and params stay consistent
+  requireAuth(redirect);
 }
 
 /* ✅ Función helper para construir URLs (IGUAL QUE EN SITECARD) */

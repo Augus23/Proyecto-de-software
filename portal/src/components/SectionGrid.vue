@@ -175,8 +175,11 @@ onBeforeUnmount(() => {
   overflow-x: auto;
   overflow-y: hidden;
   width: 100%;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+    /* Allow the browser to decide axis handling so vertical page scroll still works
+      when starting a touch on a carousel item. If we force `pan-x`, vertical
+      scrolling is blocked when the gesture starts on the carousel. */
+    touch-action: auto;
   scroll-snap-type: x mandatory;
   -ms-overflow-style: none; /* hide scrollbar IE/Edge */
   scrollbar-width: none; /* hide scrollbar Firefox */
