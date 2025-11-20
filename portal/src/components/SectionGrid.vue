@@ -72,7 +72,7 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   showViewAll: { type: Boolean, default: true },
   autoPlay: { type: Boolean, default: true }, 
-  interval: { type: Number, default: 3500 } 
+  interval: { type: Number, default: 4000 } 
 });
 
 defineEmits(["view-all"]);
@@ -82,8 +82,12 @@ const currentPage = ref(0);
 const vw = ref(window.innerWidth || 1024);
 let timer = null;
 
-const canSlide = computed(() => Array.isArray(props.sites) && props.sites.length > 4);
 const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
+const canSlide = computed(() => {
+  const items = Array.isArray(props.sites) ? props.sites.length : 0;
+  return items > visibleCount.value; // Permite deslizar si hay más items que los visibles
+});
+
 const pages = computed(() => {
   const items = Array.isArray(props.sites) ? props.sites.length : 0;
   return Math.max(1, Math.ceil(items / visibleCount.value));
@@ -339,7 +343,7 @@ onBeforeUnmount(() => {
   height: 100%;
   width: 0;
   background: linear-gradient(90deg, #3b82f6, #60a5fa);
-  animation: progress 5s linear;
+  animation: progress 4s linear; 
 }
 
 @keyframes progress {

@@ -68,7 +68,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue"
 const props = defineProps({
   images: { type: Array, default: () => [] },
   autoPlay: { type: Boolean, default: true },
-  interval: { type: Number, default: 3500 },
+  interval: { type: Number, default: 4000 },
   title: { type: String, default: "" },
   showViewAll: { type: Boolean, default: false }
 });
@@ -79,8 +79,12 @@ const currentPage = ref(0);
 const vw = ref(window.innerWidth || 1024);
 let timer = null;
 
-const canSlide = computed(() => Array.isArray(props.images) && props.images.length > 4);
 const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
+const canSlide = computed(() => {
+  const items = Array.isArray(props.images) ? props.images.length : 0;
+  return items > visibleCount.value; // Permite deslizar si hay más items que los visibles
+});
+
 const pages = computed(() => {
   const items = Array.isArray(props.images) ? props.images.length : 0;
   return Math.max(1, Math.ceil(items / visibleCount.value));
