@@ -4,13 +4,14 @@
 
 import { user } from "./authService";
 
-const API_BASE = 'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar';
+import constants from "@/constants.js";
+const API_BASE = constants.API_BASE;
 
 function base() { return API_BASE.replace(/\/+$/, ''); }
 function sitePath(siteId) { return `${base()}/api/sites/${encodeURIComponent(siteId)}`; }
 
 // Lista sólo reseñas aprobadas (moderación coherente). El backend filtra por estado.
-export async function listApprovedReviews(siteId, { page = 1, perPage = 10 } = {}) {
+export async function listApprovedReviews(siteId, { page = 1, perPage = 2 } = {}) {
   const url = `${sitePath(siteId)}/reviews?page=${page}&per_page=${perPage}`; // backend ya filtra sólo aprobadas
   const res = await fetch(url, { credentials: 'include' });
   if (!res.ok) {
@@ -20,7 +21,7 @@ export async function listApprovedReviews(siteId, { page = 1, perPage = 10 } = {
   const json = await res.json();
   return {
     items: json.items || json.reviews || json.data || [],
-    meta: json.meta || { page, per_page: perPage, total: json.total || (json.items ? json.items.length : 0) },
+    meta: json.meta || { page, per_page: perPage, total: json.total || 0, total_pages: 1 },
   };
 }
 
@@ -79,8 +80,8 @@ export async function deleteReview(siteId, reviewId) {
 }
   
 // Nueva función para obtener MIS reseñas (usuario autenticado)
-export async function getMyReviews({ page = 1, perPage = 10 } = {}) {
-  const url = `${API_BASE}/api/sites/reviews/me?page=${page}&per_page=${perPage}`
+export async function getMyReviews({ page = 1, perPage = 2 } = {}) {
+  const url = `${base()}/api/sites/reviews/me?page=${page}&per_page=${perPage}`
   const res = await fetch(url, {
     method: 'GET',
     credentials: 'include',
@@ -91,7 +92,10 @@ export async function getMyReviews({ page = 1, perPage = 10 } = {}) {
     throw new Error(`Error ${res.status}: ${txt}`)
   }
   const json = await res.json()
-  return json.items || json.reviews || json.data || []
+  return {
+    items: json.items || [],
+    meta: json.meta || { page, per_page: perPage, total: 0, total_pages: 1 }
+  };
 }
 
 

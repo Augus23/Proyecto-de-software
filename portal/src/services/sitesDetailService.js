@@ -1,6 +1,6 @@
 // src/services/siteDetailService.js
-import constants from "../constants.js";
-const API_BASE = constants.VITE_API_URL || "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar";
+import constants from "@/constants.js";
+const API_BASE = constants.API_BASE;
 const API_URL = `${API_BASE.replace(/\/+$/, "")}/api/sites`;
 
 export async function fetchSiteById(id) {

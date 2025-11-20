@@ -1,25 +1,15 @@
 <template>
-  <div class="map-container">
-    <LMap
+  <div class="map-detail-wrapper">
+    <BaseMap
       v-if="hasCoordinates"
+      mode="detail"
+      :lat="sitio.lat"
+      :long="sitio.long"
       :zoom="14"
-      :center="[sitio.lat, sitio.long]"
-      style="height: 350px; width: 100%; border-radius: 12px; overflow: hidden;"
-    >
-      <LTileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution="&copy; OpenStreetMap contributors"
-      />
-
-      <!-- Marcador -->
-      <LMarker :lat-lng="[sitio.lat, sitio.long]">
-        <LPopup>
-          <strong>{{ sitio.name }}</strong><br />
-          {{ sitio.short_description }}
-        </LPopup>
-      </LMarker>
-    </LMap>
-
+      :marker-title="sitio.name"
+      :marker-description="sitio.short_description"
+      map-height="350px"
+    />
     <div v-else class="no-coords">
       <p>📍 Este sitio no tiene coordenadas cargadas.</p>
     </div>
@@ -28,17 +18,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { LMap, LTileLayer, LMarker, LPopup } from "@vue-leaflet/vue-leaflet";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-
-// Fix para íconos Leaflet
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-});
+import BaseMap from "./BaseMap.vue";
 
 const props = defineProps({
   sitio: {
@@ -47,7 +27,6 @@ const props = defineProps({
   },
 });
 
-// Verificar coordenadas usando lat/long nuevos
 const hasCoordinates = computed(() => {
   return (
     props.sitio &&
@@ -58,9 +37,8 @@ const hasCoordinates = computed(() => {
 </script>
 
 <style scoped>
-.map-container {
+.map-detail-wrapper {
   margin-top: 1rem;
-  height: 400px;
   width: 100%;
 }
 

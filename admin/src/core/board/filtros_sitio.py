@@ -9,6 +9,7 @@ from src.core.board.sitios import Sitio
 # FIX: importar Tag correctamente
 from src.core.board.tag import Tag
 from src.core.board.sitio_tag import SitioTag
+from src.core.board.favorito import Favorito
 
 
 def _parse_date(s: str) -> Optional[datetime]:
@@ -135,6 +136,22 @@ def _apply_geo_filter(query, filtros: Dict):
     return query
 
 
+def _apply_favorites_filter(query, filtros: Dict):
+    """Filtra por favoritos de un usuario si se provee favoritos_user_id."""
+    user_id = filtros.get("favoritos_user_id")
+    print(f"user_id: {user_id}")
+    try:
+        uid = int(user_id) if user_id is not None else None
+    except Exception:
+        uid = None
+    if uid is None:
+        return query
+    # Join con Favorito para traer sólo sitios favoritos
+    return query.join(Favorito, Favorito.sitio_id == Sitio.id).filter(
+        Favorito.user_id == uid
+    )
+
+
 def _apply_ordering(query, filtros: Dict):
     ob = (filtros.get("order_by") or "").lower().strip()
     oc = (filtros.get("orden_campo") or "").lower().strip()
@@ -218,5 +235,6 @@ def build_sitios_query(filtros: Dict):
     query = _apply_simple_filters(query, filtros)
     query = _apply_tags_filter(query, filtros.get("tags") or [])
     query = _apply_geo_filter(query, filtros)
+    query = _apply_favorites_filter(query, filtros)
     query = _apply_ordering(query, filtros)
     return query

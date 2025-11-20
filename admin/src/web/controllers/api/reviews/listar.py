@@ -28,9 +28,6 @@ def _review_to_dict(r):
         "comment": data.get("texto"),
         "inserted_at": data.get("inserted_at"),
         "is_owner": is_owner,
-        # saqué el updates, porque no se pude eliminar y agregue is_owner
-        # para
-        # que el front sepa si puede eliminarla
     }
 
 
@@ -42,7 +39,7 @@ def list_site_reviews(site_id: int):
 
     Query params:
     - page: número de página (mínimo 1). Default: 1
-    - per_page: elementos por página (1 a 100). Default: 10
+    - per_page: elementos por página (1 a 100). Default: 2
     """
     try:
 
@@ -51,9 +48,9 @@ def list_site_reviews(site_id: int):
         if not sitio:
             return jsonify({"error": "Sitio no encontrado"}), 404
 
-        # Paginación segura
+        # Paginación segura - DEFAULT 2 para testing
         page = request.args.get("page", 1, type=int)
-        per_page = request.args.get("per_page", 10, type=int)
+        per_page = request.args.get("per_page", 2, type=int)
         if page is None or page < 1:
             return jsonify({"error": "Parámetro 'page' inválido (>= 1)"}), 400
         if per_page is None or per_page < 1 or per_page > 100:
@@ -66,7 +63,7 @@ def list_site_reviews(site_id: int):
 
         # Sólo reseñas aprobadas y no eliminadas (coherencia con moderación)
         filtros = {
-            "sitio_id": str(site_id),  # list_reviews acepta str/int
+            "sitio_id": str(site_id),
             "estado": "Aprobada",
             "orden_campo": "inserted_at",
             "orden_direccion": "desc",
@@ -81,6 +78,7 @@ def list_site_reviews(site_id: int):
                 "page": page,
                 "per_page": per_page,
                 "total": total,
+                "total_pages": (total + per_page - 1) // per_page if total > 0 else 1,
                 "site_id": site_id,
                 "generated_at": datetime.utcnow().isoformat() + "Z",
             },
@@ -89,11 +87,9 @@ def list_site_reviews(site_id: int):
         return jsonify(response), 200
 
     except Exception as e:
-        # Log server-side
         print("[api/reviews] excepción:", e)
         traceback.print_exc()
 
-        # Mostrar traza sólo en desarrollo
         if os.environ.get("FLASK_ENV") == "development":
             return (
                 jsonify(
@@ -116,16 +112,16 @@ def list_my_reviews():
 
     Query params:
     - page: número de página (mínimo 1). Default: 1
-    - per_page: elementos por página (1 a 100). Default: 10
+    - per_page: elementos por página (1 a 100). Default: 2
     """
     try:
         user_id = flask_session.get("public_user_id")
         if not user_id:
             return jsonify({"error": "No autenticado"}), 401
 
-        # Paginación segura
+        # Paginación segura - DEFAULT 2 para testing
         page = request.args.get("page", 1, type=int)
-        per_page = request.args.get("per_page", 10, type=int)
+        per_page = request.args.get("per_page", 2, type=int)
         if page is None or page < 1:
             return jsonify({"error": "Parámetro 'page' inválido (>= 1)"}), 400
         if per_page is None or per_page < 1 or per_page > 100:
@@ -151,6 +147,7 @@ def list_my_reviews():
                 "page": page,
                 "per_page": per_page,
                 "total": total,
+                "total_pages": (total + per_page - 1) // per_page if total > 0 else 1,
                 "generated_at": datetime.utcnow().isoformat() + "Z",
             },
             "items": [_review_to_dict(r) for r in items],
@@ -158,11 +155,9 @@ def list_my_reviews():
         return jsonify(response), 200
 
     except Exception as e:
-        # Log server-side
         print("[api/reviews/me] excepción:", e)
         traceback.print_exc()
 
-        # Mostrar traza sólo en desarrollo
         if os.environ.get("FLASK_ENV") == "development":
             return (
                 jsonify(
