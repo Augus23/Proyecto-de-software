@@ -436,12 +436,16 @@ function handleDeleted() {
 /* Ensure exact centering and spacing on small devices */
 @media (max-width: 480px) {
   .back-link {
-    display: flex;
-    width: 100%;
-    justify-content: center;
-    align-items: center;
-    margin: 0.5rem 0;
+    /* Make back-link a centered block with constrained width so it
+       visually aligns with cards and other content on small screens */
+    display: block;
+    width: auto;
+    max-width: calc(100% - 2rem);
+    margin: 0.6rem auto;
     padding: 0.65rem 1rem;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.18);
   }
 }
 
@@ -463,10 +467,14 @@ function handleDeleted() {
   }
   
   .back-link {
-    width: 100%;
-    justify-content: center;
+    /* ensure comfortable tap target on small tablets */
+    display: block;
+    width: auto;
+    max-width: calc(100% - 2rem);
+    margin: 0.5rem auto;
     padding: 0.75rem 1rem;
     font-size: 1rem;
+    text-align: center;
   }
   
   .map-section h2,
