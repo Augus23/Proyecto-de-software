@@ -171,10 +171,17 @@ onBeforeUnmount(() => {
 
 /* Carousel */
 .carousel {
-  overflow: hidden;
+  /* Allow horizontal touch scrolling on mobile */
+  overflow-x: auto;
+  overflow-y: hidden;
   width: 100%;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  scroll-snap-type: x mandatory;
+  -ms-overflow-style: none; /* hide scrollbar IE/Edge */
+  scrollbar-width: none; /* hide scrollbar Firefox */
 }
+.carousel::-webkit-scrollbar { display: none; }
 .carousel-track {
   display: flex;
   gap: 0.75rem;
@@ -184,11 +191,13 @@ onBeforeUnmount(() => {
 .carousel-item {
   flex: 0 0 calc(50% - 0.375rem);
   max-width: calc(50% - 0.375rem);
+  scroll-snap-align: start;
 }
 @media (min-width: 640px) {
   .carousel-item {
     flex: 0 0 calc(25% - 0.5625rem);  /* 4 por vista */
     max-width: calc(25% - 0.5625rem);
+    scroll-snap-align: start;
   }
 }
 
