@@ -5,13 +5,11 @@
       <p class="subtitle">Administra las reseñas que has publicado en diferentes sitios</p>
     </header>
 
-    <!-- Estado de carga inicial -->
     <div v-if="loading && !reviews.length" class="state-card loading-state">
       <div class="spinner"></div>
       <p>Cargando tus reseñas...</p>
     </div>
 
-    <!-- Estado de error -->
     <div v-else-if="error && !reviews.length" class="state-card error-state">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <circle cx="12" cy="12" r="10"></circle>
@@ -23,7 +21,6 @@
       <button @click="loadMyReviews" class="btn-retry">Reintentar</button>
     </div>
 
-    <!-- Estado vacío -->
     <div v-else-if="!reviews.length" class="state-card empty-state">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <path d="M9 11l3 3L22 4"></path>
@@ -34,10 +31,10 @@
       <RouterLink to="/sitios" class="btn-primary">Explorar Sitios</RouterLink>
     </div>
 
-    <!-- Reutilizamos ReviewList con el diseño unificado -->
     <div v-else class="reviews-wrapper">
       <div class="reviews-summary">
         <span class="count">{{ meta.total }} {{ meta.total === 1 ? 'reseña' : 'reseñas' }}</span>
+        <span class="page-indicator">Página {{ meta.page }} de {{ totalPages }}</span>
       </div>
       
       <ReviewList
@@ -45,11 +42,30 @@
         :initial-meta="meta"
         :show-site-name="true"
         :hide-title="true"
-        :show-pagination="true"
+        :show-pagination="false"
         empty-message="No tienes reseñas aún."
-        @page-change="changePage"
         @review-deleted="handleDelete"
       />
+
+      <div class="pagination" v-if="totalPages > 1">
+        <button 
+          class="btn-page" 
+          :disabled="meta.page <= 1"
+          @click="changePage(meta.page - 1)"
+        >
+          Anterior
+        </button>
+        <span class="page-info">
+          Página {{ meta.page }} de {{ totalPages }}
+        </span>
+        <button 
+          class="btn-page" 
+          :disabled="meta.page >= totalPages"
+          @click="changePage(meta.page + 1)"
+        >
+          Siguiente
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -61,9 +77,11 @@ import { getMyReviews } from '@/services/reviewsService'
 import ReviewList from '@/components/ReviewList.vue'
 
 const reviews = ref([])
-const meta = ref({ page: 1, per_page: 10, total: 0 })
+const meta = ref({ page: 1, per_page: 2, total: 0, total_pages: 1 })
 const loading = ref(true)
 const error = ref('')
+
+const totalPages = computed(() => meta.value.total_pages || 1)
 
 async function loadMyReviews() {
   loading.value = true
@@ -74,22 +92,14 @@ async function loadMyReviews() {
       perPage: meta.value.per_page 
     })
     
-    if (response && typeof response === 'object' && 'items' in response) {
-      reviews.value = response.items || []
-      meta.value = response.meta || { 
-        page: meta.value.page, 
-        per_page: meta.value.per_page, 
-        total: response.items?.length || 0 
-      }
-    } else if (Array.isArray(response)) {
-      reviews.value = response
-      meta.value.total = response.length
-    } else {
-      reviews.value = []
-      meta.value.total = 0
+    reviews.value = response.items || []
+    meta.value = response.meta || { 
+      page: meta.value.page, 
+      per_page: meta.value.per_page, 
+      total: 0,
+      total_pages: 1
     }
   } catch (err) {
-    console.error('[MyReviews] Error cargando reseñas:', err)
     error.value = err?.message || 'No se pudieron cargar tus reseñas. Por favor, intenta más tarde.'
     reviews.value = []
   } finally {
@@ -109,6 +119,8 @@ function handleDelete(reviewId) {
   
   if (reviews.value.length === 0 && meta.value.page > 1) {
     meta.value.page--
+    loadMyReviews()
+  } else {
     loadMyReviews()
   }
 }
@@ -143,7 +155,6 @@ onMounted(() => {
   margin: 0;
 }
 
-/* Estados (loading, error, empty) */
 .state-card {
   background: white;
   border-radius: 12px;
@@ -222,7 +233,6 @@ onMounted(() => {
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
 }
 
-/* Contenedor de reseñas */
 .reviews-wrapper {
   background: white;
   border-radius: 12px;
@@ -231,6 +241,9 @@ onMounted(() => {
 }
 
 .reviews-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid #e5e7eb;
@@ -240,5 +253,48 @@ onMounted(() => {
   font-size: 0.95rem;
   font-weight: 600;
   color: #374151;
+}
+
+.page-indicator {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.btn-page {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #374151;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.btn-page:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-size: 0.9rem;
+  color: #6b7280;
+  font-weight: 500;
 }
 </style>
