@@ -10,6 +10,7 @@
 {% block content %}
 <h2 class="sitios-titulo">Listado de Reseñas</h2>
 
+
 <form class="mb-3 filtros-bar" method="get" action="{{ url_for('gestion_reviews.listar_reviews') }}">
     <div class="row g-2">
         <div class="col-12 col-md-3">
@@ -32,9 +33,24 @@
             <input name="usuario" value="{{ filtros.usuario }}" class="form-control" placeholder="email / nombre">
         </div>
 
+        <div class="col-6 col-md-3">
+            <label class="form-label small">Fecha desde</label>
+            <input name="fecha_inicio" value="{{ filtros.fecha_inicio }}" type="date" class="form-control" placeholder="YYYY-MM-DD">
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label class="form-label small">Fecha hasta</label>
+            <input name="fecha_fin" value="{{ filtros.fecha_fin }}" type="date" class="form-control" placeholder="YYYY-MM-DD">
+        </div>
+
         <div class="col-6 col-md-2">
             <label class="form-label small">Puntuación min</label>
             <input name="puntuacion_min" value="{{ filtros.puntuacion_min }}" type="number" min="1" max="5" class="form-control">
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label class="form-label small">Puntuación max</label>
+            <input name="puntuacion_max" value="{{ filtros.puntuacion_max }}" type="number" min="1" max="5" class="form-control">
         </div>
 
         <div class="col-6 col-md-2 d-flex align-items-end">
@@ -42,6 +58,7 @@
         </div>
     </div>
 </form>
+
 
 {% if reviews %}
 <div class="table-responsive usuarios-card">
@@ -121,4 +138,8 @@
 </div>
 {% endif %}
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='archivos_js/reviews/validate_filters.js') }}"></script>
 {% endblock %}

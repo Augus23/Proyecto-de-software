@@ -60,6 +60,55 @@ def construir_filtros_reviews(
         datetime.combine(ff_date, time.max) if ff_date else None
     )
 
+    # Orden de fechas: inicio debe ser <= fin
+    if fi_date and ff_date and fi_date > ff_date:
+        raise ValueError(
+            "Rango de fechas inválido: 'desde' es posterior a 'hasta'."
+        )
+
+    # Validación de calificación exacta
+    cal_str = filtros.get("calificacion", "")
+    if cal_str:
+        try:
+            calificacion = int(cal_str)
+            if calificacion < 1 or calificacion > 5:
+                raise ValueError(
+                    "Calificación inválida. Debe estar entre 1 y 5."
+                )
+        except Exception:
+            raise ValueError(
+                "Calificación inválida. Debe ser un número entero."
+            )
+
+    # Validación de rango min/max
+    min_str = filtros.get("puntuacion_min", "")
+    max_str = filtros.get("puntuacion_max", "")
+    if min_str:
+        try:
+            puntuacion_min = int(min_str)
+            if puntuacion_min < 1 or puntuacion_min > 5:
+                raise ValueError("Puntuación mínima inválida (1–5).")
+        except Exception:
+            raise ValueError(
+                "Puntuación mínima inválida. Debe ser un número entero."
+            )
+    if max_str:
+        try:
+            puntuacion_max = int(max_str)
+            if puntuacion_max < 1 or puntuacion_max > 5:
+                raise ValueError("Puntuación máxima inválida (1–5).")
+        except Exception:
+            raise ValueError(
+                "Puntuación máxima inválida. Debe ser un número entero."
+            )
+    if min_str and max_str:
+        try:
+            if int(min_str) > int(max_str):
+                raise ValueError("Rango de puntuación inválido: min > max.")
+        except Exception:
+            # Si alguno no es entero, ya habrá sido validado arriba
+            pass
+
     return filtros, filtros_query
 
 

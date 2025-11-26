@@ -45,7 +45,37 @@ def listar_reviews():
     page = request.args.get("page", 1, type=int)
     offset = (page - 1) * PER_PAGE
 
-    filtros, filtros_query = construir_filtros_reviews(request.args)
+    try:
+        filtros, filtros_query = construir_filtros_reviews(request.args)
+    except ValueError as e:
+
+        flash(str(e), "error")
+        estados = board.review_states()
+        return render_template(
+            "review/listar.html",
+            reviews=[],
+            page=page,
+            total_pages=0,
+            filtros={
+                "estado": (request.args.get("estado", "") or "").strip(),
+                "sitio_nombre": (
+                    request.args.get("sitio_nombre", "") or ""
+                ).strip(),
+                "usuario": (request.args.get("usuario", "") or "").strip(),
+                "fecha_inicio": (
+                    request.args.get("fecha_inicio", "") or ""
+                ).strip(),
+                "fecha_fin": (request.args.get("fecha_fin", "") or "").strip(),
+                "puntuacion_min": (
+                    request.args.get("puntuacion_min", "") or ""
+                ).strip(),
+                "puntuacion_max": (
+                    request.args.get("puntuacion_max", "") or ""
+                ).strip(),
+            },
+            total=0,
+            estados=estados,
+        )
 
     items, total = board.list_reviews(
         filtros=filtros_query, limit=PER_PAGE, offset=offset
