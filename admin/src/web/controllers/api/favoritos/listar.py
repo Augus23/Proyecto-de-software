@@ -9,7 +9,17 @@ favorites = Blueprint("favorites_api", __name__, url_prefix="/api")
 
 
 def _iso_z(dt):
-    """Normaliza datetime a ISO con sufijo Z."""
+    """Normaliza datetime a ISO con sufijo Z.
+
+    Convierte un objeto datetime a formato ISO 8601 y agrega
+    el sufijo 'Z' si no está presente.
+
+    Args:
+        dt: Objeto datetime a convertir.
+
+    Returns:
+        str | None: String en formato ISO con sufijo Z o None si falla.
+    """
     if not dt:
         return None
     try:
@@ -24,8 +34,24 @@ def _iso_z(dt):
 @favorites.get("/me/favorites")
 @require_public_auth
 def list_user_favorites(current_user):
-    """Lista todos los sitios favoritos
-    del usuario autenticado con paginación."""
+    """Lista todos los sitios favoritos del usuario autenticado con paginación.
+
+    Obtiene la lista de sitios marcados como favoritos por el usuario actual,
+    aplicando paginación y filtrando solo sitios visibles en el portal público.
+    Incluye información completa de cada sitio
+    (imágenes, tags, ubicación, etc).
+
+    Args:
+        current_user: Usuario autenticado inyectado por el decorador.
+
+    Query Parameters:
+        page (int): Número de página (default: 1).
+        per_page (int): Elementos por página (default: 20, max: 100).
+
+    Returns:
+        Response: JSON con lista de favoritos paginada y metadatos,
+        o error 500 si ocurre un problema.
+    """
     try:
         page = request.args.get("page", 1, type=int)
         per_page = request.args.get("per_page", 20, type=int)
@@ -143,7 +169,19 @@ def list_user_favorites(current_user):
 @favorites.get("/sites/<int:site_id>/favorite")
 @require_public_auth
 def check_favorite(site_id, current_user):
-    """Verifica si el sitio está marcado como favorito por el usuario."""
+    """Verifica si el sitio está marcado como favorito por el usuario.
+
+    Consulta si un sitio específico está en la lista de favoritos
+    del usuario autenticado.
+
+    Args:
+        site_id (int): ID del sitio a verificar.
+        current_user: Usuario autenticado inyectado por el decorador.
+
+    Returns:
+        Response: JSON con {"is_favorite": bool} y código 200,
+        404 si el sitio no existe, o 500 si ocurre un error.
+    """
     try:
         user_id = current_user.id
 
@@ -188,7 +226,19 @@ def check_favorite(site_id, current_user):
 @favorites.put("/sites/<int:site_id>/favorite")
 @require_public_auth
 def add_favorite(site_id, current_user):
-    """Marca un sitio como favorito."""
+    """Marca un sitio como favorito.
+
+    Agrega un sitio a la lista de favoritos del usuario autenticado.
+    Si ya está marcado como favorito, retorna 204 sin modificar.
+
+    Args:
+        site_id (int): ID del sitio a marcar como favorito.
+        current_user: Usuario autenticado inyectado por el decorador.
+
+    Returns:
+        Response: 204 sin contenido si tiene éxito,
+        404 si el sitio no existe, o 500 si ocurre un error.
+    """
     try:
         user_id = current_user.id
 
@@ -233,7 +283,20 @@ def add_favorite(site_id, current_user):
 @favorites.delete("/sites/<int:site_id>/favorite")
 @require_public_auth
 def remove_favorite(site_id, current_user):
-    """Elimina un sitio de favoritos."""
+    """Elimina un sitio de favoritos.
+
+    Remueve un sitio de la lista de favoritos del usuario autenticado.
+    Si el sitio no está en favoritos, retorna 404.
+
+    Args:
+        site_id (int): ID del sitio a eliminar de favoritos.
+        current_user: Usuario autenticado inyectado por el decorador.
+
+    Returns:
+        Response: 204 sin contenido si tiene éxito,
+        404 si el sitio no existe o no está en favoritos,
+        o 500 si ocurre un error.
+    """
     try:
         user_id = current_user.id
 

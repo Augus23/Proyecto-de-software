@@ -15,7 +15,14 @@ bp = Blueprint("api_auth_google", __name__, url_prefix="/api/auth")
 
 
 def init_oauth(app):
-    """Inicializa OAuth con las credenciales de Google."""
+    """Inicializa OAuth con las credenciales de Google.
+
+    Configura el cliente OAuth para Google con las credenciales
+    y metadatos necesarios para la autenticación.
+
+    Args:
+        app: Instancia de la aplicación Flask.
+    """
     oauth.init_app(app)
     oauth.register(
         name="google",
@@ -30,12 +37,22 @@ def init_oauth(app):
 
 @bp.get("/google")
 def google_login():
-    """Inicia el flujo de autenticación con Google."""
+    """Inicia el flujo de autenticación con Google.
+
+    Guarda la ruta de redirección en la sesión y redirige al usuario
+    a la página de autenticación de Google OAuth.
+
+    Returns:
+        Response: Redirección a Google OAuth o error 302 si falla.
+    """
     try:
         redirect_after = request.args.get("redirect", "/")
         flask_session["redirect_after_login"] = redirect_after
 
-        redirect_uri = "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google/callback"
+        redirect_uri = (
+            "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"
+            "/api/auth/google/callback"
+        )
         return oauth.google.authorize_redirect(redirect_uri)
 
     except Exception as e:
@@ -45,7 +62,16 @@ def google_login():
 
 @bp.get("/google/callback")
 def google_callback():
-    """Callback de Google OAuth - crea usuario y guarda en sesión."""
+    """Callback de Google OAuth - crea usuario y guarda en sesión.
+
+    Procesa la respuesta de Google OAuth, crea o actualiza el usuario
+    en la base de datos, establece la sesión y configura las cookies
+    necesarias para mantener la autenticación.
+
+    Returns:
+        Response: Redirección al portal con sesión establecida
+        o error 302 si falla la autenticación.
+    """
     from src.core.database import db
     from src.core.auth.user import User
     from datetime import datetime, timezone

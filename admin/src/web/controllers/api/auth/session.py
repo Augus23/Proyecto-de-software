@@ -4,7 +4,15 @@ from . import bp
 
 @bp.get("/me")
 def get_current_user():
-    """Obtiene el usuario público actual desde la sesión."""
+    """Obtiene el usuario público actual desde la sesión.
+
+    Lee public_user_id de la sesión Flask y consulta la DB para verificar
+    que el usuario existe y es un usuario público válido.
+
+    Returns:
+        Response: JSON con datos del usuario (id, email, name, avatar)
+        o error 401/404 si no hay sesión o usuario inválido.
+    """
     from src.core.database import db
     from src.core.auth.user import User
 
@@ -30,6 +38,13 @@ def get_current_user():
 
 @bp.post("/logout")
 def logout():
-    """Cierra la sesión del usuario público."""
+    """Cierra la sesión del usuario público.
+
+    Elimina public_user_id de la sesión Flask para cerrar la sesión
+    del usuario autenticado.
+
+    Returns:
+        Response: JSON con mensaje de confirmación y código 200.
+    """
     flask_session.pop("public_user_id", None)
     return jsonify({"message": "Sesión cerrada"}), 200

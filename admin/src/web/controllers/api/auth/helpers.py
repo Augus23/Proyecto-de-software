@@ -74,8 +74,21 @@ def optional_public_auth(f):
 
     @wraps(f)
     def decorated_function(*args, **kwargs):
+        """Función decorada que inyecta el usuario público si existe.
+
+        Obtiene el usuario actual de la sesión (si existe) y lo inyecta como
+        'current_user' en los kwargs de la función decorada.
+
+        Args:
+            *args: Argumentos posicionales de la función original.
+            **kwargs: Argumentos nombrados de la función original.
+
+        Returns:
+            Response: Resultado de la función decorada
+            con current_user inyectado.
+        """
         user = get_current_public_user()
         # Inyectar current_user (objeto o None)
-        return f(*args, current_user=user, **kwargs)  # ← CAMBIAR AQUÍ
+        return f(*args, current_user=user, **kwargs)
 
     return decorated_function
