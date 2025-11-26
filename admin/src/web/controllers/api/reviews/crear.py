@@ -1,4 +1,4 @@
-from flask import request, jsonify, session
+from flask import request, jsonify
 from datetime import datetime, timezone
 from sqlalchemy.exc import IntegrityError
 
@@ -9,6 +9,20 @@ from src.web.controllers.api.auth.helpers import require_public_auth
 
 
 def _json_error(code: str, message: str, http=400, details=None):
+    """Genera una respuesta JSON de error estandarizada.
+
+    Crea un diccionario de error con el formato esperado por la API
+    y lo convierte en una respuesta JSON con el código HTTP apropiado.
+
+    Args:
+        code (str): Código de error identificador.
+        message (str): Mensaje descriptivo del error.
+        http (int): Código de estado HTTP (default: 400).
+        details (dict | None): Detalles adicionales del error (opcional).
+
+    Returns:
+        tuple: Tupla con (Response JSON, código HTTP).
+    """
     payload = {"error": {"code": code, "message": message}}
     if details:
         payload["error"]["details"] = details

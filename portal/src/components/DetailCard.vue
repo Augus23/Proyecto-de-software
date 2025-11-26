@@ -1,9 +1,9 @@
 <template>
   <div class="content">
-    <!-- Botón Volver -->
-    <router-link :to="{ name: 'SitesList', query: $route.query }" class="back-link">
+    <!-- Botón Volver: usar historial si existe, fallback a SitesList con query -->
+    <a href="#" class="back-link" @click.prevent="goBack" role="button">
       <span class="arrow">←</span> Volver al listado
-    </router-link>
+    </a>
 
     <!-- Encabezado con botón de favorito -->
     <SiteHeader
@@ -154,8 +154,25 @@ const myReview = ref(null);
 // Login con Google (mismo flujo que navbar, con redirect a la ruta actual)
 function loginWithGoogle() {
   const redirect = router.currentRoute.value.fullPath;
-  const params = new URLSearchParams({ redirect });
-  window.location.href = `http://localhost:5000/api/auth/google?${params.toString()}`;
+  // use the centralized requireAuth/login flow so host and params stay consistent
+  requireAuth(redirect);
+}
+
+// Go back to previous page when possible, otherwise fallback to SitesList
+function goBack() {
+  try {
+    // If there's a meaningful history length, go back (preserves previous URL and its query)
+    if (window.history && window.history.length > 1) {
+      router.back();
+      return;
+    }
+  } catch (e) {
+    // ignore and fallback
+  }
+
+  // fallback: navigate to SitesList keeping current query (often carried from the list)
+  const q = router.currentRoute.value?.query || {};
+  router.push({ name: "SitesList", query: q }).catch(() => {});
 }
 
 /* ✅ Función helper para construir URLs (IGUAL QUE EN SITECARD) */
@@ -433,6 +450,22 @@ function handleDeleted() {
   .back-link { width: 100%; justify-content: center; }
 }
 
+/* Ensure exact centering and spacing on small devices */
+@media (max-width: 480px) {
+  .back-link {
+    /* Make back-link a centered block with constrained width so it
+       visually aligns with cards and other content on small screens */
+    display: block;
+    width: auto;
+    max-width: calc(100% - 2rem);
+    margin: 0.6rem auto;
+    padding: 0.65rem 1rem;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.18);
+  }
+}
+
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .content {
@@ -451,10 +484,14 @@ function handleDeleted() {
   }
   
   .back-link {
-    width: 100%;
-    justify-content: center;
+    /* ensure comfortable tap target on small tablets */
+    display: block;
+    width: auto;
+    max-width: calc(100% - 2rem);
+    margin: 0.5rem auto;
     padding: 0.75rem 1rem;
     font-size: 1rem;
+    text-align: center;
   }
   
   .map-section h2,

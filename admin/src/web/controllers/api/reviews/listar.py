@@ -12,7 +12,16 @@ reviews_api = Blueprint("reviews_api", __name__, url_prefix="/api/sites")
 def _review_to_dict(r):
     """Serializa una reseña para la API pública.
 
-    Incluye sólo campos necesarios para lectura pública.
+    Convierte un objeto Review en un diccionario con los campos necesarios
+    para la respuesta de la API pública. Incluye el campo is_owner para
+    indicar si el usuario actual es el autor de la reseña.
+
+    Args:
+        r: Objeto Review a serializar.
+
+    Returns:
+        dict: Diccionario con los campos de la reseña (id, site_id, rating,
+        comment, inserted_at, is_owner).
     """
     data = board.serialize_review(r)
     is_owner = False
@@ -33,13 +42,23 @@ def _review_to_dict(r):
 
 @reviews_api.get("/<int:site_id>/reviews")
 def list_site_reviews(site_id: int):
-    """
-    GET /api/sites/<site_id>/reviews
-    Obtiene una lista paginada de reseñas para un sitio histórico específico.
+    """Lista las reseñas aprobadas de un sitio con paginación.
 
-    Query params:
-    - page: número de página (mínimo 1). Default: 1
-    - per_page: elementos por página (1 a 100). Default: 2
+    Obtiene una lista paginada de reseñas aprobadas y no eliminadas
+    para un sitio histórico específico, ordenadas por fecha de creación
+    descendente.
+
+    Args:
+        site_id (int): ID del sitio histórico.
+
+    Query Parameters:
+        page (int): Número de página (mínimo 1, default: 1).
+        per_page (int): Elementos por página (1 a 100, default: 2).
+
+    Returns:
+        Response: JSON con lista paginada de reseñas y metadatos,
+        400 si los parámetros son inválidos, 404 si el sitio no existe,
+        o 500 si ocurre un error del servidor.
     """
     try:
 
@@ -78,7 +97,9 @@ def list_site_reviews(site_id: int):
                 "page": page,
                 "per_page": per_page,
                 "total": total,
-                "total_pages": (total + per_page - 1) // per_page if total > 0 else 1,
+                "total_pages": (
+                    (total + per_page - 1) // per_page if total > 0 else 1
+                ),
                 "site_id": site_id,
                 "generated_at": datetime.utcnow().isoformat() + "Z",
             },
@@ -104,15 +125,23 @@ def list_site_reviews(site_id: int):
 
         return jsonify({"error": "Error interno del servidor"}), 500
 
+
 @reviews_api.get("/reviews/me")
 def list_my_reviews():
-    """
-    GET /api/sites/reviews/me
-    Obtiene una lista paginada de reseñas del usuario autenticado.
+    """Lista todas las reseñas del usuario autenticado con paginación.
 
-    Query params:
-    - page: número de página (mínimo 1). Default: 1
-    - per_page: elementos por página (1 a 100). Default: 2
+    Obtiene una lista paginada de todas las reseñas creadas por el usuario
+    actual (sin importar su estado de moderación), ordenadas por fecha de
+    creación descendente.
+
+    Query Parameters:
+        page (int): Número de página (mínimo 1, default: 1).
+        per_page (int): Elementos por página (1 a 100, default: 2).
+
+    Returns:
+        Response: JSON con lista paginada de reseñas y metadatos,
+        400 si los parámetros son inválidos, 401 si no está autenticado,
+        o 500 si ocurre un error del servidor.
     """
     try:
         user_id = flask_session.get("public_user_id")
@@ -147,7 +176,9 @@ def list_my_reviews():
                 "page": page,
                 "per_page": per_page,
                 "total": total,
-                "total_pages": (total + per_page - 1) // per_page if total > 0 else 1,
+                "total_pages": (
+                    (total + per_page - 1) // per_page if total > 0 else 1
+                ),
                 "generated_at": datetime.utcnow().isoformat() + "Z",
             },
             "items": [_review_to_dict(r) for r in items],
@@ -172,12 +203,22 @@ def list_my_reviews():
 
         return jsonify({"error": "Error interno del servidor"}), 500
 
+
 @reviews_api.get("/<int:site_id>/reviews/me")
 def get_my_review(site_id: int):
-    """
-    GET /api/sites/<site_id>/reviews/me
-    Devuelve la reseña del usuario autenticado para este sitio (si existe),
-    incl. estado y motivo de rechazo.
+    """Obtiene la reseña del usuario autenticado para un sitio específico.
+
+    Devuelve la reseña del usuario actual para el sitio indicado, incluyendo
+    su estado de moderación y motivo de rechazo si aplica. Si el usuario no
+    ha creado una reseña para ese sitio, retorna review: null.
+
+    Args:
+        site_id (int): ID del sitio histórico.
+
+    Returns:
+        Response: JSON con la reseña del usuario (o null si no existe),
+        401 si no está autenticado, 404 si el sitio no existe,
+        o 500 si ocurre un error del servidor.
     """
     try:
         sitio = board.get_sitio_by_id(site_id)

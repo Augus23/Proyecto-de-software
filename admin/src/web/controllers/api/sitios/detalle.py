@@ -39,8 +39,20 @@ def get_site_details(site_id):
             404,
         )
 
-    # Incrementar visitas usando la función de board
-    incrementar_visitas(site_id)
+    if hasattr(sitio, "visible") and not getattr(sitio, "visible"):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "Sitio no disponible",
+                    "detail": "El sitio no se encuentra disponible",
+                }
+            ),
+            404,
+        )
+
+    # Incrementar visitas pasando el sitio ya obtenido
+    incrementar_visitas(sitio)
 
     return (
         jsonify(

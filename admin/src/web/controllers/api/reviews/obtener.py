@@ -5,6 +5,20 @@ from src.web.controllers.api.reviews.listar import reviews_api
 
 
 def _json_error(code: str, message: str, http=400, details=None):
+    """Genera una respuesta JSON de error estandarizada.
+
+    Crea un diccionario de error con el formato esperado por la API
+    y lo convierte en una respuesta JSON con el código HTTP apropiado.
+
+    Args:
+        code (str): Código de error identificador.
+        message (str): Mensaje descriptivo del error.
+        http (int): Código de estado HTTP (default: 400).
+        details (dict | None): Detalles adicionales del error (opcional).
+
+    Returns:
+        tuple: Tupla con (Response JSON, código HTTP).
+    """
     payload = {"error": {"code": code, "message": message}}
     if details:
         payload["error"]["details"] = details
@@ -13,13 +27,25 @@ def _json_error(code: str, message: str, http=400, details=None):
 
 @reviews_api.get("/<int:site_id>/reviews/<int:review_id>")
 def get_site_review(site_id: int, review_id: int):
-    """GET /api/sites/<site_id>/reviews/<review_id>
-    Obtiene una reseña por ID siguiendo la especificación solicitada.
+    """Obtiene una reseña por ID siguiendo reglas de acceso específicas.
+
+    Devuelve los detalles de una reseña específica. Las reseñas aprobadas
+    son públicas, mientras que las no aprobadas solo pueden ser vistas
+    por su autor autenticado.
 
     Reglas de acceso:
-      - Si la reseña está Aprobada: cualquiera (público) puede verla.
-      - Si la reseña NO está Aprobada: sólo el autor autenticado (session
-        con `public_user_id`) puede verla.
+      - Si la reseña está Aprobada: acceso público (cualquiera puede verla).
+      - Si la reseña NO está Aprobada: solo el autor autenticado puede verla.
+
+    Args:
+        site_id (int): ID del sitio al que pertenece la reseña.
+        review_id (int): ID de la reseña a obtener.
+
+    Returns:
+        Response: JSON con datos de la reseña (id, site_id, rating, comment,
+        inserted_at, updated_at) y código 200,
+        400 si review_id es inválido, 401 si requiere autenticación,
+        403 si no tiene permisos, o 404 si no existe el sitio o la reseña.
     """
 
     # Validar site_id existente

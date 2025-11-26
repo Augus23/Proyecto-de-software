@@ -92,11 +92,16 @@ def _apply_simple_filters(query, filtros: Dict):
             _ilike(Sitio.estado_conservacion, filtros["estado"])
         )
 
-    vis = (filtros.get("visible") or "").strip().lower()
-    if hasattr(Sitio, "visible"):
-        if vis in ("1", "true", "t", "on", "yes", "si", "sí"):
+    vis = filtros.get("visible")
+    if (
+        hasattr(Sitio, "visible")
+        and vis is not None
+        and str(vis).strip() != ""
+    ):
+        vis_norm = str(vis).strip().lower()
+        if vis_norm in ("1", "true", "t", "on", "yes", "si", "sí"):
             query = query.filter(Sitio.visible.is_(True))
-        elif vis in ("0", "false", "f", "off", "no"):
+        elif vis_norm in ("0", "false", "f", "off", "no"):
             query = query.filter(Sitio.visible.is_(False))
 
     fd = _parse_date(str(filtros.get("fecha_desde", "")))
@@ -231,6 +236,10 @@ def build_sitios_query(filtros: Dict):
     - order_by o (orden_campo + orden_direccion)
     """
     query = db.session.query(Sitio).filter(Sitio.eliminado.is_(False))
+    # Filtro global opcional: sólo sitios visibles en el portal público
+    if filtros.get("solo_visibles"):
+        if hasattr(Sitio, "visible"):
+            query = query.filter(Sitio.visible.is_(True))
     query = _apply_text_filter(query, filtros.get("texto"))
     query = _apply_simple_filters(query, filtros)
     query = _apply_tags_filter(query, filtros.get("tags") or [])

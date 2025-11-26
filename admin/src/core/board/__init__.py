@@ -543,31 +543,36 @@ def get_review_by_user_and_site(user_id: int, site_id: int):
 
 def actualizar_promedio_sitio(sitio_id):
     """Recalcula el promedio de calificaciones de un sitio.
-    
+
     Args:
         sitio_id (int): ID del sitio a actualizar.
-    
+
     Returns:
         tuple[float, int]: Promedio y cantidad de reseñas aprobadas.
     """
-    resultado = db.session.query(
-        func.avg(Review.puntuacion).label('promedio'),
-        func.count(Review.id).label('total')
-    ).filter(
-        Review.sitio_id == sitio_id,
-        Review.estado == ReviewStatus.Aprobada,
-        Review.eliminada.is_(False)
-    ).first()
-    
+    resultado = (
+        db.session.query(
+            func.avg(Review.puntuacion).label("promedio"),
+            func.count(Review.id).label("total"),
+        )
+        .filter(
+            Review.sitio_id == sitio_id,
+            Review.estado == ReviewStatus.Aprobada,
+            Review.eliminada.is_(False),
+        )
+        .first()
+    )
+
     promedio = float(resultado.promedio) if resultado.promedio else 0.0
     total = int(resultado.total) if resultado.total else 0
-    
+
     sitio = get_sitio_by_id(sitio_id)
     if sitio:
         sitio.puntaje_promedio = round(promedio, 2)
         db.session.commit()
-    
+
     return promedio, total
+
 
 def approve_review(review_id):
     """Aprueba una reseña pendiente.
@@ -903,50 +908,59 @@ def toggle_favorito(sitio_id: int, user_id: int) -> bool:
 
 
 def get_favoritos_by_user(
-    user_id: int, limit: int, offset: int
+    user_id: int, limit: int, offset: int, only_visible: bool = False
 ) -> list[Sitio]:
     """Obtiene la lista de sitios favoritos de un usuario.
 
     Args:
         user_id (int): ID del usuario.
+        only_visible (bool): Si es True, filtra sólo sitios visibles.
 
     Returns:
         list[Sitio]: Lista de sitios favoritos del usuario.
     """
-    favoritos = (
+    query = (
         db.session.query(Sitio)
         .join(Favorito, Favorito.sitio_id == Sitio.id)
         .filter(Favorito.user_id == user_id, Sitio.eliminado.is_(False))
-        .order_by(asc(Sitio.nombre))
-        .limit(limit)
-        .offset(offset)
-        .all()
+    )
+    if only_visible and hasattr(Sitio, "visible"):
+        query = query.filter(Sitio.visible.is_(True))
+
+    favoritos = (
+        query.order_by(asc(Sitio.nombre)).limit(limit).offset(offset).all()
     )
     return favoritos
 
 
-def count_favoritos_by_user(user_id):
+def count_favoritos_by_user(user_id, only_visible: bool = False):
     """Cuenta el total de favoritos de un usuario.
 
     Args:
         user_id (int): ID del usuario.
+        only_visible (bool): Si True, cuenta sólo los visibles.
 
     Returns:
-        int: Cantidad total de favoritos.
+        int: Cantidad total de favoritos (según el filtro).
     """
-    return db.session.query(Favorito).filter_by(user_id=user_id).count()
+    q = db.session.query(Favorito).filter_by(user_id=user_id)
+    if only_visible and hasattr(Sitio, "visible"):
+        q = q.join(Sitio, Favorito.sitio_id == Sitio.id).filter(
+            Sitio.eliminado.is_(False), Sitio.visible.is_(True)
+        )
+        return q.count()
+    return q.count()
 
 
-def incrementar_visitas(sitio_id):
+def incrementar_visitas(sitio):
     """Incrementa el contador de visitas de un sitio.
 
     Args:
-        sitio_id (int): ID del sitio.
+        sitio (Sitio): Instancia del sitio a actualizar.
 
     Returns:
-        Sitio | None: Sitio actualizado o None si no existe.
+        Sitio: Sitio actualizado con visitas incrementadas.
     """
-    sitio = get_sitio_by_id(sitio_id)
     if sitio and not sitio.eliminado:
         sitio.visitas = (sitio.visitas or 0) + 1
         db.session.commit()

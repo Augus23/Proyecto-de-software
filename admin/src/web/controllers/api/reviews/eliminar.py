@@ -1,24 +1,44 @@
-from flask import session, jsonify
+from flask import jsonify
 from src.core import board
 from src.web.controllers.api.reviews.listar import reviews_api
 from src.web.controllers.api.auth.helpers import require_public_auth
 
 
 def _json_error(code: str, message: str, http=400):
+    """Genera una respuesta JSON de error estandarizada.
+
+    Crea un diccionario de error con el formato esperado por la API
+    y lo convierte en una respuesta JSON con el código HTTP apropiado.
+
+    Args:
+        code (str): Código de error identificador.
+        message (str): Mensaje descriptivo del error.
+        http (int): Código de estado HTTP (default: 400).
+
+    Returns:
+        tuple: Tupla con (Response JSON, código HTTP).
+    """
     return jsonify({"error": {"code": code, "message": message}}), http
 
 
 @reviews_api.delete("/<int:site_id>/reviews/<int:review_id>")
 @require_public_auth
 def delete_site_review(site_id: int, review_id: int, current_user):
-    """DELETE /api/sites/<site_id>/reviews/<review_id>
-    Elimina (lógicamente) una reseña por su ID.
+    """Elimina (lógicamente) una reseña por su ID.
 
-    Reglas:
-      - Requiere sesión (user_id en cookie).
-      - Solo el autor puede eliminar su reseña.
-      - Si la reseña no existe o ya está eliminada, 404.
-      - 204 sin contenido en éxito.
+    Permite al autor de una reseña eliminarla. Solo el usuario que creó
+    la reseña puede eliminarla. La eliminación es lógica (soft delete).
+
+    Args:
+        site_id (int): ID del sitio al que pertenece la reseña.
+        review_id (int): ID de la reseña a eliminar.
+        current_user: Usuario autenticado inyectado por el decorador.
+
+    Returns:
+        Response: 204 sin contenido si tiene éxito,
+        401 si no está autenticado, 403 si no es el autor,
+        404 si la reseña no existe o ya está eliminada,
+        o 500 si ocurre un error del servidor.
     """
     user_id = int(current_user.id)
     if not user_id:
