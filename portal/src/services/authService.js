@@ -1,6 +1,7 @@
 import { ref } from 'vue'
+import constants from "@/constants.js";
 
-const API_URL = "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"
+const API_URL = constants.API_BASE; 
 
 export const user = ref(null)
 export const loading = ref(true)

@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 from flask_session import Session
 from src.core import database
 from src.web.handlers import error
@@ -33,16 +33,33 @@ def create_app(env="development", static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
+    # ✅ Usar orígenes desde la configuración (dev y prod)
     CORS(
-    app,
-    resources={r"/api/*": {
-        "origins": [
-            "https://grupo07.proyecto2025.linti.unlp.edu.ar",
-            "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"
-        ]
-    }},
-    supports_credentials=True,
+        app,
+        resources={
+            r"/api/*": {
+                "origins": app.config.get("CORS_ORIGINS", []),
+            }
+        },
+        supports_credentials=True,
     )
+
+
+    @app.after_request
+    def add_cors_headers(resp):
+        origin = request.headers.get("Origin")
+        allowed = set(app.config.get("CORS_ORIGINS", []))
+        if origin in allowed:
+            resp.headers["Access-Control-Allow-Origin"] = origin
+            resp.headers["Vary"] = "Origin"
+            resp.headers["Access-Control-Allow-Credentials"] = "true"
+            resp.headers["Access-Control-Allow-Headers"] = (
+                "Content-Type, Authorization, X-Requested-With"
+            )
+            resp.headers["Access-Control-Allow-Methods"] = (
+                "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+            )
+        return resp
 
     # Initialize session
     session_manager.init_app(app)
