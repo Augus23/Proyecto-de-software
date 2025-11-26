@@ -41,13 +41,13 @@ def list_user_favorites(current_user):
         # Calcular offset
         offset = (page - 1) * per_page
 
-        # Obtener favoritos paginados
+        # Obtener favoritos paginados (solo sitios visibles en portal público)
         sitios_favoritos = board.get_favoritos_by_user(
-            user_id, per_page, offset
+            user_id, per_page, offset, only_visible=True
         )
 
-        # Contar total con función específica
-        total = board.count_favoritos_by_user(user_id)
+        # Contar total (coincidente con el filtro visible)
+        total = board.count_favoritos_by_user(user_id, only_visible=True)
 
         items = []
         for sitio in sitios_favoritos:

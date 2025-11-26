@@ -8,6 +8,7 @@ const routes = [
   { path: "/", name: "Home", component: HomePage },
   { path: "/sitios", name: "SitesList", component: SitesList },
   { path: "/sitios/:id", name: "SitesDetail", component: SitesDetail },
+  { path: "/contacto", name: "Contacto", component: () => import("@/pages/Contacto.vue") },
   { path: "/listado", redirect: { name: "SitesList" } }, // redirect compatible con enlaces existentes
   {
     path: "/sitios/:siteId/reviews",

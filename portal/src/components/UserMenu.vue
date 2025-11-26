@@ -1,6 +1,6 @@
 <template>
   <div class="user-menu">
-    <a :href="`http://localhost:5000/api/auth/google`">
+    <a :href="`https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google`">
       Continuar con Google
     </a>
   </div>

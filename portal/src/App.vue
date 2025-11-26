@@ -294,7 +294,8 @@ watch(() => route.path, () => {
 });
 
 function loginWithGoogle() {
-  window.location.href = 'http://localhost:5000/api/auth/google';
+  // Ir directo al backend para OAuth
+  window.location.href = 'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google';
 }
 
 function toggleUserMenu(event) {

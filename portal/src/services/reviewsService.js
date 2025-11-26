@@ -4,7 +4,8 @@
 
 import { user } from "./authService";
 
-const API_BASE = 'http://localhost:5000';
+import constants from "@/constants.js";
+const API_BASE = constants.API_BASE;
 
 function base() { return API_BASE.replace(/\/+$/, ''); }
 function sitePath(siteId) { return `${base()}/api/sites/${encodeURIComponent(siteId)}`; }

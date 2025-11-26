@@ -92,11 +92,16 @@ def _apply_simple_filters(query, filtros: Dict):
             _ilike(Sitio.estado_conservacion, filtros["estado"])
         )
 
-    vis = (filtros.get("visible") or "").strip().lower()
-    if hasattr(Sitio, "visible"):
-        if vis in ("1", "true", "t", "on", "yes", "si", "sí"):
+    vis = filtros.get("visible")
+    if (
+        hasattr(Sitio, "visible")
+        and vis is not None
+        and str(vis).strip() != ""
+    ):
+        vis_norm = str(vis).strip().lower()
+        if vis_norm in ("1", "true", "t", "on", "yes", "si", "sí"):
             query = query.filter(Sitio.visible.is_(True))
-        elif vis in ("0", "false", "f", "off", "no"):
+        elif vis_norm in ("0", "false", "f", "off", "no"):
             query = query.filter(Sitio.visible.is_(False))
 
     fd = _parse_date(str(filtros.get("fecha_desde", "")))

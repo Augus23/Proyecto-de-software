@@ -4,36 +4,46 @@
       <h2 class="section-title">{{ title }}</h2>
 
       <div class="header-right">
-        <button v-if="showViewAll" class="btn-view-all" @click="$emit('view-all')">Ver todo</button>
-        <div class="actions">
-          <button class="btn-icon" @click="scrollPrev" :aria-label="`Anterior ${title}`">‹</button>
-          <button class="btn-icon" @click="scrollNext" :aria-label="`Siguiente ${title}`">›</button>
-        </div>
+        <button v-if="showViewAll" class="btn-view-all" @click="$emit('view-all')">
+          Ver todo
+        </button>
       </div>
     </div>
 
     <div v-if="loading" class="loading">Cargando...</div>
     <div v-else-if="!sites || sites.length === 0" class="empty">No hay sitios disponibles.</div>
 
-    <div v-else class="carousel" ref="track" @scroll="onScroll">
-      <div class="carousel-track">
-        <SiteCard
-          v-for="s in sites"
-          :key="s.id ?? s._id"
-          :site="s"
-          class="carousel-item"
-        />
-      </div>
-    </div>
+    <div v-else class="carousel-container">
+      <!-- Botón izquierdo -->
+      <button 
+        v-if="canSlide" 
+        class="nav-btn nav-left" 
+        @click="scrollPrev" 
+        :aria-label="`Anterior ${title}`"
+      >‹</button>
 
-    <div class="dots" v-if="sites && sites.length > 0">
-      <button
-        v-for="(dot, i) in pages"
-        :key="i"
-        :class="['dot', { active: i === currentPage }]"
-        @click="goToPage(i)"
-        :aria-label="`Ir a página ${i + 1} de ${title}`"
-      />
+      <div 
+        class="carousel" 
+        ref="track" 
+        @scroll="onScroll"
+      >
+        <div class="carousel-track">
+          <SiteCard
+            v-for="s in sites"
+            :key="s.id ?? s._id"
+            :site="s"
+            class="carousel-item"
+          />
+        </div>
+      </div>
+
+      <!-- Botón derecho -->
+      <button 
+        v-if="canSlide" 
+        class="nav-btn nav-right" 
+        @click="scrollNext" 
+        :aria-label="`Siguiente ${title}`"
+      >›</button>
     </div>
   </section>
 </template>
@@ -48,62 +58,77 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   showViewAll: { type: Boolean, default: true }
 });
+
 defineEmits(["view-all"]);
 
 const track = ref(null);
 const currentPage = ref(0);
-const vw = ref(1024);
+const vw = ref(window.innerWidth || 1024);
 
-// Scroll helpers
-function scrollNext() {
-  if (!track.value) return;
+const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
+
+const canSlide = computed(() => {
+  const items = Array.isArray(props.sites) ? props.sites.length : 0;
+  return items > visibleCount.value;
+});
+
+const pages = computed(() => {
+  const items = Array.isArray(props.sites) ? props.sites.length : 0;
+  if (items <= visibleCount.value) return 1;
+  
+  return Math.ceil(items / visibleCount.value);
+});
+
+function goToPage(pageIndex) {
+  if (!track.value || !canSlide.value) return;
+  
+  const targetPage = Math.max(0, Math.min(pageIndex, pages.value - 1));
+  currentPage.value = targetPage;
+  
   const w = track.value.clientWidth || 1;
-  track.value.scrollBy({ left: w, behavior: "smooth" });
+  track.value.scrollTo({ left: targetPage * w, behavior: "smooth" });
 }
+
+function scrollNext() {
+  goToPage(currentPage.value + 1);
+}
+
 function scrollPrev() {
-  if (!track.value) return;
-  const w = track.value.clientWidth || 1;
-  track.value.scrollBy({ left: -w, behavior: "smooth" });
+  goToPage(currentPage.value - 1);
 }
 
 function onScroll() {
   if (!track.value) return;
   const w = track.value.clientWidth || 1;
-  const page = Math.round((track.value.scrollLeft || 0) / w);
-  currentPage.value = page;
+  const scrollLeft = track.value.scrollLeft || 0;
+  const page = Math.round(scrollLeft / w);
+  const newPage = Math.max(0, Math.min(page, pages.value - 1));
+  
+  if (newPage !== currentPage.value) {
+    currentPage.value = newPage;
+  }
 }
 
-const pages = computed(() => {
-  const items = Array.isArray(props.sites) ? props.sites.length : 0;
-  const visible = vw.value >= 640 ? 4 : 2; // antes 3 -> ahora 4
-  return Math.max(1, Math.ceil(items / visible));
-});
-
-function goToPage(i) {
-  if (!track.value) return;
-  const w = track.value.clientWidth || 1;
-  track.value.scrollTo({ left: i * w, behavior: "smooth" });
-  currentPage.value = i;
-}
-
-// reaccionar a cambios de lista
 watch(
   () => props.sites,
   async () => {
+    currentPage.value = 0;
     await nextTick();
-    setTimeout(() => onScroll(), 50);
-  },
-  { immediate: true }
+    if (track.value) {
+      track.value.scrollTo({ left: 0, behavior: "auto" });
+    }
+  }
 );
 
 function onResize() {
   vw.value = window.innerWidth || 1024;
-  onScroll();
+  setTimeout(() => {
+    goToPage(currentPage.value);
+  }, 100);
 }
 
 onMounted(() => {
   onResize();
-  setTimeout(() => onScroll(), 50);
   window.addEventListener("resize", onResize, { passive: true });
 });
 
@@ -116,23 +141,27 @@ onBeforeUnmount(() => {
 .section {
   margin: 1rem 0;
 }
+
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0.6rem;
 }
+
 .section-title {
   font-size: 1.1rem;
   font-weight: 600;
   margin: 0;
   color: #0f172a;
 }
+
 .header-right {
-  display:flex;
-  align-items:center;
-  gap:0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
+
 .btn-view-all {
   background: transparent;
   border: none;
@@ -142,70 +171,92 @@ onBeforeUnmount(() => {
   padding: 0.25rem 0.5rem;
   border-radius: 6px;
 }
-.btn-view-all:hover { background: rgba(37,99,235,0.06); }
-
-.actions {
-  display: flex;
-  gap: 0.4rem;
+.btn-view-all:hover { 
+  background: rgba(37,99,235,0.06); 
 }
-.btn-icon {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  color: #111827;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.btn-icon:hover { background:#f3f4f6; }
 
 .loading, .empty {
   color: #374151;
   padding: 0.75rem 0;
 }
 
-/* Carousel */
+.carousel-container {
+  position: relative;
+  width: 100%;
+}
+
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #e5e7eb;
+  color: #111827;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+
+.nav-btn:hover {
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.nav-left {
+  left: -20px;
+}
+
+.nav-right {
+  right: -20px;
+}
+
 .carousel {
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   width: 100%;
   -webkit-overflow-scrolling: touch;
+  touch-action: auto;
+  scroll-snap-type: x mandatory;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
+.carousel::-webkit-scrollbar { 
+  display: none; 
+}
+
 .carousel-track {
   display: flex;
   gap: 0.75rem;
   padding: 0.25rem 0;
   will-change: transform;
 }
+
 .carousel-item {
   flex: 0 0 calc(50% - 0.375rem);
   max-width: calc(50% - 0.375rem);
+  scroll-snap-align: start;
 }
+
 @media (min-width: 640px) {
   .carousel-item {
-    flex: 0 0 calc(25% - 0.5625rem);  /* 4 por vista */
+    flex: 0 0 calc(25% - 0.5625rem);
     max-width: calc(25% - 0.5625rem);
+    scroll-snap-align: start;
   }
 }
 
-/* Puntos / Dots */
-.dots {
-  display:flex;
-  gap:0.5rem;
-  justify-content:center;
-  margin-top:0.6rem;
+@media (max-width: 640px) {
+  .nav-btn {
+    display: none;
+  }
 }
-.dot {
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  background:#d1d5db;
-  border:none;
-  cursor:pointer;
-}
-.dot.active { background:#2563eb; }
 </style>

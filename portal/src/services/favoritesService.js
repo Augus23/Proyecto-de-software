@@ -1,9 +1,11 @@
+const API_URL = "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar"  // ✅ AGREGADO
+
 /**
  * Lista todos los favoritos del usuario autenticado
  */
 export async function listUserFavorites(page = 1, perPage = 20) {
   const res = await fetch(
-    `/api/me/favorites?page=${page}&per_page=${perPage}`,
+    `${API_URL}/api/me/favorites?page=${page}&per_page=${perPage}`,  // ✅ CON API_URL
     { credentials: "include" }
   );
   
@@ -19,7 +21,7 @@ export async function listUserFavorites(page = 1, perPage = 20) {
  */
 export async function checkFavorite(siteId) {
   const res = await fetch(
-    `/api/sites/${siteId}/favorite`,
+    `${API_URL}/api/sites/${siteId}/favorite`,  // ✅ CON API_URL
     { credentials: "include" }
   );
   
@@ -39,7 +41,7 @@ export async function checkFavorite(siteId) {
  */
 export async function addFavorite(siteId) {
   const res = await fetch(
-    `/api/sites/${siteId}/favorite`,
+    `${API_URL}/api/sites/${siteId}/favorite`,  // ✅ CON API_URL
     {
       method: "PUT",
       credentials: "include",
@@ -58,7 +60,7 @@ export async function addFavorite(siteId) {
  */
 export async function removeFavorite(siteId) {
   const res = await fetch(
-    `/api/sites/${siteId}/favorite`,
+    `${API_URL}/api/sites/${siteId}/favorite`,  // ✅ CON API_URL
     {
       method: "DELETE",
       credentials: "include",

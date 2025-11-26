@@ -1,206 +1,386 @@
 <template>
-  <div class="carousel" v-if="images?.length">
-    <button class="nav prev" @click="prev" aria-label="Imagen anterior">‹</button>
+  <div class="carousel-wrapper" v-if="images?.length">
+    <div class="carousel-header" v-if="title || showViewAll">
+      <h3 v-if="title" class="carousel-title">{{ title }}</h3>
 
-    <div class="viewport">
-      <div class="track" :style="trackStyle">
-        <div v-for="img in images" :key="img.id || img.url" class="slide">
-          <img :src="img.url" :alt="img.alt" loading="lazy" />
-        </div>
+      <div class="header-right">
+        <button v-if="showViewAll" class="btn-view-all" @click="$emit('view-all')">
+          Ver todo
+        </button>
       </div>
     </div>
 
-    <button class="nav next" @click="next" aria-label="Imagen siguiente">›</button>
+    <div class="carousel-container">
+      <!-- Botón izquierdo -->
+      <button 
+        v-if="canSlide" 
+        class="nav-btn nav-left" 
+        @click="scrollPrev" 
+        :aria-label="`Anterior ${title}`"
+      >‹</button>
+
+      <div
+        class="carousel"
+        ref="track"
+        @scroll="onScroll"
+        @mouseenter="stopAuto"
+        @mouseleave="startAuto"
+      >
+        <div class="carousel-track">
+          <div
+            v-for="img in images"
+            :key="img.id || img.url"
+            class="carousel-item"
+          >
+            <div class="slide">
+              <img :src="img.url" :alt="img.alt" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón derecho -->
+      <button 
+        v-if="canSlide" 
+        class="nav-btn nav-right" 
+        @click="scrollNext" 
+        :aria-label="`Siguiente ${title}`"
+      >›</button>
+    </div>
+
+    <div class="dots" v-if="canSlide && pages > 1">
+      <button
+        v-for="i in pages"
+        :key="i-1"
+        :class="['dot', { active: (i-1) === currentPage }]"
+        @click="goToPage(i-1)"
+        :aria-label="`Ir a página ${i}`"
+      >
+        <span class="dot-inner"></span>
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 
 const props = defineProps({
   images: { type: Array, default: () => [] },
-  slideWidth: { type: Number, default: 200 },
   autoPlay: { type: Boolean, default: true },
-  interval: { type: Number, default: 5000 }
+  interval: { type: Number, default: 4000 },
+  title: { type: String, default: "" },
+  showViewAll: { type: Boolean, default: false }
 });
+const emit = defineEmits(["view-all"]);
 
-const currentIndex = ref(0);
-
-// Calcular cuántas imágenes caben en el viewport
-const maxIndex = computed(() => {
-  if (!props.images.length) return 0;
-  // Calcular ancho real del viewport (restando padding de 56px cada lado)
-  const viewportWidth = window.innerWidth > 768 
-    ? window.innerWidth - 200  // desktop: margen generoso
-    : window.innerWidth - 150; // móvil
-  
-  const visibleSlides = Math.floor(viewportWidth / props.slideWidth);
-  
-  // Si hay menos imágenes que las que caben, maxIndex = 0 (no desplazar)
-  if (props.images.length <= visibleSlides) return 0;
-  
-  return props.images.length - visibleSlides;
-});
-
-const trackStyle = computed(() => ({
-  transform: `translateX(-${currentIndex.value * props.slideWidth}px)`
-}));
-
-function next() {
-  if (!props.images.length) return;
-  if (currentIndex.value < maxIndex.value) {
-    currentIndex.value++;
-  } else {
-    currentIndex.value = 0; // volver al inicio
-  }
-}
-function prev() {
-  if (!props.images.length) return;
-  if (currentIndex.value > 0) {
-    currentIndex.value--;
-  } else {
-    currentIndex.value = maxIndex.value; // ir al final
-  }
-}
-function go(i) {
-  if (i >= 0 && i <= maxIndex.value) currentIndex.value = i;
-}
-
+const track = ref(null);
+const currentPage = ref(0);
+const vw = ref(window.innerWidth || 1024);
 let timer = null;
-function start() {
-  // Solo hacer autoplay si hay suficientes imágenes para desplazar
-  if (props.autoPlay && maxIndex.value > 0) {
-    timer = setInterval(next, props.interval);
+
+const visibleCount = computed(() => (vw.value >= 640 ? 4 : 2));
+
+const canSlide = computed(() => {
+  const items = Array.isArray(props.images) ? props.images.length : 0;
+  return items > visibleCount.value;
+});
+
+const pages = computed(() => {
+  const items = Array.isArray(props.images) ? props.images.length : 0;
+  if (items <= visibleCount.value) return 1;
+  
+  // Dividir total de items entre items visibles y redondear hacia arriba
+  return Math.ceil(items / visibleCount.value);
+});
+
+/* Función unificada para ir a una página */
+function goToPage(pageIndex, resetTimer = false) {
+  if (!track.value || !canSlide.value) return;
+  
+  const targetPage = Math.max(0, Math.min(pageIndex, pages.value - 1));
+  currentPage.value = targetPage;
+  
+  const w = track.value.clientWidth || 1;
+  track.value.scrollTo({ left: targetPage * w, behavior: "smooth" });
+  
+  if (resetTimer) {
+    stopAuto();
+    startAuto();
   }
 }
-function stop() {
-  if (timer) { clearInterval(timer); timer = null; }
+
+function scrollNext() {
+  goToPage(currentPage.value + 1, true);
 }
 
-onMounted(start);
-onBeforeUnmount(stop);
-watch(() => props.images.length, () => {
-  currentIndex.value = 0;
-  stop(); start();
+function scrollPrev() {
+  goToPage(currentPage.value - 1, true);
+}
+
+function onScroll() {
+  if (!track.value) return;
+  const w = track.value.clientWidth || 1;
+  const scrollLeft = track.value.scrollLeft || 0;
+  const page = Math.round(scrollLeft / w);
+  const newPage = Math.max(0, Math.min(page, pages.value - 1));
+  
+  if (newPage !== currentPage.value) {
+    currentPage.value = newPage;
+  }
+}
+
+function startAuto() {
+  stopAuto();
+  if (props.autoPlay && canSlide.value && pages.value > 1) {
+    timer = setInterval(() => {
+      const nextPage = (currentPage.value + 1) % pages.value;
+      goToPage(nextPage, false);
+    }, props.interval);
+  }
+}
+
+function stopAuto() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+}
+
+/* Scroll inicial con behavior auto */
+watch(
+  () => props.images,
+  async () => {
+    currentPage.value = 0;
+    await nextTick();
+    if (track.value) {
+      track.value.scrollTo({ left: 0, behavior: "auto" });
+    }
+    setTimeout(() => {
+      stopAuto();
+      startAuto();
+    }, 100);
+  }
+);
+
+function onResize() {
+  vw.value = window.innerWidth || 1024;
+  setTimeout(() => {
+    goToPage(currentPage.value, false);
+    stopAuto();
+    startAuto();
+  }, 100);
+}
+
+onMounted(() => {
+  onResize();
+  setTimeout(() => {
+    startAuto();
+  }, 100);
+  window.addEventListener("resize", onResize, { passive: true });
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", onResize);
+  stopAuto();
 });
 </script>
 
 <style scoped>
-.carousel {
+.carousel-wrapper { width: 100%; }
+
+.carousel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+.carousel-title { font-size: 1.1rem; font-weight: 600; margin: 0; color: #0f172a; }
+.header-right { display:flex; align-items:center; gap:0.5rem; }
+
+.btn-view-all {
+  background: transparent;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+.btn-view-all:hover { background: rgba(37,99,235,0.06); }
+
+/* Contenedor del carrusel con botones */
+.carousel-container {
   position: relative;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  padding: .75rem .75rem 1rem;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.06);
-  overflow: visible;
+  width: 100%;
 }
 
-.viewport {
-  overflow-x: hidden;
+/* Botones de navegación laterales */
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #e5e7eb;
+  color: #111827;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+
+.nav-btn:hover {
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.nav-left {
+  left: -20px;
+}
+
+.nav-right {
+  right: -20px;
+}
+
+.carousel {
+  overflow-x: auto;
   overflow-y: hidden;
   width: 100%;
-  padding: 0 56px;
-  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  touch-action: auto;
+  scroll-snap-type: x mandatory;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.carousel::-webkit-scrollbar { display: none; }
+
+.carousel-track {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+  will-change: transform;
 }
 
-.track {
-  display: flex;
-  flex-wrap: nowrap;
-  transition: transform 0.3s ease;
-  gap: 8px;
+.carousel-item {
+  flex: 0 0 calc(50% - 0.375rem);
+  max-width: calc(50% - 0.375rem);
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .carousel-item {
+    flex: 0 0 calc(25% - 0.5625rem);
+    max-width: calc(25% - 0.5625rem);
+    scroll-snap-align: start;
+  }
 }
 
 .slide {
-  flex: 0 0 auto;
-  width: 200px;
+  width: 100%;
   height: 140px;
   border-radius: 8px;
   background: #f3f4f6;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
 }
 .slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  display:block;
 }
 
-.nav {
-  position: absolute;
-  top: calc(50% - 18px);
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: rgba(0,0,0,.35);
-  color: #fff;
-  font-size: 20px;
-  border-radius: 50%;
-  cursor: pointer;
+/* Indicadores mejorados */
+.dots {
   display: flex;
-  align-items: center;
+  gap: 0.5rem;
   justify-content: center;
-  backdrop-filter: blur(2px);
-  transition: background .2s;
-  z-index: 20;
-  pointer-events: auto;
-}
-.nav:hover { background: rgba(0,0,0,.55); }
-.nav.prev { left: 12px; }
-.nav.next { right: 12px; }
-
-/* RESPONSIVE */
-@media (max-width: 768px) {
-  .carousel {
-    padding: 0.5rem 0.5rem 0.75rem;
-    border-radius: 8px;
-  }
-  
-  .viewport {
-    padding: 0 48px;
-  }
-  
-  .slide {
-    width: 150px;
-    height: 100px;
-  }
-  
-  .nav {
-    width: 32px;
-    height: 32px;
-    top: calc(50% - 16px);
-    font-size: 18px;
-  }
-  
-  .nav.prev { left: 8px; }
-  .nav.next { right: 8px; }
+  align-items: center;
+  margin-top: 1rem;
+  padding: 0.5rem;
 }
 
-@media (max-width: 480px) {
-  .viewport {
-    padding: 0 40px;
+.dot {
+  width: 32px;
+  height: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.dot-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #cbd5e1;
+  border-radius: 4px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.dot:hover .dot-inner {
+  background: #94a3b8;
+  transform: scaleY(1.2);
+}
+
+.dot.active {
+  width: 32px;
+}
+
+.dot.active .dot-inner {
+  background: #2563eb;
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+}
+
+/* Animación de progreso para el dot activo con autoplay */
+.dot.active .dot-inner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+  animation: progress 4s linear;
+}
+
+@keyframes progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Responsive: ocultar botones en mobile */
+@media (max-width: 640px) {
+  .nav-btn {
+    display: none;
   }
   
-  .slide {
-    width: 120px;
-    height: 80px;
-    border-radius: 6px;
+  .dot {
+    width: 24px;
+    height: 6px;
   }
   
-  .track {
-    gap: 6px;
+  .dot.active {
+    width: 24px;
   }
   
-  .nav {
-    width: 28px;
-    height: 28px;
-    font-size: 16px;
+  .dots {
+    gap: 0.4rem;
+    margin-top: 0.75rem;
   }
-  
-  .nav.prev { left: 6px; }
-  .nav.next { right: 6px; }
 }
 </style>
