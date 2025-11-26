@@ -22,9 +22,9 @@
             </select>
         </div>
 
-        <div class="col-6 col-md-2">
-            <label class="form-label small">Sitio ID</label>
-            <input name="sitio_id" value="{{ filtros.sitio_id }}" class="form-control" placeholder="id">
+        <div class="col-12 col-md-3">
+            <label class="form-label small">Sitio</label>
+            <input name="sitio_nombre" value="{{ filtros.sitio_nombre }}" class="form-control" placeholder="nombre del sitio">
         </div>
 
         <div class="col-6 col-md-3">
@@ -62,10 +62,10 @@
         <tr>
             <td data-label="Fecha">{{ r.inserted_at.strftime('%d/%m/%Y %H:%M') if r.inserted_at else '-' }}</td>
             <td data-label="Sitio">
-                {% if r.sitio_nombre %}
-                    <a href="{{ url_for('gestion_sitios.show', id=r.sitio_id) }}">{{ r.sitio_nombre }}</a>
+                {% if r.sitio and r.sitio.nombre %}
+                    <a href="{{ url_for('gestion_sitios.show', id=r.sitio.id) }}">{{ r.sitio.nombre }}</a>
                 {% else %}
-                    {{ r.sitio_id }}
+                    {{ r.sitio_nombre }}
                 {% endif %}
             </td>
             <td data-label="Usuario">{{ r.user.email or (r.user.name ~ ' ' ~ r.user.surname) }}</td>

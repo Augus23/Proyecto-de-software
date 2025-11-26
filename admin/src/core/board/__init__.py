@@ -515,11 +515,14 @@ def get_review_by_id(id):
     Returns:
         Review | None: Instancia encontrada o None si no existe.
     """
-    return (
+    q = (
         db.session.query(Review)
+        .join(Review.user)
+        .join(Review.sitio)
+        .options(contains_eager(Review.user), contains_eager(Review.sitio))
         .filter(Review.id == id, Review.eliminada.is_(False))
-        .first()
     )
+    return q.first()
 
 
 def get_review_by_user_and_site(user_id: int, site_id: int):
@@ -681,7 +684,12 @@ def list_reviews(filtros: dict, limit: int, offset: int):
             if filtros["estado"] in ReviewStatus.__members__:
                 q = q.filter(Review.estado == ReviewStatus[filtros["estado"]])
 
-    if filtros.get("sitio_id"):
+    # Filtro por nombre del sitio (preferente)
+    if filtros.get("sitio_nombre"):
+        txt = f"%{filtros['sitio_nombre']}%"
+        q = q.filter(func.lower(Sitio.nombre).like(txt.lower()))
+    # Compatibilidad: permitir sitio_id si vino de enlaces anteriores
+    elif filtros.get("sitio_id"):
         try:
             q = q.filter(Review.sitio_id == int(filtros["sitio_id"]))
         except ValueError:

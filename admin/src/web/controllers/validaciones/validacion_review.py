@@ -30,7 +30,7 @@ def construir_filtros_reviews(
 
     filtros = {
         "estado": (args.get("estado", "") or "").strip(),
-        "sitio_id": (args.get("sitio_id", "") or "").strip(),
+        "sitio_nombre": (args.get("sitio_nombre", "") or "").strip(),
         "usuario": (args.get("usuario", "") or "").strip(),
         "calificacion": (args.get("calificacion", "") or "").strip(),
         "puntuacion_min": (args.get("puntuacion_min", "") or "").strip(),
