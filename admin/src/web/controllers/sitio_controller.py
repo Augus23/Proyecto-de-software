@@ -545,7 +545,16 @@ def show(id):
 @login_required
 @has_permission(permiso_code='site_update')
 def add_images(id):
-    # renderiza una página simple con formulario para subir imágenes al sitio
+    """
+    Muestra el formulario para agregar imágenes a un sitio.
+
+    Args:
+        id (int): ID del sitio al que se agregarán imágenes.
+
+    Returns:
+        Response: Renderiza 'gestion_sitios/images.html' con los datos del
+        sitio o redirige a la lista si no se encuentra.
+    """
     sitio = board.get_sitio_by_id(id)
     if sitio is None:
         flash("Sitio no encontrado.", "error")
@@ -553,6 +562,23 @@ def add_images(id):
     return render_template("gestion_sitios/images.html", sitio=sitio)
 
 def validarImagen(image,sitio):
+    """
+    Valida el formato y tamaño de una imagen antes de subirla.
+
+    Verifica que la imagen tenga un formato válido (JPG, PNG, WEBP, JPEG) y
+    que no supere el tamaño máximo permitido de 5MB.
+
+    Args:
+        image (FileStorage): Archivo de imagen a validar.
+        sitio (Sitio): Sitio al que pertenecerá la imagen (para contexto).
+
+    Returns:
+        int: Tamaño de la imagen en bytes.
+
+    Raises:
+        Exception: Si la imagen no cumple con los requisitos de formato o
+        tamaño.
+    """
     FORMATOS_VALIDOS = ["image/jpg", "image/png", "image/webp", "image/jpeg"]
     if not image:
         raise Exception("Debe seleccionar una imagen")
@@ -569,6 +595,23 @@ def validarImagen(image,sitio):
     return size
 
 def subidaImagen(portrait,image,sitio,size,order,data):
+    """
+    Sube una imagen al bucket de MinIO y registra su información en la BD.
+
+    Genera un nombre único para evitar colisiones, sube el archivo al bucket
+    y crea un registro en la base de datos con los metadatos de la imagen.
+
+    Args:
+        portrait (bool): Si la imagen es la portada del sitio.
+        image (FileStorage): Archivo de imagen a subir.
+        sitio (Sitio): Sitio al que pertenece la imagen.
+        size (int): Tamaño de la imagen en bytes.
+        order (int): Orden de visualización de la imagen.
+        data (dict): Metadatos de la imagen (title, description).
+
+    Returns:
+        None: Redirige a add_images en caso de error.
+    """
     client = current_app.storage
     bucket = current_app.config["MINIO_BUCKET"]
     # Obtener extensión del archivo
@@ -596,6 +639,20 @@ def subidaImagen(portrait,image,sitio,size,order,data):
 @login_required
 @has_permission(permiso_code='site_update')
 def upload_images(id):
+    """
+    Procesa la subida de una nueva imagen para un sitio.
+
+    Valida que no se supere el límite de 10 imágenes por sitio, verifica el
+    formato y tamaño, ajusta el orden de las imágenes existentes si es
+    necesario y registra la nueva imagen en el bucket y la base de datos.
+
+    Args:
+        id (int): ID del sitio al que se agregará la imagen.
+
+    Returns:
+        Response: Redirige al formulario de imágenes del sitio con mensajes
+        de éxito o error.
+    """
     sitio = board.get_sitio_by_id(id)
     image = request.files.get("images")
     data = request.form.to_dict()
@@ -630,6 +687,19 @@ def upload_images(id):
     return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
 
 def desmarcar_otra_portada(sitio, id_imagen_portada):
+    """
+    Desmarca todas las imágenes de portada excepto la especificada.
+
+    Asegura que solo una imagen del sitio esté marcada como portada.
+
+    Args:
+        sitio (Sitio): Sitio cuyas imágenes se revisarán.
+        id_imagen_portada (int | None): ID de la imagen que debe mantener el
+        estado de portada, o None si se está marcando una nueva.
+
+    Returns:
+        None
+    """
     for imagen in sitio.imagenes:
         if imagen.portrait and imagen.id != id_imagen_portada:
             imagen.portrait = False
@@ -638,6 +708,19 @@ def desmarcar_otra_portada(sitio, id_imagen_portada):
 @login_required
 @has_permission(permiso_code='site_update')
 def update_image(id):
+    """
+    Actualiza los metadatos de una imagen existente.
+
+    Permite modificar el título, descripción y estado de portada de una
+    imagen. Si se marca como portada, desmarca automáticamente las otras.
+
+    Args:
+        id (int): ID de la imagen a actualizar.
+
+    Returns:
+        Response: Redirige al formulario de imágenes del sitio con mensaje
+        de éxito.
+    """
     data = request.form
     if data.get("portada"):
         # Si se marca como portada, desmarcar las otras
@@ -654,20 +737,58 @@ def update_image(id):
     flash("Imagen actualizada correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
 
+def eliminar_imagen_bucket(url):
+    """
+    Elimina una imagen del bucket de MinIO.
+
+    Intenta eliminar el objeto del bucket. Si falla, registra el error en logs
+    pero no interrumpe el flujo de la aplicación.
+
+    Args:
+        url (str): URL/nombre del objeto en MinIO (ej: "sitios/123/imagen.jpg").
+
+    Returns:
+        None
+    """
+    try:
+        client = current_app.storage
+        bucket = current_app.config["MINIO_BUCKET"]
+        client.remove_object(bucket, url)
+    except Exception as e:
+        current_app.logger.error(f"Error al eliminar imagen del bucket: {e}")       
+
 @bp.post("/imagenes/<int:id>/delete")
 @login_required
 @has_permission(permiso_code='site_update')
 def delete_image(id):
+    """
+    Elimina una imagen de un sitio.
+
+    No permite eliminar la imagen de portada. Ajusta el orden de las imágenes
+    restantes, elimina el registro de la base de datos y borra el archivo del
+    bucket de MinIO.
+
+    Args:
+        id (int): ID de la imagen a eliminar.
+
+    Returns:
+        Response: Redirige al formulario de imágenes del sitio con mensaje de
+        éxito o error.
+    """
     img = board.get_image_by_id(id)
     if img.portrait:
         flash("No se puede eliminar la imagen portada del sitio. Cambie la imagen portada antes de eliminar esta.", "error")
         return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id)) 
     sitio =img.sitio
+
+    image_url = img.url
+
     if img.order < len(sitio.imagenes):
         for imagen in sitio.imagenes:
             if imagen.order > img.order:
                 imagen.order -= 1
     board.delete_image(id)
+    eliminar_imagen_bucket(image_url)
     flash("Imagen eliminada correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
     
@@ -675,6 +796,20 @@ def delete_image(id):
 @login_required
 @has_permission(permiso_code='site_update')
 def replace_image(id_image):
+    """
+    Reemplaza una imagen existente por una nueva.
+
+    Mantiene el orden, estado de portada y sitio asociado. Sube la nueva
+    imagen, elimina el registro antiguo de la BD y borra el archivo antiguo
+    del bucket de MinIO.
+
+    Args:
+        id_image (int): ID de la imagen a reemplazar.
+
+    Returns:
+        Response: Redirige al formulario de imágenes del sitio con mensaje de
+        éxito o error.
+    """
     image_to_replace = board.get_image_by_id(id_image)
     sitio = board.get_sitio_by_id(image_to_replace.sitio_id)
     new_image = request.files.get("new_image")
@@ -686,7 +821,9 @@ def replace_image(id_image):
         "title":base_title, 
         "description":""
     }
+    old_image_url = image_to_replace.url
     subidaImagen(portrait,new_image,sitio,size,order,data)
     board.delete_image(id_image)
+    eliminar_imagen_bucket(old_image_url)
     flash("Imagen reemplazada correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
