@@ -51,8 +51,8 @@ def get_site_details(site_id):
             404,
         )
 
-    # Incrementar visitas usando la función de board
-    incrementar_visitas(site_id)
+    # Incrementar visitas pasando el sitio ya obtenido
+    incrementar_visitas(sitio)
 
     return (
         jsonify(

@@ -952,16 +952,15 @@ def count_favoritos_by_user(user_id, only_visible: bool = False):
     return q.count()
 
 
-def incrementar_visitas(sitio_id):
+def incrementar_visitas(sitio):
     """Incrementa el contador de visitas de un sitio.
 
     Args:
-        sitio_id (int): ID del sitio.
+        sitio (Sitio): Instancia del sitio a actualizar.
 
     Returns:
-        Sitio | None: Sitio actualizado o None si no existe.
+        Sitio: Sitio actualizado con visitas incrementadas.
     """
-    sitio = get_sitio_by_id(sitio_id)
     if sitio and not sitio.eliminado:
         sitio.visitas = (sitio.visitas or 0) + 1
         db.session.commit()
