@@ -13,7 +13,6 @@ from src.web.handlers.auth import has_permission, login_required
 from src.web.config import PER_PAGE
 from src.web.controllers.validaciones.validacion_review import (
     construir_filtros_reviews,
-    validar_motivo_rechazo,
     validar_existencia_review,
 )
 
@@ -182,13 +181,12 @@ def rechazar_review(review_id):
     motivo = request.form.get("motivo", "").strip()
     user_id = session.get("user_id")
     try:
-        # Prevalidación UX: evitar round-trip innecesario
-        validar_motivo_rechazo(motivo)
+        # reject_review valida motivo y estado.
         board.reject_review(review_id, motivo, actor_user_id=user_id)
         flash("Reseña rechazada correctamente", "success")
     except ValueError as e:
         # Si la validación del motivo falla o el dominio
-        #  levanta
+        # levanta
         # ValueError,
         # mostramos el mensaje y, en el caso de motivo inválido,
         # volvemos al form.

@@ -35,8 +35,6 @@ def construir_filtros_reviews(
         "calificacion": (args.get("calificacion", "") or "").strip(),
         "puntuacion_min": (args.get("puntuacion_min", "") or "").strip(),
         "puntuacion_max": (args.get("puntuacion_max", "") or "").strip(),
-        # Mantener strings en filtros para que la UI y paginación
-        # preserven parámetros
         "fecha_inicio": raw_inicio,
         "fecha_fin": raw_fin,
         "orden_campo": args.get("orden_campo", "inserted_at"),
@@ -110,32 +108,6 @@ def construir_filtros_reviews(
             pass
 
     return filtros, filtros_query
-
-
-message_motivo_obligatorio = "Motivo de rechazo obligatorio"
-message_motivo_largo = "Motivo demasiado largo (máx. 200 caracteres)"
-
-
-def validar_motivo_rechazo(motivo: str) -> None:
-    """Valida el motivo de rechazo recibido desde el frontend.
-
-    Reglas:
-      - Debe estar presente (no vacío tras strip)
-      - Longitud máxima 200 caracteres
-
-    Args:
-        motivo (str): Motivo recibido del formulario.
-
-    Raises:
-        ValueError: Si el motivo es inválido.
-    """
-    if motivo is None:
-        raise ValueError(message_motivo_obligatorio)
-    motivo = motivo.strip()
-    if not motivo:
-        raise ValueError(message_motivo_obligatorio)
-    if len(motivo) > 200:
-        raise ValueError(message_motivo_largo)
 
 
 def validar_existencia_review(review_id: int):
