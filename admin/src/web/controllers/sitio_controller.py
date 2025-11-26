@@ -261,12 +261,6 @@ def edit_confirm(id):
             "gestion_sitios/edit.html", sitio=sitio_tmp, tags=all_tags
         )
 
-    # Actualización real
-    sitio = board.get_sitio_by_id(id)
-    if not sitio:
-        flash("Sitio no encontrado", "error")
-        return redirect(url_for("gestion_sitios.listar_sitios"))
-
     # Tags actuales / nuevos
     tags_actuales = set(sitio.tags)
     tags_nuevos = set(tags)
