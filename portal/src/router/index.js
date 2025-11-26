@@ -3,14 +3,18 @@ import HomePage from "@/pages/HomePage.vue";
 import SitesList from "@/pages/SitesList.vue";
 import SitesDetail from "@/pages/SitesDetail.vue";
 import auth from "@/services/authService";
-import ReviewPage from "@/pages/ReviewPage.vue";
 
 const routes = [
   { path: "/", name: "Home", component: HomePage },
   { path: "/sitios", name: "SitesList", component: SitesList },
   { path: "/sitios/:id", name: "SitesDetail", component: SitesDetail },
+  { path: "/contacto", name: "Contacto", component: () => import("@/pages/Contacto.vue") },
   { path: "/listado", redirect: { name: "SitesList" } }, // redirect compatible con enlaces existentes
-  { path: "/sitios/:siteId/reviews", name: "SiteReviews", component: ReviewPage, props: true },
+  {
+    path: "/sitios/:siteId/reviews",
+    name: "SiteReviews",
+    redirect: (to) => ({ name: "SitesDetail", params: { id: to.params.siteId }, query: to.query })
+  },
 
   // Rutas protegidas (requieren autenticación)
   {

@@ -9,6 +9,7 @@ from src.core.board.sitios import Sitio
 # FIX: importar Tag correctamente
 from src.core.board.tag import Tag
 from src.core.board.sitio_tag import SitioTag
+from src.core.board.favorito import Favorito
 
 
 def _parse_date(s: str) -> Optional[datetime]:
@@ -91,11 +92,16 @@ def _apply_simple_filters(query, filtros: Dict):
             _ilike(Sitio.estado_conservacion, filtros["estado"])
         )
 
-    vis = (filtros.get("visible") or "").strip().lower()
-    if hasattr(Sitio, "visible"):
-        if vis in ("1", "true", "t", "on", "yes", "si", "sí"):
+    vis = filtros.get("visible")
+    if (
+        hasattr(Sitio, "visible")
+        and vis is not None
+        and str(vis).strip() != ""
+    ):
+        vis_norm = str(vis).strip().lower()
+        if vis_norm in ("1", "true", "t", "on", "yes", "si", "sí"):
             query = query.filter(Sitio.visible.is_(True))
-        elif vis in ("0", "false", "f", "off", "no"):
+        elif vis_norm in ("0", "false", "f", "off", "no"):
             query = query.filter(Sitio.visible.is_(False))
 
     fd = _parse_date(str(filtros.get("fecha_desde", "")))
@@ -133,6 +139,22 @@ def _apply_geo_filter(query, filtros: Dict):
             Sitio.longitud.between(min_lng, max_lng),
         )
     return query
+
+
+def _apply_favorites_filter(query, filtros: Dict):
+    """Filtra por favoritos de un usuario si se provee favoritos_user_id."""
+    user_id = filtros.get("favoritos_user_id")
+    print(f"user_id: {user_id}")
+    try:
+        uid = int(user_id) if user_id is not None else None
+    except Exception:
+        uid = None
+    if uid is None:
+        return query
+    # Join con Favorito para traer sólo sitios favoritos
+    return query.join(Favorito, Favorito.sitio_id == Sitio.id).filter(
+        Favorito.user_id == uid
+    )
 
 
 def _apply_ordering(query, filtros: Dict):
@@ -214,9 +236,14 @@ def build_sitios_query(filtros: Dict):
     - order_by o (orden_campo + orden_direccion)
     """
     query = db.session.query(Sitio).filter(Sitio.eliminado.is_(False))
+    # Filtro global opcional: sólo sitios visibles en el portal público
+    if filtros.get("solo_visibles"):
+        if hasattr(Sitio, "visible"):
+            query = query.filter(Sitio.visible.is_(True))
     query = _apply_text_filter(query, filtros.get("texto"))
     query = _apply_simple_filters(query, filtros)
     query = _apply_tags_filter(query, filtros.get("tags") or [])
     query = _apply_geo_filter(query, filtros)
+    query = _apply_favorites_filter(query, filtros)
     query = _apply_ordering(query, filtros)
     return query
