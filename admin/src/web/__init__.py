@@ -44,7 +44,6 @@ def create_app(env="development", static_folder="../../static"):
         supports_credentials=True,
     )
 
-
     @app.after_request
     def add_cors_headers(resp):
         origin = request.headers.get("Origin")
