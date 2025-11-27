@@ -883,7 +883,7 @@ def is_favorito(sitio_id: int, user_id: int) -> bool:
         .filter(Favorito.sitio_id == sitio_id, Favorito.user_id == user_id)
         .first()
     )
-
+    # devuelve un booleano, no el objeto
     return favorito is not None
 
 
