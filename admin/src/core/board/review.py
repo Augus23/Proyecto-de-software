@@ -40,12 +40,6 @@ class Review(Base):
     inserted_at: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc)
     )
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-        nullable=False,
-    )
 
     # motivo de rechazo (opcional, max 200 chars)
     motivo_rechazo: Mapped[str] = mapped_column(String(200), nullable=True)

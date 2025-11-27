@@ -36,7 +36,6 @@ def _review_to_dict(r):
         "rating": data.get("puntuacion"),
         "comment": data.get("texto"),
         "inserted_at": data.get("inserted_at"),
-        "updated_at": data.get("updated_at"),
         "is_owner": is_owner,
     }
 
@@ -68,7 +67,7 @@ def list_site_reviews(site_id: int):
         if not sitio:
             return jsonify({"error": "Sitio no encontrado"}), 404
 
-        # Paginación segura - DEFAULT 2
+        # Paginación segura - DEFAULT 2 para testing
         page = request.args.get("page", 1, type=int)
         per_page = request.args.get("per_page", 2, type=int)
         if page is None or page < 1:
@@ -89,12 +88,9 @@ def list_site_reviews(site_id: int):
             "orden_direccion": "desc",
         }
 
-        try:
-            items, total = board.list_reviews(
-                filtros=filtros, limit=per_page, offset=offset
-            )
-        except ValueError as ve:
-            return jsonify({"error": str(ve)}), 400
+        items, total = board.list_reviews(
+            filtros=filtros, limit=per_page, offset=offset
+        )
 
         response = {
             "meta": {
@@ -171,12 +167,9 @@ def list_my_reviews():
             "orden_direccion": "desc",
         }
 
-        try:
-            items, total = board.list_reviews(
-                filtros=filtros, limit=per_page, offset=offset
-            )
-        except ValueError as ve:
-            return jsonify({"error": str(ve)}), 400
+        items, total = board.list_reviews(
+            filtros=filtros, limit=per_page, offset=offset
+        )
 
         response = {
             "meta": {
