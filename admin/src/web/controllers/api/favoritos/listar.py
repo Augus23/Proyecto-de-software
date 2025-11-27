@@ -116,8 +116,22 @@ def check_favorite(site_id, current_user):
 @favorites.put("/sites/<int:site_id>/favorite")
 @require_public_auth
 def add_favorite(site_id, current_user):
-    """Marca un sitio como favorito."""
+    """Marca un sitio como favorito.
+
+    Agrega un sitio a la lista de favoritos del usuario autenticado.
+    Si ya está marcado como favorito, retorna 204 sin modificar.
+
+    Args:
+        site_id (int): ID del sitio a marcar como favorito.
+        current_user: Usuario autenticado inyectado por el decorador.
+
+    Returns:
+        Response: 204 sin contenido si tiene éxito,
+        404 si el sitio no existe, o 500 si ocurre un error.
+    """
     try:
+        user_id = current_user.id
+
         sitio = board.get_sitio_by_id(site_id)
         if not sitio:
             return (
@@ -132,7 +146,10 @@ def add_favorite(site_id, current_user):
                 404,
             )
 
-        board.add_favorito(site_id, current_user.id)
+        if board.is_favorito(site_id, user_id):
+            return "", 204
+
+        board.toggle_favorito(site_id, user_id)
         return "", 204
 
     except Exception as e:
@@ -152,8 +169,23 @@ def add_favorite(site_id, current_user):
 @favorites.delete("/sites/<int:site_id>/favorite")
 @require_public_auth
 def remove_favorite(site_id, current_user):
-    """Elimina un sitio de favoritos."""
+    """Elimina un sitio de favoritos.
+
+    Remueve un sitio de la lista de favoritos del usuario autenticado.
+    Si el sitio no está en favoritos, retorna 404.
+
+    Args:
+        site_id (int): ID del sitio a eliminar de favoritos.
+        current_user: Usuario autenticado inyectado por el decorador.
+
+    Returns:
+        Response: 204 sin contenido si tiene éxito,
+        404 si el sitio no existe o no está en favoritos,
+        o 500 si ocurre un error.
+    """
     try:
+        user_id = current_user.id
+
         sitio = board.get_sitio_by_id(site_id)
         if not sitio:
             return (
@@ -168,20 +200,20 @@ def remove_favorite(site_id, current_user):
                 404,
             )
 
-        eliminado = board.remove_favorito(site_id, current_user.id)
-        if not eliminado:
+        if not board.is_favorito(site_id, user_id):
             return (
                 jsonify(
                     {
                         "error": {
                             "code": "not_found",
-                            "message": "Favorite not found",
+                            "message": "Site not found",
                         }
                     }
                 ),
                 404,
             )
 
+        board.toggle_favorito(site_id, user_id)
         return "", 204
 
     except Exception as e:
