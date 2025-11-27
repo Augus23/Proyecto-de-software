@@ -14,6 +14,7 @@ from src.web.config import PER_PAGE
 from src.web.controllers.validaciones.validacion_review import (
     construir_filtros_reviews,
     validar_existencia_review,
+    validar_motivo_rechazo,
 )
 
 """
@@ -181,13 +182,12 @@ def rechazar_review(review_id):
     motivo = request.form.get("motivo", "").strip()
     user_id = session.get("user_id")
     try:
-        # reject_review valida motivo y estado.
+        validar_motivo_rechazo(motivo)
         board.reject_review(review_id, motivo, actor_user_id=user_id)
         flash("Reseña rechazada correctamente", "success")
     except ValueError as e:
         # Si la validación del motivo falla o el dominio
-        # levanta
-        # ValueError,
+        # levanta ValueError,
         # mostramos el mensaje y, en el caso de motivo inválido,
         # volvemos al form.
         msg = str(e)

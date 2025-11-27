@@ -110,6 +110,32 @@ def construir_filtros_reviews(
     return filtros, filtros_query
 
 
+message_motivo_obligatorio = "Motivo de rechazo obligatorio"
+message_motivo_largo = "Motivo demasiado largo (máx. 200 caracteres)"
+
+
+def validar_motivo_rechazo(motivo: str) -> None:
+    """Valida el motivo de rechazo recibido desde el frontend.
+
+    Reglas:
+      - Debe estar presente (no vacío tras strip)
+      - Longitud máxima 200 caracteres
+
+    Args:
+        motivo (str): Motivo recibido del formulario.
+
+    Raises:
+        ValueError: Si el motivo es inválido.
+    """
+    if motivo is None:
+        raise ValueError(message_motivo_obligatorio)
+    motivo = motivo.strip()
+    if not motivo:
+        raise ValueError(message_motivo_obligatorio)
+    if len(motivo) > 200:
+        raise ValueError(message_motivo_largo)
+
+
 def validar_existencia_review(review_id: int):
     """Obtiene la reseña o lanza un error si no existe.
 

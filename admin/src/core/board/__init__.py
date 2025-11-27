@@ -619,11 +619,8 @@ def reject_review(
     Returns:
         Review: Reseña actualizada como rechazada.
     """
-    if not motivo or not motivo.strip():
-        raise ValueError("Motivo de rechazo obligatorio")
-    motivo = motivo.strip()
-    if len(motivo) > 200:
-        raise ValueError("Motivo demasiado largo (máx. 200 caracteres)")
+    # La validación del motivo se realiza en el archivo validaciones
+    motivo = motivo.strip() if isinstance(motivo, str) else motivo
     review = get_review_by_id(review_id)
     if not review:
         raise ValueError("Reseña no encontrada")
