@@ -4,6 +4,7 @@ from src.core.auth.user import User
 from src.core.auth.rol import Role
 from src.core.auth.rol_perm import RolePermission
 from flask import session
+from datetime import datetime, timezone
 
 
 def list_users(order=None, limit=None, offset=None, **kwargs):
@@ -66,7 +67,8 @@ def iniciar_sesion(email, password):
 
     :param email: Correo electrónico del usuario.
     :param password: Contraseña ingresada.
-    :return: Objeto User si las credenciales son correctas, None en caso contrario.
+    :return: Objeto User si las credenciales son correctas,
+    None en caso contrario.
     """
     user = db.session.query(User).filter_by(email=email).first()
     if user and user.check_password(password):
@@ -180,3 +182,63 @@ def has_permission_code(permiso_code):
     if getattr(user, "is_admin", False):
         return True
     return permission(user.role_id, permiso_code)
+
+
+def obtener_google_user_by_google_id(google_id: str) -> User | None:
+    """
+    Devuelve un usuario público por su Google ID.
+
+    :param google_id: Google ID del usuario.
+    :return: Objeto User o None si no existe.
+    """
+    return db.session.query(User).filter_by(google_id=google_id).first()
+
+
+def add_google_user(
+    google_id: str, email: str, name: str, surname: str, avatar: str
+) -> User:
+    """
+    Añade un nuevo usuario público con Google ID.
+
+    :param google_id: Google ID del usuario.
+    :param email: Correo electrónico del usuario.
+    :param name: Nombre del usuario.
+    :param surname: Apellido del usuario.
+    :param avatar: URL del avatar del usuario.
+    :return: Objeto User creado.
+    """
+    user = User(
+        google_id=google_id,
+        email=email,
+        name=name,
+        surname=surname,
+        avatar=avatar,
+        _password=None,
+        is_admin=False,
+        active=True,
+        role_id=1,
+    )
+    db.session.add(user)
+    db.session.commit()
+    return user
+
+
+def update_google_user(
+    user: User, name: str, surname: str, avatar: str
+) -> User:
+    """
+    Actualiza los datos de un usuario público con Google ID.
+
+    :param user: Objeto User a actualizar.
+    :param name: Nuevo nombre del usuario.
+    :param surname: Nuevo apellido del usuario.
+    :param avatar: Nueva URL del avatar del usuario.
+    :return: Objeto User actualizado.
+    """
+    user.name = name or user.name
+    if surname is not None:
+        user.surname = surname
+    user.avatar = avatar or user.avatar
+    user.updated_at = datetime.now(timezone.utc)
+    db.session.commit()
+    return user

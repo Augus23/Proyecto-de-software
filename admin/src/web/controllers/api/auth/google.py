@@ -8,6 +8,7 @@ from flask import (
 )
 from authlib.integrations.flask_client import OAuth
 from src.web.config import GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PORTAL_URL
+from src.core import auth
 
 oauth = OAuth()
 
@@ -72,9 +73,6 @@ def google_callback():
         Response: Redirección al portal con sesión establecida
         o error 302 si falla la autenticación.
     """
-    from src.core.database import db
-    from src.core.auth.user import User
-    from datetime import datetime, timezone
 
     try:
         token = oauth.google.authorize_access_token()
@@ -94,35 +92,23 @@ def google_callback():
             parts = full_name.split()
             family = parts[-1] if len(parts) > 1 else None
 
-        user = (
-            db.session.query(User)
-            .filter_by(google_id=user_info["sub"])
-            .first()
-        )
+        user = auth.obtener_google_user_by_google_id(user_info["sub"])
 
         if not user:
-            user = User(
+            user = auth.add_google_user(
                 google_id=user_info["sub"],
-                email=user_info["email"],
+                email=user_info.get("email"),
                 name=given,
-                avatar=user_info.get("picture"),
                 surname=family,
-                _password=None,
-                is_admin=False,
-                active=True,
-                role_id=1,
+                avatar=user_info.get("picture"),
             )
-            db.session.add(user)
         else:
-            user.name = given or user.name
-            if family is not None:
-                user.surname = family
-            if not user.role_id:
-                user.role_id = 1
-            user.avatar = user_info.get("picture") or user.avatar
-            user.updated_at = datetime.now(timezone.utc)
-
-        db.session.commit()
+            user = auth.update_google_user(
+                user,
+                name=given,
+                surname=family,
+                avatar=user_info.get("picture"),
+            )
 
         flask_session.permanent = True
         flask_session["public_user_id"] = user.id

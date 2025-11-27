@@ -15,10 +15,8 @@ export async function init() {
     
     if (response.ok) {
       const data = await response.json()
-      user.value = data  // ✅ CAMBIO: Asignar directo, no data.user
-      console.log('✅ Usuario cargado:', user.value)
+      user.value = data 
     } else {
-      console.log('❌ No autenticado')
       user.value = null
     }
   } catch (error) {

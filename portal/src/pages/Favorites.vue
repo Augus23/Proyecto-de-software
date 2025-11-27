@@ -77,12 +77,10 @@ async function loadFavorites(page = 1) {
   loading.value = true;
   try {
     const response = await listUserFavorites(page, meta.value.per_page);
-    console.log('DEBUG Response:', response);
     
     favorites.value = response.data || [];
     meta.value = response.meta || meta.value;
     
-    console.log('DEBUG favorites:', favorites.value);
   } catch (err) {
     console.error('Error cargando favoritos:', err);
     if (err.message.includes('401')) {

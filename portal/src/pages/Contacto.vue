@@ -44,7 +44,6 @@ const form = ref({ name: '', email: '', message: '' })
 const sent = ref(false)
 
 function handleSubmit() {
-	console.log('Contacto enviado (simulado):', form.value)
 	sent.value = true
 }
 

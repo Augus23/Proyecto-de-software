@@ -45,7 +45,7 @@ class User(Base):
     )
     avatar: Mapped[str | None] = mapped_column(nullable=True)
 
-    # Relación con reviews (ambos tipos pueden dejar reviews)
+    # Relación con reviews hechas por el usuario
     reviews: Mapped[list["Review"]] = relationship(
         "Review",
         back_populates="user",
