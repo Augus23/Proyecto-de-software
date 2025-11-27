@@ -81,12 +81,6 @@ def get_site_review(site_id: int, review_id: int):
             if inserted
             else None
         )
-        updated = getattr(review, "updated_at", None)
-        iso_updated = (
-            updated.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-            if updated
-            else iso_inserted
-        )
 
         response = {
             "id": review.id,
@@ -94,7 +88,7 @@ def get_site_review(site_id: int, review_id: int):
             "rating": review.puntuacion,
             "comment": review.texto,
             "inserted_at": iso_inserted,
-            "updated_at": iso_updated,
+            "updated_at": iso_inserted,
         }
         return jsonify(response), 200
 
@@ -117,12 +111,6 @@ def get_site_review(site_id: int, review_id: int):
         if inserted
         else None
     )
-    updated = getattr(review, "updated_at", None)
-    iso_updated = (
-        updated.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-        if updated
-        else iso_inserted
-    )
 
     response = {
         "id": review.id,
@@ -130,6 +118,6 @@ def get_site_review(site_id: int, review_id: int):
         "rating": review.puntuacion,
         "comment": review.texto,
         "inserted_at": iso_inserted,
-        "updated_at": iso_updated,
+        "updated_at": iso_inserted,
     }
     return jsonify(response), 200

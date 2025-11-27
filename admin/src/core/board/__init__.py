@@ -675,20 +675,11 @@ def list_reviews(filtros: dict, limit: int, offset: int):
 
     # filtros
     if filtros.get("estado"):
-        estado_val = filtros["estado"]
-        # Acepta nombre del enum (e.g. "Aprobada") o el value
-        if isinstance(estado_val, ReviewStatus):
-            q = q.filter(Review.estado == estado_val)
-        elif estado_val in ReviewStatus.__members__:
-            q = q.filter(Review.estado == ReviewStatus[estado_val])
-        else:
-            matched = next(
-                (s for s in ReviewStatus if s.value == estado_val), None
-            )
-            if matched:
-                q = q.filter(Review.estado == matched)
-            else:
-                raise ValueError("Filtro 'estado' inválido")
+        try:
+            q = q.filter(Review.estado == ReviewStatus(filtros["estado"]))
+        except Exception:
+            if filtros["estado"] in ReviewStatus.__members__:
+                q = q.filter(Review.estado == ReviewStatus[filtros["estado"]])
 
     # Filtro por nombre del sitio (preferente)
     if filtros.get("sitio_nombre"):
@@ -699,14 +690,14 @@ def list_reviews(filtros: dict, limit: int, offset: int):
         try:
             q = q.filter(Review.sitio_id == int(filtros["sitio_id"]))
         except ValueError:
-            raise ValueError("Filtro 'sitio_id' debe ser entero")
+            pass
 
     # filtrar por usuario_id exacto (para "mis reseñas")
     if filtros.get("usuario_id"):
         try:
             q = q.filter(Review.user_id == int(filtros["usuario_id"]))
         except ValueError:
-            raise ValueError("Filtro 'usuario_id' debe ser entero")
+            pass
 
     if filtros.get("usuario"):
         txt = f"%{filtros['usuario']}%"
@@ -721,32 +712,24 @@ def list_reviews(filtros: dict, limit: int, offset: int):
         try:
             q = q.filter(Review.puntuacion == int(filtros["calificacion"]))
         except ValueError:
-            raise ValueError("Filtro 'calificacion' debe ser entero")
+            pass
     if filtros.get("puntuacion_min"):
         try:
             q = q.filter(Review.puntuacion >= int(filtros["puntuacion_min"]))
         except ValueError:
-            raise ValueError("Filtro 'puntuacion_min' debe ser entero")
+            pass
     if filtros.get("puntuacion_max"):
         try:
             q = q.filter(Review.puntuacion <= int(filtros["puntuacion_max"]))
         except ValueError:
-            raise ValueError("Filtro 'puntuacion_max' debe ser entero")
+            pass
 
     # rango de fechas (se asume que filtros ya pasan datetime o ISO-strings
     # convertidos en la capa que llama)
     if filtros.get("fecha_inicio"):
-        fi = filtros["fecha_inicio"]
-        if hasattr(fi, "isoformat") or isinstance(fi, str):
-            q = q.filter(Review.inserted_at >= fi)
-        else:
-            raise ValueError("Filtro 'fecha_inicio' inválido")
+        q = q.filter(Review.inserted_at >= filtros["fecha_inicio"])
     if filtros.get("fecha_fin"):
-        ff = filtros["fecha_fin"]
-        if hasattr(ff, "isoformat") or isinstance(ff, str):
-            q = q.filter(Review.inserted_at <= ff)
-        else:
-            raise ValueError("Filtro 'fecha_fin' inválido")
+        q = q.filter(Review.inserted_at <= filtros["fecha_fin"])
 
     # indicar a SQLAlchemy que rellene las relaciones desde el JOIN
     q = q.options(contains_eager(Review.user), contains_eager(Review.sitio))
@@ -805,11 +788,6 @@ def serialize_review(review: Review):
         "motivo_rechazo": review.motivo_rechazo,
         "inserted_at": (
             review.inserted_at.isoformat() if review.inserted_at else None
-        ),
-        "updated_at": (
-            getattr(review, "updated_at", None).isoformat()
-            if getattr(review, "updated_at", None)
-            else None
         ),
     }
 
