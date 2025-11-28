@@ -7,7 +7,20 @@ def get_or_create_public_user(
     name: str | None = None,
     avatar: str | None = None,
 ):
-    """Crea o actualiza un usuario público desde Google OAuth."""
+    """Crea o actualiza un usuario público desde Google OAuth.
+
+    Si el usuario ya existe (por google_id), actualiza sus datos.
+    Si no existe, crea uno nuevo sin permisos de administración.
+
+    Args:
+        google_id (str): ID único de Google del usuario.
+        email (str): Email del usuario.
+        name (str | None): Nombre del usuario (opcional).
+        avatar (str | None): URL del avatar del usuario (opcional).
+
+    Returns:
+        User: Instancia del usuario creado o actualizado.
+    """
     from src.core.database import db
     from datetime import datetime, timezone
 
@@ -39,7 +52,18 @@ def get_or_create_public_user(
 
 
 def get_public_user_by_id(user_id: int):
-    """Obtiene un usuario público por ID."""
+    """Obtiene un usuario público por ID.
+
+    Verifica que el usuario sea público (sin rol de administración)
+    antes de retornarlo.
+
+    Args:
+        user_id (int): ID del usuario a buscar.
+
+    Returns:
+        User | None: Usuario público encontrado o None si no existe
+        o no es un usuario público válido.
+    """
     from src.core.database import db
 
     user = db.session.query(User).filter_by(id=user_id).first()

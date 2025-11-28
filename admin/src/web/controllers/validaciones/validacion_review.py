@@ -13,16 +13,17 @@ def construir_filtros_reviews(
     - Mantiene strings en "filtros" para preservar parámetros en
     la UI/paginación.
     - Convierte fechas (YYYY-MM-DD) a rangos datetime en
-    "filtros_query" para
-    el dominio.
+    "filtros_query" para el dominio.
 
     Args:
         args (Mapping[str, Any]): Diccionario tipo request.args con
-        parámetros
-        de filtro.
+        parámetros de filtro.
 
     Returns:
         tuple[dict, dict]: (filtros_ui, filtros_query)
+
+    Raises:
+        ValueError: Si hay errores en el formato o validación de filtros.
     """
     # Leer fechas crudas para UI/paginación
     raw_inicio = (args.get("fecha_inicio", "") or "").strip()
@@ -42,6 +43,14 @@ def construir_filtros_reviews(
     }
 
     def _parse_date_yyyy_mm_dd(s: str):
+        """Parsea una fecha en formato YYYY-MM-DD.
+
+        Args:
+            s (str): Cadena de fecha a parsear.
+
+        Returns:
+            date | None: Objeto date si es válido, None si falla.
+        """
         try:
             return datetime.strptime(s, "%Y-%m-%d").date()
         except Exception:
