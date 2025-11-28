@@ -155,3 +155,38 @@ def validar_existencia_review(review_id: int):
     if not review:
         raise ValueError("Reseña no encontrada")
     return review
+
+
+# Mensajes para validación de comentario
+message_comment_obligatorio = "Comentario obligatorio"
+message_comment_corto = "Comentario demasiado corto (mín. 20 caracteres)"
+message_comment_largo = "Comentario demasiado largo (máx. 1000 caracteres)"
+
+
+def validar_comentario_review(texto: Any) -> str:
+    """Valida y normaliza el comentario de una reseña.
+
+    Reglas:
+      - Debe existir y ser string
+      - Se recorta espacios (strip)
+      - Longitud entre 20 y 1000
+
+    Args:
+        texto: Valor recibido (puede no ser string).
+
+    Returns:
+        str: Comentario normalizado (strip).
+
+    Raises:
+        ValueError: Si el comentario es inválido.
+    """
+    if texto is None or not isinstance(texto, str):
+        raise ValueError(message_comment_obligatorio)
+    s = texto.strip()
+    if not s:
+        raise ValueError(message_comment_obligatorio)
+    if len(s) < 20:
+        raise ValueError(message_comment_corto)
+    if len(s) > 1000:
+        raise ValueError(message_comment_largo)
+    return s

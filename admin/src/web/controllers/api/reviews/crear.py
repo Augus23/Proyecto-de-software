@@ -6,6 +6,9 @@ from src.core import board
 from src.core.database import db
 from src.web.controllers.api.reviews.listar import reviews_api
 from src.web.controllers.api.auth.helpers import require_public_auth
+from src.web.controllers.validaciones.validacion_review import (
+    validar_comentario_review,
+)
 
 
 def _json_error(code: str, message: str, http=400, details=None):
@@ -42,7 +45,7 @@ def create_site_review(site_id: int, current_user):
       {
         "rating": number (1..5, requerido),
         "site_id": number (opcional, si viene debe coincidir con path),
-        "comment": string (opcional)
+                "comment": string (requerido, 20..1000 chars)
       }
     """
     # Autenticación por sesión
@@ -63,7 +66,7 @@ def create_site_review(site_id: int, current_user):
 
     rating = data.get("rating")
     body_site_id = data.get("site_id")
-    comment = data.get("comment", "")
+    comment_raw = data.get("comment", None)
 
     details = {}
 
@@ -90,6 +93,13 @@ def create_site_review(site_id: int, current_user):
     if rating_int is not None and not (1 <= rating_int <= 5):
         details.setdefault("rating", []).append("Debe estar entre 1 y 5")
 
+    # Validar comment con función centralizada
+    try:
+        comment = validar_comentario_review(comment_raw)
+    except ValueError as ve:
+        details.setdefault("comment", []).append(str(ve))
+        comment = (comment_raw if isinstance(comment_raw, str) else "").strip()
+
     # Si hay errores de validación, responder 400 con details
     if details:
         return _json_error(
@@ -101,7 +111,7 @@ def create_site_review(site_id: int, current_user):
     try:
         review = board.create_review(
             puntuacion=rating_int,
-            texto=str(comment or "").strip(),
+            texto=comment,
             user_id=int(user_id),
             sitio_id=int(site_id),
         )
@@ -122,6 +132,7 @@ def create_site_review(site_id: int, current_user):
         )
 
     inserted = review.inserted_at or datetime.now(timezone.utc)
+    updated = getattr(review, "updated_at", inserted)
     response = {
         "id": review.id,
         "site_id": site_id,
@@ -130,7 +141,7 @@ def create_site_review(site_id: int, current_user):
         "inserted_at": inserted.astimezone(timezone.utc)
         .isoformat()
         .replace("+00:00", "Z"),
-        "updated_at": inserted.astimezone(timezone.utc)
+        "updated_at": updated.astimezone(timezone.utc)
         .isoformat()
         .replace("+00:00", "Z"),
     }

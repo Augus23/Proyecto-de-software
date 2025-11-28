@@ -634,11 +634,14 @@ def reject_review(
     return review
 
 
-def delete_review(review_id):
+def delete_review(review_or_id):
     """Realiza la eliminación lógica de una reseña.
 
+    Acepta la instancia ya obtenida o un ID. Si se pasa la instancia,
+    evita un acceso adicional a la base.
+
     Args:
-        review_id (int): ID de la reseña a eliminar.
+        review_or_id (Review | int): Instancia o ID de la reseña.
 
     Raises:
         ValueError: Si la reseña no existe.
@@ -646,7 +649,11 @@ def delete_review(review_id):
     Returns:
         Review: Reseña marcada como eliminada.
     """
-    review = get_review_by_id(review_id)
+    review = (
+        review_or_id
+        if isinstance(review_or_id, Review)
+        else get_review_by_id(int(review_or_id))
+    )
     if not review:
         raise ValueError("Reseña no encontrada")
     if getattr(review, "eliminada", False):
