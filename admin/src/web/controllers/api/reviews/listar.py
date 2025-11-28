@@ -14,15 +14,15 @@ def _review_to_dict(r):
 
     Convierte un objeto Review en un diccionario con los campos necesarios
     para la respuesta de la API pública. Incluye el campo is_owner para
-    indicar si el usuario actual es el autor de la reseña y el nombre del
-    usuario que creó la reseña.
+    indicar si el usuario actual es el autor de la reseña, el nombre del
+    usuario que creó la reseña y el nombre del sitio.
 
     Args:
         r: Objeto Review a serializar.
 
     Returns:
         dict: Diccionario con los campos de la reseña (id, site_id, rating,
-        comment, inserted_at, is_owner, user_name).
+        comment, inserted_at, is_owner, user_name, site_name).
     """
     data = board.serialize_review(r)
     is_owner = False
@@ -40,9 +40,18 @@ def _review_to_dict(r):
     except Exception:
         pass
     
+    # Obtener nombre del sitio
+    try:
+        sitio = board.get_sitio_by_id(data.get("sitio_id"))
+        if sitio:
+            site_name = sitio.nombre
+    except Exception:
+        pass
+    
     return {
         "id": data.get("id"),
         "site_id": data.get("sitio_id"),
+        "site_name": site_name,
         "rating": data.get("puntuacion"),
         "comment": data.get("texto"),
         "inserted_at": data.get("inserted_at"),
@@ -57,7 +66,7 @@ def list_site_reviews(site_id: int):
 
     Obtiene una lista paginada de reseñas aprobadas y no eliminadas
     para un sitio histórico específico, ordenadas por fecha de creación
-    descendente. Incluye el nombre del usuario que creó cada reseña.
+    descendente. Incluye el nombre del usuario y del sitio.
 
     Args:
         site_id (int): ID del sitio histórico.
