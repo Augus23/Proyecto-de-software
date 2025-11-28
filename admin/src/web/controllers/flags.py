@@ -9,7 +9,9 @@ from flask import (
 )
 from src.web.handlers.auth import has_permission, login_required
 from src.core import board
-from src.web.controllers.validaciones.validacion_flag import validar_flag_toggle
+from src.web.controllers.validaciones.validacion_flag import (
+    validar_flag_toggle,
+)
 
 bp = Blueprint("flags", __name__, url_prefix="/flags")
 
@@ -36,7 +38,8 @@ def flags_index():
 @has_permission(permiso_code="admin_index")
 def toggle_flag(flag_id):
     """
-    Cambia el estado de una flag del sistema (por ejemplo, el modo de mantenimiento).
+    Cambia el estado de una flag del sistema (por ejemplo, el modo de
+    mantenimiento).
 
     Permite activar o desactivar una flag, validando los datos mediante las
     funciones del módulo de validaciones.

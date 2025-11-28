@@ -12,7 +12,8 @@ def validar_login(email: str, password: str):
         password (str): Contraseña ingresada por el usuario.
 
     Returns:
-        dict | None: Devuelve un diccionario con el usuario autenticado si es válido.
+        dict | None: Devuelve un diccionario con el usuario autenticado si es
+        válido.
         Si hay errores, devuelve None y muestra mensajes flash.
     """
     # Campos obligatorios

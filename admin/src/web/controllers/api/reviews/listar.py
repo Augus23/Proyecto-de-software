@@ -31,7 +31,7 @@ def _review_to_dict(r):
         is_owner = bool(uid) and int(uid) == int(data.get("usuario_id"))
     except Exception:
         is_owner = False
-    
+
     # Obtener nombre del usuario que creó la reseña
     try:
         user = auth.get_user_by_id(data.get("usuario_id"))
@@ -39,7 +39,7 @@ def _review_to_dict(r):
             user_name = user.name
     except Exception:
         pass
-    
+
     # Obtener nombre del sitio
     try:
         sitio = board.get_sitio_by_id(data.get("sitio_id"))
@@ -47,7 +47,7 @@ def _review_to_dict(r):
             site_name = sitio.nombre
     except Exception:
         pass
-    
+
     return {
         "id": data.get("id"),
         "site_id": data.get("sitio_id"),

@@ -21,7 +21,8 @@ def formulario():
     Muestra el formulario de inicio de sesión.
 
     Returns:
-        Response: Renderiza la plantilla 'login.html' con el formulario de login.
+        Response: Renderiza la plantilla 'login.html' con el formulario de
+        login.
     """
     return render_template("login.html")
 
@@ -32,7 +33,8 @@ def verificar():
     Procesa el inicio de sesión del usuario.
 
     Args:
-        request (Request): Contiene los datos enviados desde el formulario de login.
+        request (Request): Contiene los datos enviados desde el formulario de
+        login.
 
     Returns:
         Response: Redirige al panel principal si las credenciales son válidas,
@@ -40,12 +42,12 @@ def verificar():
     """
     email = request.form["email"]
     password = request.form["password"]
-    
+
     validacion = validar_login(email, password)
 
     if not validacion:
         return redirect(url_for("login.formulario"))
-    
+
     user = validacion["user"]
 
     # Si hay flag de mantenimiento admin activo solo permitimos superadmins
@@ -67,7 +69,8 @@ def logout():
     Cierra la sesión actual del usuario.
 
     Returns:
-        Response: Elimina los datos de sesión y redirige al formulario de login.
+        Response: Elimina los datos de sesión y redirige al formulario de
+        login.
     """
     session.clear()
     flash("La sesión se cerró correctamente.")

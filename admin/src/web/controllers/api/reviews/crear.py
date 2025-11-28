@@ -115,7 +115,7 @@ def create_site_review(site_id: int, current_user):
             user_id=int(user_id),
             sitio_id=int(site_id),
         )
-    except IntegrityError as e:
+    except IntegrityError:
         db.session.rollback()
         # Probablemente por unique (una reseña por usuario y sitio)
         return _json_error(
