@@ -36,7 +36,7 @@ def _review_to_dict(r):
     try:
         user = auth.get_user_by_id(data.get("usuario_id"))
         if user:
-            user_name = user.name
+            user_name = user.name + user.surname
     except Exception:
         pass
     
