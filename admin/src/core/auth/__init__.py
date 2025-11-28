@@ -216,7 +216,7 @@ def add_google_user(
         _password=None,
         is_admin=False,
         active=True,
-        role_id=1,
+        role_id=None,
     )
     db.session.add(user)
     db.session.commit()

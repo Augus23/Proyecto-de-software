@@ -1,5 +1,6 @@
 from flask import jsonify, session as flask_session
 from . import bp
+from src.core import auth
 
 
 @bp.get("/me")
@@ -13,15 +14,13 @@ def get_current_user():
         Response: JSON con datos del usuario (id, email, name, avatar)
         o error 401/404 si no hay sesión o usuario inválido.
     """
-    from src.core.database import db
-    from src.core.auth.user import User
 
     user_id = flask_session.get("public_user_id")
 
     if not user_id:
         return jsonify({"error": "No autenticado"}), 401
 
-    user = db.session.query(User).filter_by(id=user_id).first()
+    user = auth.get_user_by_id(user_id)
 
     if not user or not user.is_public_user():
         return jsonify({"error": "Usuario no encontrado"}), 404
