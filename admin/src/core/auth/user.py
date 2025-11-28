@@ -64,30 +64,66 @@ class User(Base):
 
     @property
     def password(self):
+        """Obtiene el hash de la contraseña.
+
+        Returns:
+            str | None: Hash de la contraseña o None si no tiene.
+        """
         return self._password
 
     @password.setter
     def password(self, raw_password: str):
+        """Establece la contraseña generando su hash.
+
+        Args:
+            raw_password (str): Contraseña en texto plano.
+        """
         self._password = generate_password_hash(
             raw_password, method="pbkdf2:sha256", salt_length=16
         )
 
     def check_password(self, password: str) -> bool:
+        """Verifica si la contraseña coincide con el hash almacenado.
+
+        Args:
+            password (str): Contraseña en texto plano a verificar.
+
+        Returns:
+            bool: True si la contraseña es correcta, False en caso contrario.
+        """
         if not self._password:
             return False
         return check_password_hash(self._password, password)
 
     def is_public_user(self) -> bool:
-        """Retorna True si es usuario público (tiene google_id)."""
+        """Verifica si es un usuario público.
+
+        Returns:
+            bool: True si tiene google_id (usuario público), False si es admin.
+        """
         return self.google_id is not None
 
     def has_permission(self, permission_name: str) -> bool:
-        """Verifica si tiene un permiso (solo admins tienen role)."""
+        """Verifica si el usuario tiene un permiso específico.
+
+        Solo los administradores con rol pueden tener permisos.
+
+        Args:
+            permission_name (str): Nombre del permiso a verificar.
+
+        Returns:
+            bool: True si tiene el permiso, False en caso contrario.
+        """
         if not self.role:
             return False
         return any(p.name == permission_name for p in self.role.permissions)
 
     def __repr__(self) -> str:
+        """Representación en string del usuario.
+
+        Returns:
+            str: Representación que indica si es usuario público o admin.
+        """
         if self.is_public_user():
             return (
                 f"User(id={self.id}, name={self.name}, "

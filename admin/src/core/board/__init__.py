@@ -455,6 +455,14 @@ def get_flag_by_code(code):
 
 
 def create_image(**kwargs):
+    """Crea una nueva imagen asociada a un sitio.
+
+    Args:
+        **kwargs: Atributos del modelo ImageSite.
+
+    Returns:
+        ImageSite: Instancia de la imagen creada.
+    """
     image_site = ImageSite(**kwargs)
     db.session.add(image_site)
     db.session.commit()
@@ -462,6 +470,11 @@ def create_image(**kwargs):
 
 
 def delete_image(id):
+    """Elimina permanentemente una imagen de la base de datos.
+
+    Args:
+        id (int): ID de la imagen a eliminar.
+    """
     img = db.session.query(ImageSite).filter(ImageSite.id == id).first()
     if img:
         db.session.delete(img)
@@ -469,6 +482,15 @@ def delete_image(id):
 
 
 def update_image(id, **kwargs):
+    """Actualiza los datos de una imagen existente.
+
+    Args:
+        id (int): ID de la imagen a actualizar.
+        **kwargs: Campos y valores a modificar.
+
+    Returns:
+        ImageSite | None: Imagen actualizada o None si no existe.
+    """
     img = db.session.get(ImageSite, id)
     if not img:
         return None
@@ -479,10 +501,26 @@ def update_image(id, **kwargs):
 
 
 def get_image_by_id(id):
+    """Obtiene una imagen por su ID.
+
+    Args:
+        id (int): Identificador de la imagen.
+
+    Returns:
+        ImageSite | None: Imagen encontrada o None si no existe.
+    """
     return db.session.query(ImageSite).filter(ImageSite.id == id).first()
 
 
 def return_images_by_sitio(sitio_id):
+    """Obtiene todas las imágenes de un sitio ordenadas por posición.
+
+    Args:
+        sitio_id (int): ID del sitio.
+
+    Returns:
+        list[ImageSite]: Lista de imágenes ordenadas por el campo 'order'.
+    """
     return (
         db.session.query(ImageSite)
         .filter(ImageSite.sitio_id == sitio_id)
@@ -851,7 +889,22 @@ def get_sitios_en_radio(lat: float, long: float, radius: float):
     candidatos = q.all()
 
     def haversine_m(a_lat, a_lng, b_lat, b_lng) -> float:
-        R = 6_371_000.0
+        """Calcula la distancia en metros entre dos puntos geográficos.
+
+        Utiliza la fórmula de Haversine para calcular la distancia del gran
+        círculo entre dos puntos en la superficie de la Tierra dados por sus
+        coordenadas de latitud y longitud.
+
+        Args:
+            a_lat (float): Latitud del primer punto en grados.
+            a_lng (float): Longitud del primer punto en grados.
+            b_lat (float): Latitud del segundo punto en grados.
+            b_lng (float): Longitud del segundo punto en grados.
+
+        Returns:
+            float: Distancia en metros entre los dos puntos.
+        """
+        R = 6_371_000.0  # Radio de la Tierra en metros
         dlat = math.radians(b_lat - a_lat)
         dlon = math.radians(b_lng - a_lng)
         la1 = math.radians(a_lat)

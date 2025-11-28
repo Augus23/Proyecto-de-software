@@ -13,6 +13,14 @@ from src.core.board.favorito import Favorito
 
 
 def _parse_date(s: str) -> Optional[datetime]:
+    """Parsea una cadena de fecha en formato ISO o datetime.
+
+    Args:
+        s (str): Cadena de fecha a parsear.
+
+    Returns:
+        datetime | None: Objeto datetime si se puede parsear, None si falla.
+    """
     if not s:
         return None
     for fmt in ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S"):
@@ -24,10 +32,28 @@ def _parse_date(s: str) -> Optional[datetime]:
 
 
 def _ilike(col, text: str):
+    """Aplica filtro case-insensitive con LIKE en una columna.
+
+    Args:
+        col: Columna de SQLAlchemy a filtrar.
+        text (str): Texto a buscar.
+
+    Returns:
+        BinaryExpression: Expresión SQL para filtrado.
+    """
     return col.ilike(f"%{text}%")
 
 
 def _apply_text_filter(query, texto: Optional[str]):
+    """Aplica filtro de búsqueda de texto en nombre y descripciones.
+
+    Args:
+        query: Query de SQLAlchemy.
+        texto (str | None): Texto a buscar.
+
+    Returns:
+        Query: Query modificada con el filtro aplicado.
+    """
     if not texto:
         return query
     like = f"%{texto}%"
@@ -40,9 +66,16 @@ def _apply_text_filter(query, texto: Optional[str]):
 
 
 def _apply_tags_filter(query, tags: Iterable[str]):
-    """
-    ANY: incluir sitios que tengan al menos uno de los tags.
-    Acepta IDs y/o slugs/nombres.
+    """Filtra sitios que tengan al menos uno de los tags especificados.
+
+    Acepta IDs numéricos y/o slugs/nombres de tags.
+
+    Args:
+        query: Query de SQLAlchemy.
+        tags (Iterable[str]): Lista de IDs o nombres de tags.
+
+    Returns:
+        Query: Query modificada con el filtro de tags aplicado.
     """
     raw = [t.strip() for t in (tags or []) if t and t.strip()]
     if not raw or Tag is None:
@@ -83,6 +116,15 @@ def _apply_tags_filter(query, tags: Iterable[str]):
 
 
 def _apply_simple_filters(query, filtros: Dict):
+    """Aplica filtros simples: ciudad, provincia, estado, visible, fechas.
+
+    Args:
+        query: Query de SQLAlchemy.
+        filtros (Dict): Diccionario con los filtros a aplicar.
+
+    Returns:
+        Query: Query modificada con los filtros aplicados.
+    """
     if filtros.get("ciudad") and hasattr(Sitio, "ciudad"):
         query = query.filter(_ilike(Sitio.ciudad, filtros["ciudad"]))
     if filtros.get("provincia") and hasattr(Sitio, "provincia"):
@@ -114,6 +156,18 @@ def _apply_simple_filters(query, filtros: Dict):
 
 
 def _apply_geo_filter(query, filtros: Dict):
+    """Aplica filtro geográfico por latitud, longitud y radio.
+
+    Filtra sitios dentro de un bounding box aproximado basado en
+    coordenadas y radio en metros.
+
+    Args:
+        query: Query de SQLAlchemy.
+        filtros (Dict): Diccionario con lat, long y radius.
+
+    Returns:
+        Query: Query modificada con el filtro geográfico aplicado.
+    """
     lat = filtros.get("lat")
     lng = filtros.get("long")
     radius = filtros.get("radius")
@@ -142,7 +196,15 @@ def _apply_geo_filter(query, filtros: Dict):
 
 
 def _apply_favorites_filter(query, filtros: Dict):
-    """Filtra por favoritos de un usuario si se provee favoritos_user_id."""
+    """Filtra sitios marcados como favoritos por un usuario específico.
+
+    Args:
+        query: Query de SQLAlchemy.
+        filtros (Dict): Diccionario con favoritos_user_id.
+
+    Returns:
+        Query: Query modificada para incluir solo favoritos del usuario.
+    """
     user_id = filtros.get("favoritos_user_id")
     print(f"user_id: {user_id}")
     try:
@@ -158,6 +220,18 @@ def _apply_favorites_filter(query, filtros: Dict):
 
 
 def _apply_ordering(query, filtros: Dict):
+    """Aplica ordenamiento según los parámetros especificados.
+
+    Soporta ordenamiento para portal público (order_by) y panel admin
+    (orden_campo + orden_direccion).
+
+    Args:
+        query: Query de SQLAlchemy.
+        filtros (Dict): Diccionario con order_by, orden_campo, orden_direccion.
+
+    Returns:
+        Query: Query modificada con el ordenamiento aplicado.
+    """
     ob = (filtros.get("order_by") or "").lower().strip()
     oc = (filtros.get("orden_campo") or "").lower().strip()
     od = (filtros.get("orden_direccion") or "desc").lower().strip()
@@ -228,12 +302,24 @@ def _apply_ordering(query, filtros: Dict):
 
 
 def build_sitios_query(filtros: Dict):
-    """
-    Construye la query de sitios con filtros:
-    - texto, ciudad, provincia, estado, visible, fecha_desde, fecha_hasta
-    - tags (ids/slug/nombre)
-    - lat, long, radius (m)
-    - order_by o (orden_campo + orden_direccion)
+    """Construye una query de sitios aplicando múltiples filtros.
+
+    Soporta filtrado por:
+    - Texto (nombre, descripciones)
+    - Tags (IDs o nombres)
+    - Ubicación (ciudad, provincia)
+    - Estado de conservación
+    - Visibilidad
+    - Rango de fechas
+    - Coordenadas geográficas (lat, long, radius)
+    - Favoritos de un usuario
+    - Ordenamiento personalizado
+
+    Args:
+        filtros (Dict): Diccionario con los parámetros de filtrado.
+
+    Returns:
+        Query: Query de SQLAlchemy lista para ejecutar con filtros aplicados.
     """
     query = db.session.query(Sitio).filter(Sitio.eliminado.is_(False))
     # Filtro global opcional: sólo sitios visibles en el portal público

@@ -8,22 +8,21 @@
     <div v-else>
       <p v-if="!reviews.length" class="empty">{{ emptyMessage }}</p>
       
-      <!-- Grid de reseñas con el mismo estilo de MyReviews -->
+      <!-- Grid de reseñas -->
       <div v-else class="reviews-grid">
         <article v-for="r in reviews" :key="r.id || r._id" class="review-card">
           <div class="card-header">
-            <!-- Si showSiteName, mostrar link al sitio (modo "Mis Reseñas") -->
-            <RouterLink 
-              v-if="showSiteName" 
-              :to="`/sitios/${r.site_id || r.sitio_id}`" 
-              class="site-link"
-            >
-              <svg class="icon-small" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
-                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-              </svg>
-              <span>Sitio #{{ r.site_id || r.sitio_id }}</span>
-            </RouterLink>
+            <div class="user-info">
+              <span class="user-name">{{ r.user_name || 'Usuario' }}</span>
+              <!-- Si showSiteName (modo "Mis Reseñas"), mostrar link al sitio -->
+              <RouterLink 
+                v-if="showSiteName" 
+                :to="`/sitios/${r.site_id || r.sitio_id}`" 
+                class="site-link-small"
+              >
+                Sitio #{{ r.site_id || r.sitio_id }}
+              </RouterLink>
+            </div>
 
             <div class="rating">
               <span class="stars">{{ '★'.repeat(r.rating ?? r.score ?? r.puntuacion) }}{{ '☆'.repeat(5 - (r.rating ?? r.score ?? r.puntuacion)) }}</span>
@@ -307,25 +306,27 @@ defineExpose({ reload: load });
   margin-bottom: 0.75rem;
 }
 
-.site-link {
+.user-info {
   display: flex;
-  align-items: center;
-  gap: 0.375rem;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.user-name {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #1976d2;
+  color: #111827;
+}
+
+.site-link-small {
+  font-size: 0.8rem;
+  color: #6b7280;
   text-decoration: none;
   transition: color 0.2s;
 }
 
-.site-link:hover {
-  color: #1565c0;
-}
-
-.author {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #374151;
+.site-link-small:hover {
+  color: #1976d2;
 }
 
 .rating {

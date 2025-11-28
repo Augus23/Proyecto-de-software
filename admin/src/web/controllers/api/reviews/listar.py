@@ -3,7 +3,7 @@ from datetime import datetime
 import os
 import traceback
 
-from src.core import board
+from src.core import board, auth
 
 
 reviews_api = Blueprint("reviews_api", __name__, url_prefix="/api/sites")
@@ -14,14 +14,15 @@ def _review_to_dict(r):
 
     Convierte un objeto Review en un diccionario con los campos necesarios
     para la respuesta de la API pública. Incluye el campo is_owner para
-    indicar si el usuario actual es el autor de la reseña.
+    indicar si el usuario actual es el autor de la reseña y el nombre del
+    usuario que creó la reseña.
 
     Args:
         r: Objeto Review a serializar.
 
     Returns:
         dict: Diccionario con los campos de la reseña (id, site_id, rating,
-        comment, inserted_at, is_owner).
+        comment, inserted_at, is_owner, user_name).
     """
     data = board.serialize_review(r)
     is_owner = False
@@ -30,6 +31,15 @@ def _review_to_dict(r):
         is_owner = bool(uid) and int(uid) == int(data.get("usuario_id"))
     except Exception:
         is_owner = False
+    
+    # Obtener nombre del usuario que creó la reseña
+    try:
+        user = auth.get_user_by_id(data.get("usuario_id"))
+        if user:
+            user_name = user.name
+    except Exception:
+        pass
+    
     return {
         "id": data.get("id"),
         "site_id": data.get("sitio_id"),
@@ -37,6 +47,7 @@ def _review_to_dict(r):
         "comment": data.get("texto"),
         "inserted_at": data.get("inserted_at"),
         "is_owner": is_owner,
+        "user_name": user_name,
     }
 
 
@@ -46,7 +57,7 @@ def list_site_reviews(site_id: int):
 
     Obtiene una lista paginada de reseñas aprobadas y no eliminadas
     para un sitio histórico específico, ordenadas por fecha de creación
-    descendente.
+    descendente. Incluye el nombre del usuario que creó cada reseña.
 
     Args:
         site_id (int): ID del sitio histórico.

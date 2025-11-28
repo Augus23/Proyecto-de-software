@@ -30,6 +30,21 @@ session_manager = Session()
 
 
 def create_app(env="development", static_folder="../../static"):
+    """Crea y configura la aplicación Flask.
+
+    Inicializa todos los componentes de la aplicación: base de datos,
+    sesiones, storage, CORS, blueprints, handlers de errores y comandos CLI.
+
+    Args:
+        env (str): Entorno de ejecución ('development', 'production',
+        'testing').
+                   Default: 'development'.
+        static_folder (str): Ruta a la carpeta de archivos estáticos.
+                            Default: '../../static'.
+
+    Returns:
+        Flask: Instancia de la aplicación Flask configurada.
+    """
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
@@ -46,6 +61,17 @@ def create_app(env="development", static_folder="../../static"):
 
     @app.after_request
     def add_cors_headers(resp):
+        """Añade headers CORS a cada respuesta.
+
+        Configura los headers de CORS dinámicamente según el origen
+        de la petición si está en la lista de orígenes permitidos.
+
+        Args:
+            resp: Objeto de respuesta Flask.
+
+        Returns:
+            Response: Respuesta con headers CORS añadidos.
+        """
         origin = request.headers.get("Origin")
         allowed = set(app.config.get("CORS_ORIGINS", []))
         if origin in allowed:
@@ -80,6 +106,11 @@ def create_app(env="development", static_folder="../../static"):
 
     @app.route("/")
     def home():
+        """Ruta principal de la aplicación.
+
+        Returns:
+            Response: Página HTML de inicio.
+        """
         return render_template("home.html")
 
     # importar blueprints
@@ -97,10 +128,20 @@ def create_app(env="development", static_folder="../../static"):
 
     @app.route("/moderacion_resenas")
     def moderacion_resenas():
+        """Ruta para moderación de reseñas.
+
+        Returns:
+            Response: Página HTML de moderación de reseñas.
+        """
         return render_template("moderacion_resenas.html")
 
     @app.route("/validacion_propuestas")
     def validacion_propuestas():
+        """Ruta para validación de propuestas.
+
+        Returns:
+            Response: Página HTML de validación de propuestas.
+        """
         return render_template("validacion_propuestas.html")
 
     # Register error handlers
@@ -111,10 +152,24 @@ def create_app(env="development", static_folder="../../static"):
     # Register commands
     @app.cli.command("reset-db")
     def reset_db():
+        """Comando CLI para resetear la base de datos.
+
+        Elimina todas las tablas y las vuelve a crear.
+
+        Usage:
+            flask reset-db
+        """
         database.reset_db()
 
     @app.cli.command("seed-db")
     def seed_db():
+        """Comando CLI para poblar la base de datos con datos iniciales.
+
+        Ejecuta los seeds definidos para crear datos de prueba.
+
+        Usage:
+            flask seed-db
+        """
         seeds.run()
 
     # Add to jinja
