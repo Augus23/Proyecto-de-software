@@ -1,6 +1,6 @@
 from src.core.database import db, Base  # NOQA:F401
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, ForeignKey, DateTime, UniqueConstraint
+from sqlalchemy import ForeignKey, DateTime, UniqueConstraint
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from typing import TYPE_CHECKING
 

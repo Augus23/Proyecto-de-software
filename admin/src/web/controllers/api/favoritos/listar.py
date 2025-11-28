@@ -116,7 +116,7 @@ def check_favorite(site_id, current_user):
             return jsonify({"is_favorite": True}), 200
         return jsonify({"is_favorite": False}), 200
 
-    except Exception as e:
+    except Exception:
         return (
             jsonify(
                 {
@@ -164,7 +164,7 @@ def add_favorite(site_id, current_user):
         board.add_favorito(site_id, current_user.id)
         return "", 204
 
-    except Exception as e:
+    except Exception:
         return (
             jsonify(
                 {
@@ -226,7 +226,7 @@ def remove_favorite(site_id, current_user):
 
         return "", 204
 
-    except Exception as e:
+    except Exception:
         return (
             jsonify(
                 {

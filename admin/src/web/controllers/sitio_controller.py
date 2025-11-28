@@ -19,11 +19,7 @@ from datetime import datetime
 from flask import make_response
 from src.web.handlers.auth import has_permission
 from src.web.handlers.auth import login_required
-from src.core.board.tag import Tag
-from src.core.board.sitios_historial import SiteHistory
-from src.core.board.imagen import ImageSite
 from src.web.config import PER_PAGE
-import io
 from uuid import uuid4
 from werkzeug.utils import secure_filename
 
@@ -124,9 +120,16 @@ def store():
     files = request.files.getlist("images")
 
     campos_sitio = [
-        "nombre", "descripcion_breve", "descripcion_completa", "ciudad",
-        "provincia", "latitud", "longitud", "estado_conservacion",
-        "anio_inauguracion", "categoria"
+        "nombre",
+        "descripcion_breve",
+        "descripcion_completa",
+        "ciudad",
+        "provincia",
+        "latitud",
+        "longitud",
+        "estado_conservacion",
+        "anio_inauguracion",
+        "categoria",
     ]
 
     data = {campo: form.get(campo) for campo in campos_sitio}
@@ -174,15 +177,21 @@ def store():
     cover_index = form.get("cover_index", "")
     for idx, image in enumerate(files):
         try:
-            title = form.get(f"images_meta-{idx}-title") or os.path.splitext(image.filename)[0]
+            title = (
+                form.get(f"images_meta-{idx}-title")
+                or os.path.splitext(image.filename)[0]
+            )
             description = form.get(f"images_meta-{idx}-description", "")
             try:
-                order_raw = int(form.get(f"images_meta-{idx}-order")) \
-                if form.get(f"images_meta-{idx}-order") else len(sitio.imagenes) + 1
+                order_raw = (
+                    int(form.get(f"images_meta-{idx}-order"))
+                    if form.get(f"images_meta-{idx}-order")
+                    else len(sitio.imagenes) + 1
+                )
             except ValueError:
                 order_raw = len(sitio.imagenes) + 1
             size = validarImagen(image, sitio)
-            portrait = (str(idx) == cover_index)
+            portrait = str(idx) == cover_index
 
             subidaImagen(
                 portrait,
@@ -190,7 +199,7 @@ def store():
                 sitio,
                 size,
                 order_raw,
-                {"title": title, "description": description}
+                {"title": title, "description": description},
             )
 
         except Exception as e:
@@ -220,6 +229,7 @@ def edit(id):
         return redirect(url_for("gestion_sitios.listar_sitios"))
     tags = board.list_tags()  # todos los tags
     return render_template("gestion_sitios/edit.html", sitio=sitio, tags=tags)
+
 
 @bp.post("/actualizar_sitio/<int:id>")
 @login_required
@@ -541,9 +551,10 @@ def show(id):
         return redirect(url_for("gestion_sitios.listar_sitios"))
     return render_template("gestion_sitios/show.html", sitio=sitio)
 
+
 @bp.get("/agregar_imagenes/<int:id>")
 @login_required
-@has_permission(permiso_code='site_update')
+@has_permission(permiso_code="site_update")
 def add_images(id):
     """
     Muestra el formulario para agregar imágenes a un sitio.
@@ -561,7 +572,8 @@ def add_images(id):
         return redirect(url_for("gestion_sitios.listar_sitios"))
     return render_template("gestion_sitios/images.html", sitio=sitio)
 
-def validarImagen(image,sitio):
+
+def validarImagen(image, sitio):
     """
     Valida el formato y tamaño de una imagen antes de subirla.
 
@@ -582,10 +594,12 @@ def validarImagen(image,sitio):
     FORMATOS_VALIDOS = ["image/jpg", "image/png", "image/webp", "image/jpeg"]
     if not image:
         raise Exception("Debe seleccionar una imagen")
-        
-    if image.mimetype not in FORMATOS_VALIDOS:      
-        raise Exception("Formato no válido. Se acepta .jpg, .png, .webp, .jpeg ")
-    
+
+    if image.mimetype not in FORMATOS_VALIDOS:
+        raise Exception(
+            "Formato no válido. Se acepta .jpg, .png, .webp, .jpeg "
+        )
+
     image.seek(0, os.SEEK_END)
     size = image.tell()
     image.seek(0)
@@ -594,7 +608,8 @@ def validarImagen(image,sitio):
         raise Exception("El tamaño máximo es 5MB.")
     return size
 
-def subidaImagen(portrait,image,sitio,size,order,data):
+
+def subidaImagen(portrait, image, sitio, size, order, data):
     """
     Sube una imagen al bucket de MinIO y registra su información en la BD.
 
@@ -617,27 +632,39 @@ def subidaImagen(portrait,image,sitio,size,order,data):
     # Obtener extensión del archivo
     filename = secure_filename(image.filename)
     name, ext = os.path.splitext(filename)
-    
+
     # Verificar si ya existe una imagen con ese nombre en el sitio
     existing_images = [img.url for img in sitio.imagenes]
     base_object_name = f"sitios/{sitio.id}/{filename}"
-    
+
     # Si existe, agregar un UUID corto para evitar colisión
     if any(base_object_name in img_url for img_url in existing_images):
-        unique_id = str(uuid4())[:8]  # Usar solo los primeros 8 caracteres del UUID
+        unique_id = str(uuid4())[
+            :8
+        ]  # Usar solo los primeros 8 caracteres del UUID
         filename = f"{name}_{unique_id}{ext}"
-    
+
     object_name = f"sitios/{sitio.id}/{filename}"
     try:
-        client.put_object(bucket, object_name, image, size, content_type=image.content_type)
-        board.create_image(url=object_name, title = data.get("title"), portrait = portrait, description = data.get("description",""),order = order,  sitio_id=sitio.id)
-    except :
-        flash( "Error al subir la imagen.")
+        client.put_object(
+            bucket, object_name, image, size, content_type=image.content_type
+        )
+        board.create_image(
+            url=object_name,
+            title=data.get("title"),
+            portrait=portrait,
+            description=data.get("description", ""),
+            order=order,
+            sitio_id=sitio.id,
+        )
+    except:
+        flash("Error al subir la imagen.")
         return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
-    
+
+
 @bp.post("/sitios/<int:id>/imagenes")
 @login_required
-@has_permission(permiso_code='site_update')
+@has_permission(permiso_code="site_update")
 def upload_images(id):
     """
     Procesa la subida de una nueva imagen para un sitio.
@@ -657,34 +684,34 @@ def upload_images(id):
     image = request.files.get("images")
     data = request.form.to_dict()
     length = len(sitio.imagenes)
-    
-    
+
     if length >= 10:
         flash(f"Supera el máximo de 10 imágenes por sitio.", "error")
         return redirect(url_for("gestion_sitios.add_images", id=id))
     try:
-        size=validarImagen(image,sitio)
+        size = validarImagen(image, sitio)
     except Exception as e:
-        flash(f"{e}","error")
+        flash(f"{e}", "error")
         return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
 
     try:
         order = int(data.get("orden")) if data.get("orden") else length + 1
-    except ValueError: 
+    except ValueError:
         order = length + 1  # si el input esta mal o viene sin nada
     if order <= length:
         for img in sitio.imagenes:
             if img.order >= order:
                 img.order += 1
-    
-    portrait = bool(data.get("portada", False)) 
+
+    portrait = bool(data.get("portada", False))
     if portrait:
         desmarcar_otra_portada(sitio, None)
-    
-    subidaImagen(portrait,image,sitio,size,order,data) 
+
+    subidaImagen(portrait, image, sitio, size, order, data)
     flash("Imagen subida correctamente.", "success")
 
     return redirect(url_for("gestion_sitios.add_images", id=sitio.id))
+
 
 def desmarcar_otra_portada(sitio, id_imagen_portada):
     """
@@ -704,9 +731,10 @@ def desmarcar_otra_portada(sitio, id_imagen_portada):
         if imagen.portrait and imagen.id != id_imagen_portada:
             imagen.portrait = False
 
+
 @bp.post("/imagenes/<int:id>/update")
 @login_required
-@has_permission(permiso_code='site_update')
+@has_permission(permiso_code="site_update")
 def update_image(id):
     """
     Actualiza los metadatos de una imagen existente.
@@ -731,11 +759,12 @@ def update_image(id):
         id=id,
         title=data.get("title"),
         description=data.get("description"),
-        portrait=bool(data.get("portada"))
+        portrait=bool(data.get("portada")),
     )
 
     flash("Imagen actualizada correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
+
 
 def eliminar_imagen_bucket(url):
     """
@@ -745,7 +774,7 @@ def eliminar_imagen_bucket(url):
     pero no interrumpe el flujo de la aplicación.
 
     Args:
-        url (str): URL/nombre del objeto en MinIO (ej: "sitios/123/imagen.jpg").
+        url (str): URL/nombre del objeto en MinIO (ej:"sitios/123/imagen.jpg")
 
     Returns:
         None
@@ -755,11 +784,12 @@ def eliminar_imagen_bucket(url):
         bucket = current_app.config["MINIO_BUCKET"]
         client.remove_object(bucket, url)
     except Exception as e:
-        current_app.logger.error(f"Error al eliminar imagen del bucket: {e}")       
+        current_app.logger.error(f"Error al eliminar imagen del bucket: {e}")
+
 
 @bp.post("/imagenes/<int:id>/delete")
 @login_required
-@has_permission(permiso_code='site_update')
+@has_permission(permiso_code="site_update")
 def delete_image(id):
     """
     Elimina una imagen de un sitio.
@@ -777,9 +807,13 @@ def delete_image(id):
     """
     img = board.get_image_by_id(id)
     if img.portrait:
-        flash("No se puede eliminar la imagen portada del sitio. Cambie la imagen portada antes de eliminar esta.", "error")
-        return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id)) 
-    sitio =img.sitio
+        flash(
+            """No se puede eliminar la imagen portada del sitio. Cambie la
+            imagen portada antes de eliminar esta.""",
+            "error",
+        )
+        return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
+    sitio = img.sitio
 
     image_url = img.url
 
@@ -791,10 +825,11 @@ def delete_image(id):
     eliminar_imagen_bucket(image_url)
     flash("Imagen eliminada correctamente.", "success")
     return redirect(url_for("gestion_sitios.add_images", id=img.sitio_id))
-    
+
+
 @bp.post("/imagenes/<int:id_image>/replace")
 @login_required
-@has_permission(permiso_code='site_update')
+@has_permission(permiso_code="site_update")
 def replace_image(id_image):
     """
     Reemplaza una imagen existente por una nueva.
@@ -813,16 +848,13 @@ def replace_image(id_image):
     image_to_replace = board.get_image_by_id(id_image)
     sitio = board.get_sitio_by_id(image_to_replace.sitio_id)
     new_image = request.files.get("new_image")
-    size = validarImagen(new_image,sitio)
+    size = validarImagen(new_image, sitio)
     portrait = image_to_replace.portrait
     order = image_to_replace.order
     base_title = os.path.splitext(new_image.filename)[0]
-    data = {
-        "title":base_title, 
-        "description":""
-    }
+    data = {"title": base_title, "description": ""}
     old_image_url = image_to_replace.url
-    subidaImagen(portrait,new_image,sitio,size,order,data)
+    subidaImagen(portrait, new_image, sitio, size, order, data)
     board.delete_image(id_image)
     eliminar_imagen_bucket(old_image_url)
     flash("Imagen reemplazada correctamente.", "success")

@@ -5,14 +5,20 @@ from datetime import datetime, timedelta
 
 def run():
     """
-    Inicializa los datos base del sistema para un entorno de desarrollo o pruebas.
+    Inicializa los datos base del sistema para un entorno de desarrollo o
+    pruebas.
 
     Descripción:
-        Esta función crea las banderas (flags) de mantenimiento y configuración del sistema,
-        los permisos (para usuarios, sitios, reseñas y etiquetas), los roles base
+        Esta función crea las banderas (flags) de mantenimiento y
+        configuración del
+        sistema,
+        los permisos (para usuarios, sitios, reseñas y etiquetas), los roles
+        base
         (public, editor y admin), y les asigna los permisos correspondientes.
-        Además, genera usuarios de ejemplo con distintos roles, sitios históricos
-        con información precargada, etiquetas (tags) y reseñas (reviews) asociadas.
+        Además, genera usuarios de ejemplo con distintos roles, sitios
+        históricos
+        con información precargada, etiquetas (tags) y reseñas (reviews)
+        asociadas.
 
     Args:
         None
