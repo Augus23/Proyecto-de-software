@@ -20,7 +20,7 @@
                 :to="`/sitios/${r.site_id || r.sitio_id}`" 
                 class="site-link-small"
               >
-                Sitio #{{ r.site_id || r.sitio_id }}
+                {{ r.site_name }}
               </RouterLink>
             </div>
 
