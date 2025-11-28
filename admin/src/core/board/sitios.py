@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from src.core.board.sitio_tag import SitioTag
     from src.core.board.imagen import ImageSite
     from src.core.board.review import Review
+    from src.core.board.favorito import Favorito
 
 
 class Sitio(Base):
@@ -50,12 +51,14 @@ class Sitio(Base):
 
     # Relación a reseñas
     reviews: Mapped[list["Review"]] = relationship(
-        "Review", back_populates="sitio", cascade="all, delete-orphan"
+        "Review",
+        back_populates="sitio",
+        cascade="all, delete-orphan",
+        lazy="select",
     )
 
-    # relación con reviews (referencia por nombre)
-    reviews: Mapped[list["Review"]] = relationship(
-        "Review",
+    favoritos: Mapped[list["Favorito"]] = relationship(
+        "Favorito",
         back_populates="sitio",
         cascade="all, delete-orphan",
         lazy="select",
