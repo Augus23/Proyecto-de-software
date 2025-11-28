@@ -634,11 +634,14 @@ def reject_review(
     return review
 
 
-def delete_review(review_id):
+def delete_review(review_or_id):
     """Realiza la eliminación lógica de una reseña.
 
+    Acepta la instancia ya obtenida o un ID. Si se pasa la instancia,
+    evita un acceso adicional a la base.
+
     Args:
-        review_id (int): ID de la reseña a eliminar.
+        review_or_id (Review | int): Instancia o ID de la reseña.
 
     Raises:
         ValueError: Si la reseña no existe.
@@ -646,7 +649,11 @@ def delete_review(review_id):
     Returns:
         Review: Reseña marcada como eliminada.
     """
-    review = get_review_by_id(review_id)
+    review = (
+        review_or_id
+        if isinstance(review_or_id, Review)
+        else get_review_by_id(int(review_or_id))
+    )
     if not review:
         raise ValueError("Reseña no encontrada")
     if getattr(review, "eliminada", False):
@@ -883,57 +890,33 @@ def is_favorito(sitio_id: int, user_id: int) -> bool:
         .filter(Favorito.sitio_id == sitio_id, Favorito.user_id == user_id)
         .first()
     )
-
     return favorito is not None
 
 
-def add_favorito(sitio_id: int, user_id: int) -> bool:
-    """Agrega un sitio a favoritos si no existe.
+def toggle_favorito(sitio_id: int, user_id: int) -> bool:
+    """Agrega o elimina un sitio de los favoritos de un usuario.
 
     Args:
         sitio_id (int): ID del sitio.
         user_id (int): ID del usuario.
 
     Returns:
-        bool: True si se agregó, False si ya existía.
+        bool: True si el sitio fue agregado a favoritos,False si fue eliminado.
     """
     favorito = (
         db.session.query(Favorito)
         .filter(Favorito.sitio_id == sitio_id, Favorito.user_id == user_id)
         .first()
     )
-
     if favorito:
+        db.session.delete(favorito)
+        db.session.commit()
         return False
-
-    nuevo_favorito = Favorito(sitio_id=sitio_id, user_id=user_id)
-    db.session.add(nuevo_favorito)
-    db.session.commit()
-    return True
-
-
-def remove_favorito(sitio_id: int, user_id: int) -> bool:
-    """Elimina un sitio de favoritos.
-
-    Args:
-        sitio_id (int): ID del sitio.
-        user_id (int): ID del usuario.
-
-    Returns:
-        bool: True si se eliminó, False si no existía.
-    """
-    favorito = (
-        db.session.query(Favorito)
-        .filter(Favorito.sitio_id == sitio_id, Favorito.user_id == user_id)
-        .first()
-    )
-
-    if not favorito:
-        return False
-
-    db.session.delete(favorito)
-    db.session.commit()
-    return True
+    else:
+        nuevo_favorito = Favorito(sitio_id=sitio_id, user_id=user_id)
+        db.session.add(nuevo_favorito)
+        db.session.commit()
+        return True
 
 
 def get_favoritos_by_user(

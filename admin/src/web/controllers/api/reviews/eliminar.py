@@ -57,7 +57,7 @@ def delete_site_review(site_id: int, review_id: int, current_user):
         )
 
     try:
-        board.delete_review(review_id)
+        board.delete_review(review)
     except Exception:
         return _json_error(
             "server_error", "Ocurrió un error inesperado", http=500
