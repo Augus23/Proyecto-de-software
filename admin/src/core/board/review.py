@@ -45,10 +45,10 @@ class Review(Base):
     motivo_rechazo: Mapped[str] = mapped_column(String(200), nullable=True)
 
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"), nullable=False
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     sitio_id: Mapped[int] = mapped_column(
-        ForeignKey("sitios.id"), nullable=False
+        ForeignKey("sitios.id", ondelete="CASCADE"), nullable=False
     )
 
     user: Mapped["User"] = relationship(
