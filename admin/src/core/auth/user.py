@@ -8,6 +8,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 if TYPE_CHECKING:
     from src.core.auth.rol import Role
     from src.core.board.review import Review
+    from src.core.board.favorito import Favorito
 
 
 class User(Base):
@@ -48,6 +49,14 @@ class User(Base):
     # Relación con reviews hechas por el usuario
     reviews: Mapped[list["Review"]] = relationship(
         "Review",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="select",
+    )
+
+    # Relación con favoritos del usuario
+    favoritos: Mapped[list["Favorito"]] = relationship(
+        "Favorito",
         back_populates="user",
         cascade="all, delete-orphan",
         lazy="select",
